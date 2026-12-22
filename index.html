@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maths quest"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png"><link rel="manifest" href="manifest.webmanifest">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2b6fd6,#0f2a55);--card:light-dark(#ffffff,#16223a);--ink:light-dark(#1f2433,#eef2fa);--soft:light-dark(#5b6478,#a9b4cc);--sun:#ffc83d;--ok:#22a35a;--bad:#e8505b;--acc:#ff7a2f;--line:light-dark(#d9dee8,#2c3a57);--tile:light-dark(#f2f5fb,#1d2b47)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;color:#fff;max-width:1100px;margin:auto}
+header h1{font-size:30px;line-height:1.05;margin:0;flex:1;font-weight:700}
+.stars{background:#ffffff26;padding:8px 14px;border-radius:99px;font-weight:600;font-size:20px}
+.ghost{background:#ffffff26;color:#fff;padding:0 16px}
+main{max-width:1100px;margin:auto;padding:0 16px 40px}
+.card{background:var(--card);border-radius:28px;padding:22px;box-shadow:0 10px 0 #0002}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center;color:#fff;padding:6px 4px 22px}
+.hero h2{font-size:44px;line-height:1.05;margin:0 0 10px}
+.hero p{margin:0;font-size:19px;max-width:34em}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.isle{background:var(--card);color:var(--ink);text-align:left;padding:16px;border-radius:22px;display:grid;gap:6px;box-shadow:0 6px 0 #0002;min-height:130px;align-content:start}
+.isle b{font-size:21px;line-height:1.15}
+.isle small{color:var(--soft);font-size:15px}
+.isle .badge{justify-self:start;font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--tile)}
+.isle.now{outline:4px solid var(--sun)}
+.isle.soon{opacity:.55;cursor:default}
+.isle .bar{height:10px;border-radius:9px;background:var(--tile);overflow:hidden}.isle .bar i{display:block;height:100%;background:var(--ok)}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.top h2{margin:0;font-size:28px;flex:1}
+.prog{display:flex;gap:6px;flex-wrap:wrap}.prog i{width:16px;height:16px;border-radius:50%;background:var(--tile);border:2px solid var(--line)}.prog i.d{background:var(--ok);border-color:var(--ok)}.prog i.c{background:var(--sun);border-color:var(--sun)}
+.stage{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+.say{font-size:24px;line-height:1.3;margin:0 0 12px;font-weight:500}
+.sub{color:var(--soft);margin:0 0 12px}
+.big{font-size:40px;font-weight:700;line-height:1.1;margin:6px 0}
+.ans{display:flex;align-items:center;gap:10px;font-size:34px;font-weight:700;min-height:64px;border:3px dashed var(--line);border-radius:18px;padding:6px 16px;margin:8px 0;background:var(--tile)}
+.ans span{flex:1}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:360px}
+.pad button{background:var(--tile);color:var(--ink);font-size:30px;font-weight:600;min-height:64px;box-shadow:0 4px 0 var(--line)}
+.pad button.go{background:var(--ok);color:#fff;box-shadow:0 4px 0 #157a40}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.choices button,.chip{background:var(--tile);color:var(--ink);font-size:24px;font-weight:600;min-height:64px;box-shadow:0 4px 0 var(--line);padding:6px 12px}
+.chip.on{background:var(--sun);color:#1f2433}
+.go{background:var(--ok);color:#fff;font-size:24px;font-weight:600;padding:0 26px;min-height:60px;box-shadow:0 4px 0 #157a40}
+.alt{background:var(--tile);color:var(--ink);padding:0 18px}
+.fb{border-radius:18px;padding:14px 16px;margin-top:14px;font-size:20px;display:none}
+.fb.show{display:block}button.who{font-size:30px;padding:22px 44px;min-width:200px}.rtm{display:inline-block;background:#eef4ff;color:#1d4fa3;border:0;border-radius:999px;padding:6px 14px;font:600 16px Fredoka,sans-serif;margin:0 0 10px;cursor:pointer}.rtm.on{background:#1d4fa3;color:#fff}.fb .rtm{margin:8px 0 0;display:block}.fb.good{background:#e3f7ea;color:#125a32}.fb.oops{background:#fff1df;color:#7a3d00}
+:root[data-theme=dark] .fb.good{background:#123d26;color:#c9f5da}:root[data-theme=dark] .fb.oops{background:#4a2b0c;color:#ffe2c0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb.good{background:#123d26;color:#c9f5da}:root:not([data-theme=light]) .fb.oops{background:#4a2b0c;color:#ffe2c0}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+svg{max-width:100%;height:auto;display:block}
+.g100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;max-width:380px;touch-action:manipulation}
+.g100 button{aspect-ratio:1;min-height:0;border-radius:5px;background:var(--tile);border:1px solid var(--line);padding:0}
+.g100 button.on{background:var(--acc);border-color:var(--acc)}.g100 button.gone{background:#9aa3b5;border-color:#9aa3b5}
+.counters{display:flex;flex-direction:column;gap:8px;padding:10px;min-height:120px}
+.counters div{display:flex;gap:8px}
+.counters i{width:34px;height:34px;border-radius:50%;background:#2a9d8f;display:block;transition:background .3s}
+.counters i.left{background:var(--bad)}
+.towers{display:flex;gap:26px;align-items:flex-end;min-height:280px;padding:10px}
+.towers button{display:flex;flex-direction:column-reverse;gap:4px;background:none;padding:0;min-height:0;align-items:center}
+.towers i{width:60px;height:32px;border-radius:6px;display:block}
+.towers b{font-size:26px}
+.nums{display:flex;gap:10px;flex-wrap:wrap}
+.nums button{width:72px;height:72px;font-size:32px;font-weight:700;background:var(--tile);color:var(--ink);box-shadow:0 4px 0 var(--line);transition:transform .5s}
+.nums button.x{opacity:.3;text-decoration:line-through}.nums button.pick{background:var(--sun);color:#1f2433}
+.sieve{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:520px}
+.sieve span{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:var(--tile);font-weight:600;font-size:20px;transition:background .4s,opacity .4s}
+.sieve span.x{opacity:.35;text-decoration:line-through}.sieve span.p{background:#bfeccc;color:#125a32}
+.end{text-align:center;padding:30px 10px}.end h2{font-size:46px;margin:6px 0}
+.trophy{font-size:20px;color:var(--soft)}
+.colw{border-collapse:collapse;font-size:38px;font-weight:700;margin:6px 0}.colw td{width:52px;height:54px;text-align:center;padding:0}.colw tr.cr td{font-size:22px;color:#e8505b;height:30px}.colw tr.an td{border-top:4px solid currentColor;color:var(--ok)}.colw td.x{text-decoration:line-through;color:var(--soft)}.colw td.h{background:#ffc83d55;border-radius:10px}.colw.pv td{border:2px solid var(--line)}
+.blocks{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap;margin:6px 0}.blocks .tn{display:flex;gap:6px}.blocks .tn i{width:18px;height:150px;background:repeating-linear-gradient(#2b6fd6 0 13px,#1d4f9c 13px 15px);border-radius:3px;display:block}.blocks .on{display:flex;flex-wrap:wrap;gap:5px;max-width:200px}.blocks .on i{width:15px;height:15px;background:#ff7a2f;border-radius:3px;display:block}.blocks .on i.gone{opacity:.15}
+.groups{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0}.groups>div{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:3px dashed var(--line);border-radius:50%;min-width:90px;min-height:90px;max-width:150px;align-content:center;justify-content:center}.groups i{width:22px;height:22px;border-radius:50%;background:#2a9d8f;display:block}.groups i.ck{background:#b5651d;border:3px dotted #f3d19c}.groups i.lo{background:#e8505b}.groups.pile>div{border-radius:16px;max-width:320px}
+.ldiv{font-size:36px;font-weight:700;display:inline-grid;gap:2px;text-align:right}.ldiv .q{color:var(--ok);padding-right:4px}.ldiv .nn{display:flex;gap:8px}.ldiv .br{border-top:4px solid currentColor;border-left:4px solid currentColor;padding:0 6px;border-top-left-radius:14px}.ldiv .m{color:#e8505b;border-bottom:3px solid currentColor}.ldiv .s{color:var(--acc)}
+.ldg{border-collapse:collapse;font-size:36px;font-weight:700}.ldg td{width:46px;height:46px;text-align:center;padding:0}.ldg td.q{color:var(--ok)}.ldg td.dv{text-align:right;padding-right:6px}.ldg td.br{border-top:4px solid currentColor}.ldg tr:nth-child(2) td.br:first-of-type,.ldg td.dv+td{border-left:4px solid currentColor}.ldg td.m,.ldg td.mm{color:#e8505b}.ldg td.u{border-bottom:3px solid currentColor}.ldg td.s{color:var(--acc)}
+.rep h3{margin:18px 0 8px}.rt{width:100%;border-collapse:collapse;font-size:16px}.rt th,.rt td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}.rt th{color:var(--soft);font-weight:600}.flag{color:#fff;border-radius:99px;padding:2px 10px;font-weight:600;white-space:nowrap}
+.rep details{border-bottom:1px solid var(--line);padding:8px 0}.rep summary{cursor:pointer;font-size:17px}.rep li{font-size:16px;margin:3px 0}.rep li.miss{color:#c0392b}.rep li.hint{color:#b35c00}.rep small{color:var(--soft)}
+.pad span{display:block}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height:100%}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:760px){.stage,.hero{grid-template-columns:minmax(0,1fr)}.hero h2{font-size:34px}header h1{font-size:24px}.say{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.npad{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px}
+.npbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.npbar .sub{margin:0 auto 0 0}.npbar button{min-height:40px;padding:0 14px}.npbar button.on{background:#1d3b8f;color:#fff}
+#np{width:100%;height:min(66vh,560px);border-radius:16px;border:2px solid #d9e2f3;touch-action:none;background:#fffdf5 repeating-linear-gradient(transparent 0 31px,#e4ebf7 31px 32px)}
+.vbox{background:#000;border-radius:16px;overflow:hidden;margin:10px 0}.vbox video{display:block;width:100%;max-height:70vh}
+.tipv{display:block;margin-top:10px;background:#1d3b8f;color:#fff;border:0;border-radius:999px;padding:10px 18px;font:600 17px Fredoka,sans-serif;cursor:pointer}
+.overlay{position:fixed;inset:0;background:rgba(10,20,50,.7);display:grid;place-items:center;padding:16px;z-index:50}.overlay .card{width:min(960px,100%);max-height:96vh;overflow:auto}
+@media(max-width:760px){.qgrid{grid-template-columns:minmax(0,1fr)}.npad{position:static}#np{height:340px}}
+</style>
+</head>
+<body>
+<header><h1>Maths quest</h1><button class="ghost" id="who" aria-label="Change player">Players</button><span class="stars" id="stars">★ 0</span><button class="ghost" id="snd" aria-pressed="true">Voice on</button><button class="ghost" id="par">Parent</button><button class="ghost" id="home">Map</button></header>
+<main id="app"><p style="color:#fff">Loading…</p></main>
+<canvas id="fx"></canvas>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const BASE = 'mathsQuest.v1'; let PLAYERS = []; try { PLAYERS = JSON.parse(localStorage.getItem(BASE + '.players') || '[]').filter(x => typeof x === 'string'); } catch (e) {}
+const savePlayers = () => { try { localStorage.setItem(BASE + '.players', JSON.stringify(PLAYERS)); } catch (e) {} };
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+const keyFor = n => BASE + '.p.' + n;
+let KEY = BASE, save, NAME = '';
+function loadSave() { save = { stars: 0, done: {}, log: [] }; try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} if (!Array.isArray(save.log)) save.log = []; }
+const store = () => { save.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} queueDb(NAME, save); };
+/* Lasting progress: with the iPad signed in to the owner's claude.ai account, each player's progress is kept in the artifact's database (progress/<name>). Otherwise it stays in this browser only. */
+let DB = null, SYNC = 'local'; const dbQ = {}, dbBusy = {};
+const readLocal = n => { try { return JSON.parse(localStorage.getItem(keyFor(n)) || 'null'); } catch (e) { return null; } };
+const hasData = x => x && ((x.log && x.log.length) || x.stars || Object.keys(x.done || {}).length);
+function queueDb(n, obj) { if (!DB) return; dbQ[n] = obj; clearTimeout(dbQ['_t' + n]); dbQ['_t' + n] = setTimeout(() => flushDb(n), 1200); }
+async function flushDb(n) { const obj = dbQ[n]; if (!DB || !obj || dbBusy[n]) return; dbBusy[n] = true; dbQ[n] = null;
+  const body = JSON.parse(JSON.stringify(Object.assign({}, obj, { log: (obj.log || []).slice(-150) })));
+  try { await DB.doc('progress/' + n).set(body); SYNC = 'cloud'; } catch (e) { if (e && (e.code === 'invalid_argument' || e.code === 'revoked' || e.code === 'not_granted')) { DB = null; SYNC = 'local'; } }
+  dbBusy[n] = false; if (dbQ[n]) flushDb(n); }
+async function startDb() {
+  const use = window.claude && window.claude.use; if (!use) return;
+  let db = null; try { db = await window.claude.use('db'); } catch (e) {} if (!db) return;
+  for (const n of PLAYERS) {
+    let snap; try { snap = await db.doc('progress/' + n).get(); } catch (e) { return; }
+    if (snap.metadata && snap.metadata.fromCache) { try { snap = await db.doc('progress/' + n).get(); } catch (e) {} }
+    const remote = snap.exists ? JSON.parse(JSON.stringify(snap.data())) : null, local = readLocal(n);
+    if (remote && (!hasData(local) || (remote.t || 0) > (local.t || 0))) {
+      try { localStorage.setItem(keyFor(n), JSON.stringify(remote)); } catch (e) {}
+      if (n === NAME) { loadSave(); setStars(); if (state.screen === 'map') mapScreen(); }
+    } else if (hasData(local) && (!remote || (local.t || 0) > (remote.t || 0))) {
+      try { await db.doc('progress/' + n).set(JSON.parse(JSON.stringify(Object.assign({}, local, { t: local.t || Date.now(), log: (local.log || []).slice(-150) })))); } catch (e) { return; }
+    }
+  }
+  DB = db; SYNC = 'cloud';
+}
+function setPlayer(n) { NAME = n; KEY = keyFor(n); loadSave(); try { localStorage.setItem(BASE + '.player', n); } catch (e) {} if (typeof PRAISE !== 'undefined') PRAISE[0] = `Brilliant, ${n}!`; const pb = document.getElementById('who'); if (pb) pb.textContent = n; if (typeof setStars === 'function') setStars(); }
+setTimeout(() => startDb(), 0);
+let savedPlayer = ''; try { savedPlayer = localStorage.getItem(BASE + '.player') || ''; } catch (e) {}
+NAME = PLAYERS.includes(savedPlayer) ? savedPlayer : (PLAYERS[0] || 'Player'); KEY = keyFor(NAME); loadSave(); if (!PLAYERS.includes(savedPlayer)) savedPlayer = '';
+let voice = true;
+
+/* ---------- speech + praise + confetti ---------- */
+/* Warm recorded voice: every fixed line has a natural clip in a/. Questions use the best device voice only when asked (Read to me). */
+const CLIPS = new Set(/*CLIPS*/["101xgmo", "10m1apz", "11yortv", "12vxu4l", "1360fym", "136bm1i", "13mn414", "13wi6mn", "14gp1jk", "14h8sfu", "14hzppg", "154v45y", "15nhcv5", "15thndk", "15zweb0", "16friyf", "16zkz5z", "1864i20", "18j8yo5", "1abzrj8", "1awffpm", "1axlr16", "1b2av9u", "1b5nx6d", "1b6l6hm", "1bfozdt", "1bj22pf", "1c5tgp2", "1cjhw4u", "1cpx5zi", "1d98a16", "1dfyb1", "1dpgnao", "1evqgnk", "1exk5nl", "1ezltlm", "1f0oc20", "1fcp2e0", "1fgadh0", "1fz47zv", "1g0m01w", "1g1chez", "1gmqtif", "1hmcnch", "1husrf6", "1ibaxs0", "1ifn065", "1ijh93f", "1jx56xi", "1kdzh49", "1kv9jqe", "1kzuvbj", "1l2wpc9", "1lrdr00", "1m1ip96", "1m5dkw3", "1mbpve2", "1mo7zue", "1n2no38", "1n5n9gz", "1n5nr07", "1neps01", "1nln5dr", "1nmft1d", "1o6s5fn", "1o89wj5", "1o8eoqj", "1ocu58o", "1oim689", "1oo60wd", "1pmj4r1", "1pneec7", "1pwsyfb", "1qnsooc", "1qy7k98", "1rj5vzi", "1s70kds", "1t5z4xm", "1tz2r47", "1u10ezu", "1uqok86", "1v4fu8m", "1w2ew3s", "1w9pln7", "1wb69r5", "1wzu0tx", "1xexgxl", "1yxc8em", "1z0o29u", "2d9ppg", "2imh36", "32wde5", "3lzjm9", "3z3amt", "4rcbal", "5by3m", "5vlqhq", "6hxgg5", "6rscbs", "746qw9", "7bgviv", "7ma8o6", "89c7hs", "8lcn18", "8lz6gh", "91f19q", "94ktjq", "9hhfkr", "9iaf5h", "a0h8hf", "aydbua", "bsifpg", "c9busp", "ccxi54", "coo0y0", "cthya8", "d3d4ns", "d5a2x3", "dsi7v8", "e7olbu", "ebbekm", "eghka7", "f5yf39", "gb89y4", "hb1isk", "hbfuft", "htxylz", "i2t2ii", "i4w9cw", "ifnrrg", "j7domd", "k0czb9", "k374mn", "l7enk0", "lfvfhz", "m6n1vd", "mrxbi2", "nri14a", "ol3om2", "ouxh9o", "ovh3k5", "pl4ntu", "psrw5l", "q16pnv", "q411hi", "qicz95", "qozha1", "reen33", "rff55t", "rt79xx", "scoisf", "soad01", "t6449t", "tqs12f", "tun7u7", "u5uiuf", "uixxje", "uvtxu0", "v07cg1", "vct29h", "vtjde7", "vyk7vg", "whfd7", "wlo614", "x1ud5x", "xh7nrq", "ydu4qk", "za8y7o", "zg2lx8", "zkfwyh", "zvy04c", "zwdppf"]);
+const SILENT = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAA2AAVVVVVVVVVVVVVVVVVVVxcXFxcXFxcXFxcXFxcY6Ojo6Ojo6Ojo6Ojo6Oqqqqqqqqqqqqqqqqqqqqx8fHx8fHx8fHx8fHx8fj4+Pj4+Pj4+Pj4+Pj4///////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAANgmVBi7QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+const hsh = t => { let x = 5381; for (let i = 0; i < t.length; i++) x = ((x << 5) + x + t.charCodeAt(i)) >>> 0; return x.toString(36); };
+const nrm = t => String(t).replace(/<[^>]*>/g, '').split(', ' + NAME).join('').replace(/^Hi [A-Z][a-z]+! /, '').replace(/\s+/g, ' ').trim();
+const au = new Audio(); au.preload = 'auto'; let vq = [], unlocked = false;
+au.onended = () => playNext();
+function playNext() { const k = vq.shift(); if (!k) return; au.src = 'a/' + k + '.mp3'; const p = au.play(); if (p) p.catch(() => {}); }
+function stopVoice() { vq = []; try { au.pause(); } catch (e) {} try { CTTS && CTTS.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} document.querySelectorAll('.rtm.on').forEach(b => b.classList.remove('on')); }
+function speakAfter(t) { if (!voice) return; const k = hsh(nrm(t)); if (!CLIPS.has(k)) return; vq.push(k); if (au.paused || au.ended) playNext(); }
+function speak(...parts) { stopVoice(); if (!voice) return; vq = parts.map(t => hsh(nrm(t))).filter(k => CLIPS.has(k)); playNext(); }
+document.addEventListener('pointerdown', () => { if (unlocked) return; unlocked = true; if (au.src) return; au.src = SILENT; const p = au.play(); if (p) p.catch(() => {}); }, true);
+function ttsText(t) {
+  return nrm(t).replace(/(\d) (\d{3})\b/g, '$1$2').replace(/cm³/g, ' cubic centimetres').replace(/cm²/g, ' square centimetres').replace(/°C/g, ' degrees Celsius').replace(/°/g, ' degrees')
+    .replace(/(^|[\s(=,])−(\d)/g, '$1negative $2').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/\+/g, ' plus ').replace(/%/g, ' percent').replace(/= ?\?/g, ' equals what?').replace(/=/g, ' equals ')
+    .replace(/(\d) ?mL\b/g, '$1 millilitres').replace(/(\d) ?kg\b/g, '$1 kilograms').replace(/(\d) ?km\b/g, '$1 kilometres').replace(/(\d) ?cm\b/g, '$1 centimetres').replace(/(\d) ?mm\b/g, '$1 millimetres').replace(/(\d) ?g\b/g, '$1 grams').replace(/(\d) ?m\b/g, '$1 metres').replace(/(\d) ?L\b/g, '$1 litres')
+    .replace(/\b([A-Z]{2,})\b/g, m => m.toLowerCase()).replace(/\?{2,}|□|_+/g, ' blank ').replace(/\s+/g, ' ').trim();
+}
+function bestVoice() {
+  let vs = []; try { vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch (e) {}
+  const sc = v => (/premium/i.test(v.name) ? 40 : 0) + (/enhanced|natural|neural/i.test(v.name) ? 30 : 0) + (/Karen|Lee|Matilda|Catherine|Serena|Kate|Martha|Daniel|Samantha|Moira|Siri/i.test(v.name) ? 10 : 0) + (/AU/i.test(v.lang) ? 6 : /GB/i.test(v.lang) ? 4 : 0) - (/compact|eloquence|Grandma|Grandpa|Rocko|Shelley|Flo|Reed|Sandy|Eddy|Albert|Bad|Bells|Boing|Bubbles|Cellos|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Bahh|Junior|Ralph|Fred|Kathy/i.test(v.name) ? 60 : 0);
+  return vs.sort((a, b) => sc(b) - sc(a))[0];
+}
+let CTTS = null; setTimeout(() => { try { window.claude && window.claude.use && window.claude.use('tts').then(t => { CTTS = t; }).catch(() => {}); } catch (e) {} }, 0);
+function readAloud(t, btn) {
+  const was = btn && btn.classList.contains('on'); stopVoice(); if (was) return;
+  if (CTTS) { if (btn) btn.classList.add('on'); CTTS.speak(ttsText(t), { rate: 0.95, language: 'en' }).catch(() => {}).finally(() => btn && btn.classList.remove('on')); return; }
+  try { const u = new SpeechSynthesisUtterance(ttsText(t)); const v = bestVoice(); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-AU'; u.rate = 0.92; u.pitch = 1.05;
+    if (btn) { btn.classList.add('on'); u.onend = u.onerror = () => btn.classList.remove('on'); } speechSynthesis.speak(u); } catch (e) {}
+}
+try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => {}; } catch (e) {}
+const rtm = () => `<button class="rtm" aria-label="Read to me">🔈 Read to me</button>`;
+let PRAISE = [`Brilliant${PLAYERS.length ? ', ' + NAME : ''}!`, 'You got it!', 'Superstar!', "That's exactly right!", 'Wow, you really understand this!', 'Amazing thinking!', 'Spot on!', 'Fantastic work!', "You're on fire!", 'Nailed it!'];
+const OOPS = ["Not quite. Let's think it through together. Have a look at the hint.", "Nearly! Have a look at the hint, then try again.", "Good thinking, but not quite. The hint will help you."];
+const GOODTRY = ["Good try! Let's see how it works.", "That's okay. Mistakes help our brains grow. Let's look at how it works.", "Nice try! Read how it works, and you'll get the next one."];
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [];
+function confetti() {
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ffc83d', '#22a35a', '#ff7a2f', '#2b6fd6', '#e8505b', '#9b5de5'];
+  for (let i = 0; i < 90; i++) parts.push({ x: innerWidth / 2, y: innerHeight / 2, vx: (Math.random() - .5) * 16, vy: Math.random() * -16 - 4, c: pick(cols), r: R(5, 10), l: 90 });
+  if (parts.length <= 90) tick();
+}
+function tick() {
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .5; p.l--; cx.fillStyle = p.c; cx.fillRect(p.x, p.y, p.r, p.r * .6); });
+  parts = parts.filter(p => p.l > 0 && p.y < cv.height + 20);
+  if (parts.length) requestAnimationFrame(tick); else cx.clearRect(0, 0, cv.width, cv.height);
+}
+const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setStars() { $('#stars').textContent = '★ ' + save.stars; }
+
+/* ---------- drawing helpers ---------- */
+const pt = (cx, cy, r, deg) => [cx + r * Math.cos(deg * Math.PI / 180), cy - r * Math.sin(deg * Math.PI / 180)];
+function wedgePath(cx, cy, r, d0, d1) { const [x0, y0] = pt(cx, cy, r, d0), [x1, y1] = pt(cx, cy, r, d1); const large = Math.abs(d1 - d0) > 180 ? 1 : 0; return `M${cx},${cy} L${x0},${y0} A${r},${r} 0 ${large} ${d1 < d0 ? 1 : 0} ${x1},${y1} Z`; }
+function pizzaSVG(n, on) {
+  let s = `<svg viewBox="0 0 240 240" width="240">`;
+  s += `<circle cx="120" cy="120" r="112" fill="#e9a23b"/>`;
+  for (let i = 0; i < n; i++) { const d0 = 90 - i * 360 / n, d1 = 90 - (i + 1) * 360 / n; s += `<path data-i="${i}" d="${wedgePath(120, 120, 100, d0, d1)}" fill="${on[i] ? '#ff7a2f' : '#fff1d6'}" stroke="#c98b3b" stroke-width="4" style="cursor:pointer"/>`; if (on[i]) { const [px, py] = pt(120, 120, 60, (d0 + d1) / 2); s += `<circle cx="${px}" cy="${py}" r="9" fill="#c0392b"/><circle cx="${px + 16}" cy="${py + 12}" r="6" fill="#c0392b"/>`; } }
+  return s + `</svg>`;
+}
+function clockSVG(min) {
+  const ang = 90 - min * 6;
+  let s = `<svg viewBox="0 0 240 240" width="240"><circle cx="120" cy="120" r="110" fill="var(--card)" stroke="currentColor" stroke-width="6"/>`;
+  if (min > 0) s += min >= 60 ? `<circle cx="120" cy="120" r="80" fill="#ffd98a"/>` : `<path d="${wedgePath(120, 120, 80, 90, ang)}" fill="#ffd98a"/>`;
+  for (let h = 1; h <= 12; h++) { const [x, y] = pt(120, 120, 90, 90 - h * 30); s += `<text x="${x}" y="${y + 7}" text-anchor="middle" font-size="20" font-weight="600" fill="currentColor">${h}</text>`; }
+  const [hx, hy] = pt(120, 120, 78, ang);
+  return s + `<line x1="120" y1="120" x2="${hx}" y2="${hy}" stroke="#e8505b" stroke-width="7" stroke-linecap="round" style="transition:all .6s"/><circle cx="120" cy="120" r="7" fill="#e8505b"/></svg>`;
+}
+function barSVG(total, parts, hl, show) {
+  const w = 460, pw = w / parts; let s = `<svg viewBox="0 0 480 110" width="480"><text x="240" y="22" text-anchor="middle" font-size="18" fill="currentColor">${total} split into ${parts} equal parts</text>`;
+  for (let i = 0; i < parts; i++) s += `<rect x="${10 + i * pw}" y="34" width="${pw}" height="56" fill="${i < hl ? '#ff7a2f' : '#cfe4ff'}" stroke="#1f2433" stroke-width="2"/>` + (show ? `<text x="${10 + i * pw + pw / 2}" y="70" text-anchor="middle" font-size="${parts > 6 ? 18 : 24}" font-weight="700" fill="#1f2433">${total / parts}</text>` : '');
+  return s + `</svg>`;
+}
+function gridHTML(on, gone = 0, tap = false) { let h = `<div class="g100" ${tap ? 'id="g100"' : ''}>`; for (let i = 0; i < 100; i++) h += `<button aria-label="square ${i + 1}" data-i="${i}" class="${i < gone ? 'gone' : (on.has ? on.has(i) : i < on) ? 'on' : ''}" ${tap ? '' : 'tabindex="-1"'}></button>`; return h + `</div>`; }
+function arrayHTML(n, rows) { const per = Math.floor(n / rows), left = n - per * rows; let h = '<div class="counters">'; for (let r = 0; r < rows; r++) h += '<div>' + '<i></i>'.repeat(per) + '</div>'; if (left) h += '<div>' + '<i class="left"></i>'.repeat(left) + '</div>'; return h + '</div>'; }
+
+/* ---------- question generators (fresh numbers every time) ---------- */
+const name100 = { 25: 'quarter', 50: 'half', 75: 'three quarters' };
+const GEN = {
+  percent: [
+    () => { const n = R(3, 20) * 2; return { q: `What is 50% of ${n}?`, a: n / 2, hint: `50% means half. Cut ${n} into 2 equal parts.`, vis: barSVG(n, 2, 1, true) }; },
+    () => { const n = R(2, 15) * 10; return { q: `What is 10% of ${n}?`, a: n / 10, hint: `10% means 1 part out of 10 equal parts. ${n} ÷ 10.`, vis: barSVG(n, 10, 1, true) }; },
+    () => { const n = R(2, 25) * 4; return { q: `What is 25% of ${n}?`, a: n / 4, hint: `25% is a quarter. Cut ${n} into 4 equal parts and take 1.`, vis: barSVG(n, 4, 1, true) }; },
+    () => { const n = R(2, 25) * 4; return { q: `What is 75% of ${n}?`, a: n / 4 * 3, hint: `75% is three quarters. Cut ${n} into 4 parts of ${n / 4}, take 3.`, vis: barSVG(n, 4, 3, true) }; },
+    () => { const n = R(2, 10) * 10, k = pick([2, 3, 4]); return { q: `What is ${k}0% of ${n}?`, a: n / 10 * k, hint: `Start with 10%: ${n} ÷ 10 = ${n / 10}. ${k}0% is ${k} lots of that.`, vis: barSVG(n, 10, k, true) }; },
+    () => { const k = R(1, 9) * 10; return { q: `100 − ${k} = ?`, a: 100 - k, hint: `Colour ${k} squares grey. Count what is left.`, vis: gridHTML(0, k) }; },
+    () => { const k = pick([25, 50, 75]); return { q: `100 − ${k} = ?`, a: 100 - k, hint: `100 is 4 quarters of 25. ${k} is ${k / 25} quarter${k > 25 ? 's' : ''}, so ${4 - k / 25} left.`, vis: barSVG(100, 4, k / 25, true) }; },
+    () => { const k = R(1, 3); return { q: `You eat ${k} slice${k > 1 ? 's' : ''} of a pizza cut into 4. What percent did you eat?`, a: k * 25, unit: '%', hint: 'Each slice of 4 is 25%.', vis: pizzaSVG(4, [0, 1, 2, 3].map(i => i < k)) }; },
+    () => { const k = R(1, 3); return { q: `A pizza is cut into 4. You eat ${k} slice${k > 1 ? 's' : ''}. What percent is LEFT?`, a: 100 - k * 25, unit: '%', hint: `You ate ${k * 25}%. 100 − ${k * 25}.`, vis: pizzaSVG(4, [0, 1, 2, 3].map(i => i >= k)) }; },
+    () => { const t = pick([['quarter past', 15, 25], ['half past', 30, 50], ['quarter to', 45, 75]]); return { q: `It is ${t[0]}. What percent of the hour has gone?`, a: t[2], unit: '%', hint: `${t[0]} is ${t[1]} minutes. The hour is a pizza with 4 slices of 15 minutes.`, vis: clockSVG(t[1]) }; },
+    () => { const k = R(1, 9); return { q: `Write ${k} out of 10 as a percent.`, a: k * 10, unit: '%', hint: `Make it out of 100: times both by 10. ${k * 10} out of 100.` }; },
+    () => { const k = R(2, 19); return { q: `Write ${k} out of 20 as a percent.`, a: k * 5, unit: '%', hint: `20 × 5 = 100. So times ${k} by 5 too.` }; },
+    () => { const p = pick([10, 20, 25, 50]), n = p === 25 ? R(2, 12) * 8 : R(2, 10) * 10; const off = n * p / 100; return { q: `A $${n} toy is ${p}% off. How much do you pay?`, a: n - off, unit: '$', hint: `${p}% of ${n} is ${off}. Take that off: ${n} − ${off}.` }; },
+  ],
+  factors: [
+    () => { const n = pick([12, 18, 20, 24, 30, 36, 16, 28]), d = R(2, 9); return { q: `Is ${d} a factor of ${n}?`, choices: ['Yes', 'No'], a: n % d === 0 ? 'Yes' : 'No', hint: n % d === 0 ? `${d} × ${n / d} = ${n}. No leftovers, so yes.` : `${d} × ${Math.floor(n / d)} = ${d * Math.floor(n / d)}, with ${n % d} left over. Leftovers mean no.`, vis: arrayHTML(n, d) }; },
+    () => { const n = pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 4, 6, 8, 9, 10, 12, 14, 15, 21, 25, 27, 1]); const pr = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29].includes(n); const f = [...Array(n).keys()].map(i => i + 1).filter(i => n % i === 0); return { q: `Is ${n} a prime number?`, choices: ['Yes', 'No'], a: pr ? 'Yes' : 'No', hint: n === 1 ? '1 has only one factor, so it is NOT prime.' : pr ? `Only 1 × ${n} works. Exactly two factors, so it is prime.` : `${n} has factors ${f.join(', ')}. More than two, so not prime.` }; },
+    () => { const n = pick([6, 8, 10, 12, 14, 15, 16, 18, 20, 21, 24]); const f = [...Array(n).keys()].map(i => i + 1).filter(i => n % i === 0); const pool = shuffle([...new Set([...f, ...shuffle([...Array(n).keys()].map(i => i + 1).filter(i => n % i)).slice(0, Math.max(3, 9 - f.length))])]).sort((a, b) => a - b); return { q: `Tap ALL the factors of ${n}.`, multi: pool, a: f, hint: `Find the pairs: ${f.filter(x => x * x <= n).map(x => `${x} × ${n / x}`).join(', ')}.` }; },
+    () => { const a = R(2, 9), b = R(2, 9); return { q: `${a} × ? = ${a * b}`, a: b, hint: `${a * b} counters in ${a} rows. How many in each row? ${a * b} ÷ ${a}.` }; },
+    () => { const n = R(3, 12), k = R(3, 6); return { q: `What is the ${['', '', '', '3rd', '4th', '5th', '6th'][k]} multiple of ${n}?`, a: n * k, hint: `Multiples are the times table: ${[...Array(k).keys()].map(i => n * (i + 1)).join(', ')}.` }; },
+    () => { const set = shuffle([pick([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]), ...shuffle([4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 25, 27]).slice(0, 3)]); const p = set.find(x => [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31].includes(x)); return { q: 'Which one is prime?', choices: set.map(String), a: String(p), hint: `${p} can only make one row. The others can make rectangles, like ${set.filter(x => x !== p).map(x => { const d = [2, 3, 5].find(d => x % d === 0); return `${d} × ${x / d}`; }).join(', ')}.` }; },
+  ],
+  averages: [
+    () => { const m = R(2, 9); const d = shuffle([m, m, m, ...shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== m)).slice(0, 3)]); return { q: `What is the mode of ${d.join(', ')}?`, a: m, hint: 'MOde = MOst. Which number appears the most times?' }; },
+    () => { const d = shuffle([...Array(5)].map(() => R(1, 20))); const s = d.slice().sort((a, b) => a - b); return { q: `What is the median of ${d.join(', ')}?`, a: s[2], hint: `Put them in order first: ${s.join(', ')}. The middle one is the median.` }; },
+    () => { let a = R(1, 9) * 2, b; do { b = a + R(1, 5) * 2; } while (b > 30); const s = shuffle([R(1, a), a, b, R(b, b + 10)]); const o = s.slice().sort((x, y) => x - y); if ((o[1] + o[2]) % 2) return GEN.averages[2](); return { q: `What is the median of ${s.join(', ')}?`, a: (o[1] + o[2]) / 2, hint: `In order: ${o.join(', ')}. Two in the middle (${o[1]} and ${o[2]}), so go halfway.` }; },
+    () => { const n = pick([3, 4, 5]), mean = R(3, 12); let d = [...Array(n - 1)].map(() => R(1, mean * 2)); let last = mean * n - d.reduce((a, b) => a + b, 0); if (last < 0 || last > 30) return GEN.averages[3](); d = shuffle([...d, last]); return { q: `What is the mean of ${d.join(', ')}?`, a: mean, hint: `Add them: ${d.join(' + ')} = ${mean * n}. There are ${n} numbers, so ${mean * n} ÷ ${n}.` }; },
+    () => { const d = shuffle([...Array(5)].map(() => R(2, 40))); const mx = Math.max(...d), mn = Math.min(...d); return { q: `What is the range of ${d.join(', ')}?`, a: mx - mn, hint: `Range = biggest − smallest = ${mx} − ${mn}.` }; },
+    () => { const w = pick([['mode', 'the most common number'], ['median', 'the middle number, after putting them in order'], ['mean', 'the fair share: add them up and divide by how many'], ['range', 'biggest take smallest']]); return { q: `Which one is ${w[1]}?`, choices: shuffle(['mode', 'median', 'mean', 'range']), a: w[0], hint: 'MOde = MOst. MEDian = MIDDLE. Mean = fair share. Range = spread.' }; },
+  ]
+};
+
+/* ---------- learn steps (interactive) ---------- */
+const LEARN = {
+  percent: [
+    { say: 'Per cent means <b>out of 100</b>. A century is 100 years, and there are 100 cents in a dollar. Tap squares to colour <b>30%</b> of the grid.', run: el => {
+      const on = new Set(); el.innerHTML = `<div class="stage"><div>${gridHTML(on, 0, true)}</div><div><p class="big" id="cnt">0 out of 100</p><p class="sub">On a 100 grid, the number of coloured squares IS the percent.</p></div></div>`;
+      return new Promise(done => $('#g100').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; on.has(i) ? on.delete(i) : on.add(i); b.classList.toggle('on'); $('#cnt').textContent = `${on.size} out of 100 = ${on.size}%`; if (on.size === 30) done(`30 out of 100 is 30%. Now you know what per cent means!`); }); } },
+    { say: 'A pizza cut into 4 equal slices. The whole pizza is 100%. Tap slices to show <b>75%</b>.', run: el => {
+      const on = [0, 0, 0, 0]; const draw = () => { el.innerHTML = `<div class="stage"><div id="pz">${pizzaSVG(4, on)}</div><div><p class="big">${on.filter(Boolean).length} slice${on.filter(Boolean).length === 1 ? '' : 's'} = ${on.filter(Boolean).length * 25}%</p><p class="sub">1 slice = 25%, 2 = 50%, 3 = 75%, 4 = 100%.</p></div></div>`; };
+      draw(); return new Promise(done => el.onclick = e => { const p = e.target.closest('path'); if (!p) return; on[+p.dataset.i] ^= 1; draw(); if (on.filter(Boolean).length === 3) { el.onclick = null; done('3 slices out of 4 is three quarters: 75%. And the 1 slice left is 25%.'); } }); } },
+    { say: 'An hour is like a pizza too: 4 slices of 15 minutes. Make the clock show <b>50%</b> of the hour gone.', run: el => {
+      let m = 0; const draw = () => { el.innerHTML = `<div class="stage"><div>${clockSVG(m)}</div><div><p class="big">${m} minutes = ${Math.round(m / 60 * 100)}%</p><div class="choices">${[['quarter past', 15], ['half past', 30], ['quarter to', 45], ["o'clock", 60]].map(t => `<button data-m="${t[1]}">${t[0]}</button>`).join('')}</div></div></div>`; };
+      draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-m]'); if (!b) return; m = +b.dataset.m; draw(); if (m === 30) { el.onclick = null; done('Half past is 30 minutes: half the hour, 50%. Quarter past is 25%, quarter to is 75%.'); } }); } },
+    { say: 'Most things are NOT out of 100. To find <b>10%</b>, cut the amount into 10 equal parts and take 1. What is 10% of 60? Tap the bar to cut it.', run: el => {
+      el.innerHTML = `<div id="bv" style="cursor:pointer">${barSVG(60, 1, 0, false)}</div><p class="sub">Tap the bar.</p>`;
+      return new Promise(done => $('#bv').onclick = () => { $('#bv').innerHTML = barSVG(60, 10, 1, true); $('#bv').onclick = null; el.insertAdjacentHTML('beforeend', `<p class="big">10% of 60 = 6</p><p class="sub">Quick way: divide by 10. Then 20% = 2 parts = 12, 30% = 3 parts = 18.</p>`); done('10% of 60 is 6. Build other percents from 10%!'); }); } },
+    { say: '<b>100 take away.</b> Tap the button to grey out 25 squares. How many are left?', run: el => {
+      el.innerHTML = `<div class="stage"><div id="gv">${gridHTML(0, 0)}</div><div><div class="choices"><button data-k="25">Take 25</button><button data-k="50">Take 50</button><button data-k="75">Take 75</button><button data-k="30">Take 30</button></div><p class="big" id="lv"></p></div></div>`;
+      let seen = new Set(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = +b.dataset.k; $('#gv').innerHTML = gridHTML(0, k); $('#lv').textContent = `100 − ${k} = ${100 - k}`; seen.add(k); if (seen.size >= 3) { el.onclick = null; done('25 and 75 are partners that make 100. So are 50 and 50, and 30 and 70.'); } }); } },
+  ],
+  factors: [
+    { say: 'A <b>factor</b> divides a number exactly, with no leftovers. Put <b>12 counters</b> into rows. Try each number of rows.', run: el => {
+      const found = new Set(); const draw = r => { el.innerHTML = `<div class="stage"><div>${arrayHTML(12, r)}</div><div><div class="choices">${[1, 2, 3, 4, 5, 6].map(n => `<button data-r="${n}">${n} row${n > 1 ? 's' : ''}</button>`).join('')}</div><p class="big" id="fl">${r ? (12 % r ? `${r} rows: leftovers!` : `${r} × ${12 / r} = 12`) : ''}</p><p class="sub">Factors found: ${[...found].sort((a, b) => a - b).join(', ') || 'none yet'}</p></div></div>`; };
+      draw(1); found.add(1); found.add(12); draw(1);
+      return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = +b.dataset.r; if (12 % r === 0) { found.add(r); found.add(12 / r); } draw(r); if (found.size === 6) { el.onclick = null; done('The factors of 12 are 1, 2, 3, 4, 6 and 12. 5 rows left counters over, so 5 is not a factor.'); } }); } },
+    { say: 'Now <b>7 counters</b>. Try to make more than one row.', run: el => {
+      const tried = new Set(); const draw = r => { el.innerHTML = `<div class="stage"><div>${arrayHTML(7, r)}</div><div><div class="choices">${[1, 2, 3, 4].map(n => `<button data-r="${n}">${n} row${n > 1 ? 's' : ''}</button>`).join('')}</div><p class="big">${r === 1 ? '1 × 7 = 7' : `${r} rows: leftovers!`}</p></div></div>`; };
+      draw(1); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; const r = +b.dataset.r; tried.add(r); draw(r); if (tried.size >= 3) { el.onclick = null; done('Only 1 row works. 7 has exactly two factors: 1 and 7. That makes 7 a PRIME number. 1 is not prime, and 2 is the only even prime.'); } }); } },
+    { say: 'Find the primes up to 30. Tap each button to cross out the multiples.', run: el => {
+      const x = new Set([1]); const pr = new Set(); const draw = () => { el.innerHTML = `<div class="sieve">${[...Array(30)].map((_, i) => `<span class="${x.has(i + 1) ? 'x' : pr.has(i + 1) ? 'p' : ''}">${i + 1}</span>`).join('')}</div><div class="row">${[2, 3, 5].map(p => `<button class="alt" data-p="${p}">Keep ${p}, cross out its multiples</button>`).join('')}</div>`; };
+      draw(); const used = new Set(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; const p = +b.dataset.p; used.add(p); pr.add(p); for (let m = p * 2; m <= 30; m += p) x.add(m); if (used.size === 3) [7, 11, 13, 17, 19, 23, 29].forEach(q => pr.add(q)); draw(); if (used.size === 3) { el.onclick = null; done('The primes up to 30: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29.'); } }); } },
+  ],
+  averages: [
+    { say: 'Sam scored these goals in 5 games. <b>MOde = MOst.</b> Tap the number that appears the most.', run: el => {
+      const d = [3, 1, 4, 1, 6]; el.innerHTML = `<div class="nums">${d.map((v, i) => `<button data-v="${v}">${v}</button>`).join('')}</div><p class="sub" id="ms"></p>`;
+      return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; if (+b.dataset.v === 1) { el.querySelectorAll('button[data-v="1"]').forEach(x => x.classList.add('pick')); el.onclick = null; done('1 appears twice, more than any other number. The mode is 1.'); } else { b.classList.add('shake'); $('#ms').textContent = `${b.dataset.v} only appears once. Look for one that appears twice.`; setTimeout(() => b.classList.remove('shake'), 400); } }); } },
+    { say: '<b>MEDian = MIDDLE</b>, like the median strip in the middle of a road. First, put them in order!', run: el => {
+      let d = [3, 1, 4, 1, 6], stage = 0; const N1 = 'Now cross one off each end. Tap Cross off.', N2 = 'Only the middle number is left. Tap it!', N3 = 'Not that one. Find the number in the middle.';
+      const draw = msg => { el.innerHTML = `<div class="nums">${d.map((v, i) => `<button data-i="${i}" class="${stage >= 1 && (i < stage - 1 || i > 5 - stage) ? 'x' : ''} ${stage === 4 && i === 2 ? 'pick' : ''}">${v}</button>`).join('')}</div><div class="row">${stage === 0 ? '<button class="go" id="srt">Put in order</button>' : stage < 3 ? '<button class="go" id="cx">Cross off</button>' : ''}</div><p class="sub">${msg || ''}</p>`; };
+      draw(); return new Promise(done => el.onclick = e => {
+        if (e.target.id === 'srt' && stage === 0) { d = d.slice().sort((a, b) => a - b); stage = 1; draw(N1); speak(N1); }
+        else if (e.target.id === 'cx' && stage >= 1 && stage < 3) { stage++; draw(stage === 3 ? N2 : N1); if (stage === 3) speak(N2); }
+        else if (stage === 3) { const b = e.target.closest('button[data-i]'); if (!b) return; if (+b.dataset.i === 2) { stage = 4; draw(); el.onclick = null; done('In order: 1, 1, 3, 4, 6. Cross one off each end until you reach the middle: 3. If there are two in the middle, go halfway between them.'); } else if (!b.classList.contains('x')) { draw(N3); speak(N3); } }
+      }); } },
+    { say: '<b>Mean = fair share.</b> Three friends have towers of 2, 6 and 4 blocks. Tap the TALL tower to give a block to the shortest one, until they are all the same.', run: el => {
+      const t = [2, 6, 4]; const cols = ['#e8505b', '#2b6fd6', '#22a35a']; const draw = () => { el.innerHTML = `<div class="stage"><div class="towers">${t.map((h, i) => `<button data-t="${i}" aria-label="tower ${i + 1}"><b>${h}</b>${`<i style="background:${cols[i]}"></i>`.repeat(h)}</button>`).join('')}</div><div><p class="sub">Add them up: 2 + 6 + 4 = 12. Share between 3: 12 ÷ 3 = 4.</p></div></div>`; };
+      draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; const i = +b.dataset.t, mx = Math.max(...t), mn = Math.min(...t); if (t[i] !== mx || mx === mn) return; t[i]--; t[t.indexOf(mn)]++; draw(); if (t.every(h => h === 4)) { el.onclick = null; done('Everyone has 4. The mean is 4. Quick way: add them all up, then divide by HOW MANY there are.'); } }); } },
+    { say: '<b>Range = biggest − smallest.</b> It shows how spread out the numbers are. Sam\'s goals went from 1 to 6.', run: el => {
+      el.innerHTML = `<svg viewBox="0 0 520 120" width="520"><line x1="20" y1="70" x2="500" y2="70" stroke="currentColor" stroke-width="4"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<text x="${20 + i * 68.5}" y="100" text-anchor="middle" font-size="18" fill="currentColor">${i}</text>`).join('')}${[[1, 0], [1, 1], [3, 0], [4, 0], [6, 0]].map(([v, k]) => `<circle cx="${20 + v * 68.5}" cy="${52 - k * 20}" r="9" fill="#6a4c93"/>`).join('')}<path d="M88 20 Q 260 -8 431 20" fill="none" stroke="#e8505b" stroke-width="3"/></svg><div id="gk"></div>`;
+      return padAsk($('#gk'), 'Biggest take away smallest: 6 − 1 = ?', 5).then(() => 'The range is 5. Now you know mode, median, mean and range!'); } },
+  ]
+};
+
+/* ===== Round 2: the four operations ===== */
+const digs = n => String(n).split('').map(Number);
+/* worked column layout (HTML table). op '+' or '-' */
+function colWork(a, b, op, upto = 99, extra = {}) {
+  const A = digs(a), B = digs(b), w = Math.max(A.length, B.length) + (op === '+' ? 1 : 0);
+  const pad = (d) => Array(w - d.length).fill(null).concat(d);
+  const top = pad(A), bot = pad(B);
+  const carry = Array(w).fill(''), ans = Array(w).fill(''), cross = Array(w).fill(false), newTop = Array(w).fill('');
+  if (op === '+') {
+    let c = 0;
+    for (let k = 0; k < w; k++) { const i = w - 1 - k; if (top[i] === null && bot[i] === null && !c) break; const sm = (top[i] || 0) + (bot[i] || 0) + c; const nc = Math.floor(sm / 10); if (k < upto) { ans[i] = sm % 10; if (nc && i > 0) carry[i - 1] = '1'; } c = nc; }
+  } else {
+    const t = top.map(x => x || 0);
+    for (let k = 0; k < w && k < upto; k++) {
+      const i = w - 1 - k;
+      if (t[i] < (bot[i] || 0)) { let j = i - 1; while (t[j] === 0) j--; t[j]--; cross[j] = true; newTop[j] = t[j]; for (let m = j + 1; m < i; m++) { t[m] = 9; cross[m] = true; newTop[m] = 9; } t[i] += 10; cross[i] = true; newTop[i] = t[i]; }
+      ans[i] = t[i] - (bot[i] || 0);
+    }
+    if (upto >= w) { for (let i = 0; i < w - 1 && ans[i] === 0; i++) ans[i] = ''; }
+  }
+  const cell = (v, cls = '') => `<td class="${cls}">${v === null || v === undefined ? '' : v}</td>`;
+  const hl = extra.hl;
+  let h = `<table class="colw"><tr class="cr"><td></td>${(op === '+' ? carry : newTop).map((v, i) => cell(v, i === hl ? 'h' : '')).join('')}</tr>`;
+  h += `<tr><td></td>${top.map((v, i) => cell(v, (cross[i] ? 'x ' : '') + (i === hl ? 'h' : ''))).join('')}</tr>`;
+  h += `<tr><td>${op === '+' ? '+' : '−'}</td>${bot.map((v, i) => cell(v, i === hl ? 'h' : '')).join('')}</tr>`;
+  h += `<tr class="an"><td></td>${ans.map((v, i) => cell(v, i === hl ? 'h' : '')).join('')}</tr></table>`;
+  return h;
+}
+function blocksHTML(tens, ones, opts = {}) {
+  return `<div class="blocks"><div class="tn">${'<i></i>'.repeat(tens)}</div><div class="on">${Array.from({ length: ones }, (_, k) => `<i class="${opts.gone && k >= ones - opts.gone ? 'gone' : ''}"></i>`).join('')}</div></div><p class="big">${tens} tens and ${ones} ones</p>`;
+}
+function groupsHTML(g, each, total) { return `<div class="groups">${Array.from({ length: g }, () => `<div>${'<i></i>'.repeat(each)}</div>`).join('')}</div>`; }
+function areaSVG(a, b) {
+  const t = Math.floor(b / 10) * 10, o = b % 10, W = 440, tw = o ? W * t / b : W, ow = W - tw;
+  return `<svg viewBox="0 0 480 190" width="480"><rect x="20" y="40" width="${tw}" height="110" fill="#cfe4ff" stroke="#1f2433" stroke-width="2"/>${o ? `<rect x="${20 + tw}" y="40" width="${ow}" height="110" fill="#ffd98a" stroke="#1f2433" stroke-width="2"/>` : ''}
+  <text x="${20 + tw / 2}" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${t}</text>${o ? `<text x="${20 + tw + ow / 2}" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${o}</text>` : ''}
+  <text x="10" y="100" text-anchor="end" font-size="20" font-weight="700" fill="currentColor">${a}</text>
+  <text x="${20 + tw / 2}" y="102" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2433">${a} × ${t} = ${a * t}</text>${o ? `<text x="${20 + tw + ow / 2}" y="102" text-anchor="middle" font-size="${ow > 110 ? 22 : 16}" font-weight="700" fill="#1f2433">${a * o}</text>` : ''}
+  <text x="240" y="180" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${a * t}${o ? ` + ${a * o}` : ''} = ${a * b}</text></svg>`;
+}
+function divWork(n, d) {
+  const D = digs(n); let rem = 0, q = '', lines = [], started = false;
+  D.forEach((x, i) => { const cur = rem * 10 + x; const qd = Math.floor(cur / d); if (qd || started || i === D.length - 1) { started = true; q += qd; lines.push(`${cur} ÷ ${d} = ${qd}${cur - qd * d ? ` remainder ${cur - qd * d}` : ''}`); } else lines.push(`${x} is smaller than ${d}: look at the next digit too`); rem = cur - qd * d; });
+  return { q: +q, r: rem, lines };
+}
+/* a mini keypad promise for guided steps */
+function padAsk(host, prompt, answer, onWrong) {
+  return new Promise(done => {
+    host.innerHTML = `<p class="say" style="font-size:22px">${prompt}</p><div class="ans"><span class="gt">&nbsp;</span></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'ok'].map(k => `<button data-g="${k}" class="${k === 'ok' ? 'go' : ''}">${k === 'ok' ? 'Check' : k}</button>`).join('')}</div><p class="sub gm"></p>`; speakAfter(prompt);
+    let t = '';
+    host.onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; const k = b.dataset.g;
+      if (k === 'ok') { if (+t === answer && t !== '') { host.onclick = null; done(); } else { host.querySelector('.gm').textContent = onWrong || 'Not quite. Try again!'; speak(onWrong || 'Not quite. Try again!'); host.querySelector('.ans').classList.add('shake'); setTimeout(() => host.querySelector('.ans')?.classList.remove('shake'), 400); t = ''; host.querySelector('.gt').innerHTML = '&nbsp;'; } return; }
+      if (k === '⌫') t = t.slice(0, -1); else if (t.length < 5) t += k; host.querySelector('.gt').innerHTML = t || '&nbsp;'; };
+  });
+}
+
+LEARN.add = [
+  { say: 'Adding with blocks. A long block is a <b>ten</b>, a small cube is a <b>one</b>. Here is 27 + 15. Tap <b>Join</b>.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="bk"><p class="sub">27</p>${blocksHTML(2, 7)}<p class="sub">15</p>${blocksHTML(1, 5)}</div><div class="row" style="align-self:start"><button class="go" id="j">Join</button></div></div>`;
+    return new Promise(done => { $('#j').onclick = () => { $('#bk').innerHTML = blocksHTML(3, 12) + '<p class="sub">12 ones! 10 ones can swap for 1 ten.</p>'; $('#j').textContent = 'Swap 10 ones for a ten'; $('#j').onclick = () => { $('#bk').innerHTML = blocksHTML(4, 2); $('#j').remove(); done('27 + 15 = 42. That swap is the "carry 1" in column adding: 10 ones become 1 ten.'); }; }; }); } },
+  { say: 'Now in columns: <b>348 + 275</b>. Always start with the ones.', run: async el => {
+    const a = 348, b = 275;
+    el.innerHTML = `<div class="stage"><div id="cw">${colWork(a, b, '+', 0, { hl: 3 })}</div><div id="gk"></div></div>`;
+    await padAsk($('#gk'), 'Ones: 8 + 5 = ?', 13); $('#cw').innerHTML = colWork(a, b, '+', 1, { hl: 2 });
+    await padAsk($('#gk'), '13: write 3 and carry the 1 to the tens. Tens: 4 + 7 + the carried 1 = ?', 12); $('#cw').innerHTML = colWork(a, b, '+', 2, { hl: 1 });
+    await padAsk($('#gk'), '12 tens: write 2 and carry 1 to the hundreds. Hundreds: 3 + 2 + 1 = ?', 6); $('#cw').innerHTML = colWork(a, b, '+', 3);
+    $('#gk').innerHTML = '<p class="big">348 + 275 = 623</p>';
+    return 'You did column adding with carrying! Each carry is 10 of something swapped for 1 of the next column.'; } },
+  { say: 'A clever trick: <b>make a ten</b>. 9 + 6 is the same as 10 + 5. Tap to move one cube across.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="mt"><div class="blocks"><div class="on">${'<i></i>'.repeat(9)}</div></div><p class="sub">9</p><div class="blocks"><div class="on">${'<i></i>'.repeat(6)}</div></div><p class="sub">6</p></div><div class="row"><button class="go" id="mv">Move 1 across</button></div></div>`;
+    return new Promise(done => $('#mv').onclick = () => { $('#mt').innerHTML = `<div class="blocks"><div class="on">${'<i></i>'.repeat(10)}</div></div><p class="sub">10</p><div class="blocks"><div class="on">${'<i></i>'.repeat(5)}</div></div><p class="sub">5</p><p class="big">10 + 5 = 15</p>`; $('#mv').remove(); done('Making a ten makes adding easy. 98 + 37 is the same as 100 + 35 = 135.'); }); } },
+];
+LEARN.sub = [
+  { say: 'Taking away with blocks: <b>42 − 17</b>. Can you take 7 ones away from 2 ones? Tap the button.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="bk">${blocksHTML(4, 2)}</div><div class="row" style="align-self:start"><button class="go" id="t">Swap 1 ten for 10 ones</button></div></div>`;
+    return new Promise(done => $('#t').onclick = () => { $('#bk').innerHTML = blocksHTML(3, 12) + '<p class="sub">Same amount, just swapped. Now there are enough ones.</p>'; $('#t').textContent = 'Take away 17'; $('#t').onclick = () => { $('#bk').innerHTML = blocksHTML(2, 12, { gone: 7 }) + '<p class="big">25 left</p>'; $('#t').remove(); done('42 − 17 = 25. That swap is called trading (or borrowing): 1 ten becomes 10 ones.'); }; }); } },
+  { say: 'In columns: <b>503 − 268</b>. Ones first: 3 − 8? Not enough! The tens has 0, so we trade from the hundreds.', run: async el => {
+    const a = 503, b = 268;
+    el.innerHTML = `<div class="stage"><div id="cw">${colWork(a, b, '-', 0, { hl: 2 })}</div><div id="gk"><button class="go" id="tr">Trade</button></div></div>`;
+    await new Promise(r => $('#tr').onclick = r);
+    $('#cw').innerHTML = colWork(a, b, '-', 1, { hl: 2 }).replace(/<tr class="an">.*?<\/tr>/, '<tr class="an"><td></td><td></td><td></td><td></td></tr>');
+    await padAsk($('#gk'), '5 hundreds became 4. The 0 tens became 10, then 9 (one ten went to the ones). The ones are now 13. 13 − 8 = ?', 5);
+    $('#cw').innerHTML = colWork(a, b, '-', 1, { hl: 1 });
+    await padAsk($('#gk'), 'Tens: 9 − 6 = ?', 3); $('#cw').innerHTML = colWork(a, b, '-', 2, { hl: 0 });
+    await padAsk($('#gk'), 'Hundreds: 4 − 2 = ?', 2); $('#cw').innerHTML = colWork(a, b, '-', 3);
+    $('#gk').innerHTML = '<p class="big">503 − 268 = 235</p><p class="sub">Check by adding back: 235 + 268 = 503.</p>';
+    return 'Trading across a zero is the trickiest kind, and you did it!'; } },
+  { say: 'Another way: <b>count up</b>. What is 100 − 63? Hop from 63 up to 100.', run: el => {
+    el.innerHTML = `<svg viewBox="0 0 520 150" width="520"><line x1="20" y1="100" x2="500" y2="100" stroke="currentColor" stroke-width="4"/>${[[63, 20], [70, 120], [100, 500]].map(([v, x]) => `<text x="${x}" y="130" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">${v}</text><line x1="${x}" y1="92" x2="${x}" y2="108" stroke="currentColor" stroke-width="3"/>`).join('')}<g id="h1" opacity="0"><path d="M20 92 Q70 30 120 92" fill="none" stroke="#e8505b" stroke-width="4"/><text x="70" y="45" text-anchor="middle" font-size="22" font-weight="700" fill="#e8505b">+7</text></g><g id="h2" opacity="0"><path d="M120 92 Q310 -10 500 92" fill="none" stroke="#2b6fd6" stroke-width="4"/><text x="310" y="30" text-anchor="middle" font-size="22" font-weight="700" fill="#2b6fd6">+30</text></g></svg><div class="row"><button class="go" id="hp">Hop</button></div><p class="big" id="hs"></p>`;
+    let k = 0; return new Promise(done => $('#hp').onclick = () => { k++; $('#h' + k).setAttribute('opacity', 1); if (k === 1) $('#hs').textContent = '63 to 70: 7'; else { $('#hs').textContent = '7 + 30 = 37'; $('#hp').remove(); done('100 − 63 = 37. Counting up is great for money and taking away from 100 or 1000.'); } }); } },
+];
+LEARN.mul = [
+  { say: 'Multiplying means <b>equal groups</b>. 3 × 4 means 3 groups of 4. Tap to make the groups.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="gp"></div><div class="row" style="align-self:start"><button class="go" id="ad">Add a group of 4</button></div></div>`;
+    let g = 0; return new Promise(done => $('#ad').onclick = () => { g++; $('#gp').innerHTML = groupsHTML(g, 4) + `<p class="big">${g} group${g > 1 ? 's' : ''} of 4 = ${g * 4}</p>`; if (g === 3) { $('#ad').textContent = 'Turn it around'; $('#ad').onclick = () => { $('#gp').innerHTML = groupsHTML(4, 3) + '<p class="big">4 groups of 3 = 12</p>'; $('#ad').remove(); done('3 × 4 = 4 × 3 = 12. You can multiply in either order, so you only need to learn half the tables!'); }; } }); } },
+  { say: '<b>× 10</b>: every digit jumps one place to the left, and a zero fills the empty ones place. Tap to multiply 47 by 10.', run: el => {
+    el.innerHTML = `<table class="colw pv"><tr class="cr"><td>H</td><td>T</td><td>O</td></tr><tr id="pvr"><td></td><td>4</td><td>7</td></tr></table><div class="row"><button class="go" id="x10">× 10</button></div><p class="big" id="pvs"></p>`;
+    return new Promise(done => $('#x10').onclick = () => { $('#pvr').innerHTML = '<td class="h">4</td><td class="h">7</td><td>0</td>'; $('#pvs').textContent = '47 × 10 = 470'; $('#x10').remove(); done('Times 10: one jump left. Times 100: two jumps left. 47 × 100 = 4 700.'); }); } },
+  { say: 'Big multiplying: <b>split it</b>. 6 × 23 = 6 × 20 and 6 × 3. Tap to split.', run: el => {
+    el.innerHTML = `<div id="ar"><svg viewBox="0 0 480 190" width="480"><rect x="20" y="40" width="440" height="110" fill="#cfe4ff" stroke="#1f2433" stroke-width="2"/><text x="240" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">23</text><text x="10" y="100" text-anchor="end" font-size="20" font-weight="700" fill="currentColor">6</text><text x="240" y="102" text-anchor="middle" font-size="24" font-weight="700" fill="#1f2433">6 × 23 = ?</text></svg></div><div class="row"><button class="go" id="sp">Split 23 into 20 and 3</button></div><div id="gk"></div>`;
+    return new Promise(done => $('#sp').onclick = async () => { $('#ar').innerHTML = areaSVG(6, 23); $('#sp').remove(); await padAsk($('#gk'), '120 + 18 = ?', 138); done('6 × 23 = 138. Splitting into tens and ones is exactly what long multiplication does.'); }); } },
+];
+LEARN.div = [
+  { say: 'Dividing means <b>sharing equally</b>. Share 12 cookies between 3 plates. Tap <b>Deal</b> to give one to each plate.', run: el => {
+    let left = 12, each = 0; const draw = () => { el.innerHTML = `<div class="stage"><div><div class="groups pile"><div>${'<i class="ck"></i>'.repeat(left)}</div></div><div class="groups">${[0, 1, 2].map(() => `<div class="plate">${'<i class="ck"></i>'.repeat(each)}</div>`).join('')}</div></div><div><div class="row"><button class="go" id="dl" ${left ? '' : 'disabled'}>Deal</button></div><p class="big">${each} each, ${left} left</p></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'dl') return; left -= 3; each++; draw(); if (!left) { el.onclick = null; done('12 ÷ 3 = 4. Each plate gets 4. Check: 3 × 4 = 12. Times and divide are opposites.'); } }); } },
+  { say: 'Sometimes there are <b>leftovers</b>. Share 14 cookies between 4 friends.', run: el => {
+    el.innerHTML = `<div class="stage"><div class="groups">${[0, 1, 2, 3].map(() => `<div class="plate">${'<i class="ck"></i>'.repeat(3)}</div>`).join('')}</div><div><div class="groups pile"><div><i class="ck lo"></i><i class="ck lo"></i></div></div><div id="gk"></div><p class="big" id="rmd"></p></div></div>`;
+    return padAsk($('#gk'), 'Each friend gets 3 cookies. How many are left over?', 2).then(() => { $('#gk').innerHTML = ''; $('#rmd').textContent = '14 ÷ 4 = 3 remainder 2'; return '4 × 3 = 12, and 2 are left over. The leftovers are the remainder.'; }); } },
+  { say: '<b>Long division</b>: 852 ÷ 6. Divide, multiply, subtract, bring down. Let\'s go one digit at a time.', run: async el => {
+    el.innerHTML = `<div class="stage"><div id="ld"></div><div id="gk"></div></div>`;
+    const draw = (q, rows) => { const cell = (v, cls = '') => `<td class="${cls}">${v ?? ''}</td>`;
+      let t = `<table class="ldg"><tr>${cell('')}${cell('')}${[0, 1, 2].map(i => cell(q[i], 'q')).join('')}</tr><tr>${cell('')}${cell('6', 'dv')}${'852'.split('').map(d => cell(d, 'br')).join('')}</tr>`;
+      rows.forEach(r => { t += `<tr>${cell('')}${cell(r.m ? '−' : '', 'mm')}${[0, 1, 2].map(i => cell(r.c[i], (r.m ? 'm' : 's') + (r.u && r.c[i] !== undefined ? ' u' : ''))).join('')}</tr>`; });
+      $('#ld').innerHTML = t + '</table>'; };
+    draw([], []);
+    await padAsk($('#gk'), 'Divide: how many 6s go into 8?', 1); draw([1], [{ m: 1, u: 1, c: { 0: 6 } }, { c: { 0: 2, 1: 5 } }]);
+    await padAsk($('#gk'), 'Multiply 1 × 6 = 6, write it under the 8, subtract: 8 − 6 = 2. Bring down the 5 to make 25. How many 6s in 25?', 4); draw([1, 4], [{ m: 1, u: 1, c: { 0: 6 } }, { c: { 0: 2, 1: 5 } }, { m: 1, u: 1, c: { 0: 2, 1: 4 } }, { c: { 1: 1, 2: 2 } }]);
+    await padAsk($('#gk'), '4 × 6 = 24, write it under 25. 25 − 24 = 1. Bring down the 2 to make 12. How many 6s in 12?', 2); draw([1, 4, 2], [{ m: 1, u: 1, c: { 0: 6 } }, { c: { 0: 2, 1: 5 } }, { m: 1, u: 1, c: { 0: 2, 1: 4 } }, { c: { 1: 1, 2: 2 } }, { m: 1, u: 1, c: { 1: 1, 2: 2 } }, { c: { 2: 0 } }]);
+    $('#gk').innerHTML = '<p class="big">852 ÷ 6 = 142</p><p class="sub">Check: 142 × 6 = 852.</p>';
+    return 'You did long division! Divide, multiply, subtract, bring down, again and again.'; } },
+];
+
+GEN.add = [
+  () => { const a = R(15, 89), b = R(12, 89); return { q: `${a} + ${b} = ?`, a: a + b, hint: `Add the ones first: ${a % 10} + ${b % 10} = ${a % 10 + b % 10}${a % 10 + b % 10 >= 10 ? ', write ' + (a % 10 + b % 10) % 10 + ' and carry 1' : ''}. Then the tens.`, vis: colWork(a, b, '+') }; },
+  () => { const a = R(120, 899), b = R(105, 899); return { q: `${a} + ${b} = ?`, a: a + b, hint: 'Line up the columns. Ones, then tens, then hundreds. Carry when a column makes 10 or more.', vis: colWork(a, b, '+') }; },
+  () => { const a = R(1100, 6999), b = R(1100, 2999); return { q: `${a} + ${b} = ?`, a: a + b, hint: 'Start with the ones and move left. Remember every carry.', vis: colWork(a, b, '+') }; },
+  () => { const a = pick([9, 19, 29, 39, 49, 98, 99]), b = R(13, 68); return { q: `${a} + ${b} = ? (make a ten!)`, a: a + b, hint: `Move 1 across: ${a + 1} + ${b - 1}.` }; },
+  () => { const a = R(15, 60), b = R(20, 39); return { q: `${a} + ? = ${a + b}`, a: b, hint: `Count up from ${a} to ${a + b}, or take away: ${a + b} − ${a}.` }; },
+  () => { const a = R(120, 480), b = R(110, 450); return { q: `A school has ${a} girls and ${b} boys. How many children altogether?`, a: a + b, hint: '"Altogether" means add.', vis: colWork(a, b, '+') }; },
+];
+GEN.sub = [
+  () => { const a = R(31, 98), b = R(12, a - 5); return { q: `${a} − ${b} = ?`, a: a - b, hint: a % 10 < b % 10 ? `${a % 10} − ${b % 10}? Not enough ones, so trade 1 ten for 10 ones.` : 'Ones first, then tens.', vis: colWork(a, b, '-') }; },
+  () => { const a = R(300, 950), b = R(110, a - 50); return { q: `${a} − ${b} = ?`, a: a - b, hint: 'Ones first. If the top digit is smaller, trade from the next column.', vis: colWork(a, b, '-') }; },
+  () => { const a = pick([200, 300, 400, 500, 600, 700, 800, 1000]), b = R(101, a - 20); return { q: `${a} − ${b} = ?`, a: a - b, hint: `Count up from ${b} to ${a}, or trade across the zeros.`, vis: colWork(a, b, '-') }; },
+  () => { const b = R(11, 89); return { q: `100 − ${b} = ?`, a: 100 - b, hint: `Hop up from ${b}: to the next ten, then to 100.` }; },
+  () => { const a = R(2000, 9000), b = R(1000, a - 200); return { q: `${a} − ${b} = ?`, a: a - b, hint: 'Line up the columns, start with the ones, trade when you need to.', vis: colWork(a, b, '-') }; },
+  () => { const a = R(150, 400), b = R(60, a - 20); return { q: `Mia had $${a}. She spent $${b}. How much is left?`, a: a - b, unit: '$', hint: '"How much is left" means take away.', vis: colWork(a, b, '-') }; },
+];
+GEN.mul = [
+  () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ${b} = ?`, a: a * b, hint: `${a} groups of ${b}. If it's hard, split: ${a} × ${b} = ${a} × ${b - (b > 5 ? 5 : 1)} + ${a} × ${b > 5 ? 5 : 1}.` }; },
+  () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ${b} = ?`, a: a * b, hint: `Turn it around if that helps: ${b} × ${a}. Or count in ${a}s.` }; },
+  () => { const a = R(11, 99), k = pick([10, 100]); return { q: `${a} × ${k} = ?`, a: a * k, hint: `Times ${k}: every digit jumps ${k === 10 ? 'one place' : 'two places'} left. Zeros fill the gaps.` }; },
+  () => { const a = R(3, 9), b = R(12, 49); return { q: `${a} × ${b} = ?`, a: a * b, hint: `Split ${b} into ${b - b % 10} and ${b % 10}.`, vis: areaSVG(a, b) }; },
+  () => { const a = R(3, 9), b = R(4, 12); return { q: `There are ${a} boxes with ${b} pencils in each. How many pencils?`, a: a * b, hint: `${a} equal groups of ${b}: ${a} × ${b}.`, vis: b <= 10 && a <= 6 ? groupsHTML(a, b) : '' }; },
+  () => { const a = R(11, 19), b = R(12, 25); return { q: `${a} × ${b} = ?`, a: a * b, hint: `Split ${b}: ${a} × ${b - b % 10} = ${a * (b - b % 10)} and ${a} × ${b % 10} = ${a * (b % 10)}. Add them.`, vis: areaSVG(a, b) }; },
+];
+GEN.div = [
+  () => { const d = R(2, 12), q = R(2, 12); return { q: `${d * q} ÷ ${d} = ?`, a: q, hint: `Think: ${d} × what = ${d * q}?` }; },
+  () => { const d = R(3, 9), q = R(3, 9), r = R(1, d - 1); return { q: `How many whole ${d}s fit into ${d * q + r}? (${d * q + r} ÷ ${d}, ignore the remainder)`, a: q, hint: `${d} × ${q} = ${d * q}. That leaves ${r} over. So ${q} remainder ${r}.` }; },
+  () => { const d = R(3, 9), q = R(3, 9), r = R(1, d - 1); return { q: `Share ${d * q + r} stickers between ${d} friends. How many are LEFT OVER?`, a: r, hint: `Each gets ${q} (${d} × ${q} = ${d * q}). ${d * q + r} − ${d * q} = ${r} left over.` }; },
+  () => { const d = R(2, 9), q = R(21, 160); const w = divWork(d * q, d); return { q: `${d * q} ÷ ${d} = ?`, a: q, hint: `Long division, one digit at a time: ${w.lines.join('. ')}.` }; },
+  () => { const k = pick([10, 100]), q = R(3, 90); return { q: `${q * k} ÷ ${k} = ?`, a: q, hint: `Divide by ${k}: every digit jumps ${k === 10 ? 'one place' : 'two places'} to the right.` }; },
+  () => { const d = R(3, 8), q = R(4, 12); return { q: `${d * q} lollies are shared equally between ${d} bags. How many in each bag?`, a: q, hint: `Sharing equally means divide: ${d * q} ÷ ${d}. Check with ${d} × ? = ${d * q}.` }; },
+];
+
+/* ===== Round 3: order of operations, decimals, rounding, units, volume, Cartesian plane ===== */
+const fmt = x => String(+(+x).toFixed(4));
+const sp3 = n => n >= 10000 ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : String(n);
+function stepper(el, start, steps, finalMsg) {
+  return new Promise(done => {
+    let k = 0, expr = start;
+    const draw = (msg = '') => { el.innerHTML = `<p class="big" style="font-size:46px">${expr}</p>${k < steps.length ? `<p class="sub">Tap the part to do FIRST.</p><div class="choices">${steps[k].opts.map((o, i) => `<button data-s="${i}">${o}</button>`).join('')}</div>` : ''}<p class="sub sm">${msg}</p>`; };
+    draw();
+    el.onclick = e => { const b = e.target.closest('button[data-s]'); if (!b) return; const s = steps[k];
+      if (+b.dataset.s === s.ok) { expr = s.then; k++; draw(s.why); if (k === steps.length) { el.onclick = null; done(finalMsg); } }
+      else { b.classList.add('shake'); el.querySelector('.sm').textContent = s.no; setTimeout(() => b.classList.remove('shake'), 400); } };
+  });
+}
+function cubesSVG(l, w, h, s = 26) {
+  const ox = 40 + w * s * 0.5, oy = 40 + h * s + w * s * 0.5; let out = '';
+  const face = (x, y, z) => { const X = ox + x * s + y * s * 0.5 - 0, Y = oy - z * s - y * s * 0.5; const d = s * 0.5;
+    return `<polygon points="${X},${Y} ${X + s},${Y} ${X + s},${Y - s} ${X},${Y - s}" fill="#ff9f5a" stroke="#7a3d00"/><polygon points="${X},${Y - s} ${X + s},${Y - s} ${X + s + d},${Y - s - d} ${X + d},${Y - s - d}" fill="#ffc48f" stroke="#7a3d00"/><polygon points="${X + s},${Y} ${X + s + d},${Y - d} ${X + s + d},${Y - s - d} ${X + s},${Y - s}" fill="#e07b2f" stroke="#7a3d00"/>`; };
+  for (let z = 0; z < h; z++) for (let y = w - 1; y >= 0; y--) for (let x = 0; x < l; x++) out += face(x, y, z);
+  const W = ox + l * s + w * s * 0.5 + 40, H = oy + 20;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W, 460)}">${out}</svg>`;
+}
+function planeSVG(pts = {}, tap = false, R_ = 5, u = 34) {
+  const o = R_ * u + 30, S = o * 2; let g = `<svg viewBox="0 0 ${S} ${S}" width="${Math.min(S, 420)}" ${tap ? 'id="pl"' : ''}>`;
+  for (let i = -R_; i <= R_; i++) { g += `<line x1="${o + i * u}" y1="${o - R_ * u}" x2="${o + i * u}" y2="${o + R_ * u}" stroke="var(--line)"/><line x1="${o - R_ * u}" y1="${o + i * u}" x2="${o + R_ * u}" y2="${o + i * u}" stroke="var(--line)"/>`; if (i) g += `<text x="${o + i * u}" y="${o + 18}" text-anchor="middle" font-size="13" fill="currentColor">${i}</text><text x="${o - 10}" y="${o - i * u + 4}" text-anchor="end" font-size="13" fill="currentColor">${i}</text>`; }
+  g += `<line x1="${o - R_ * u - 12}" y1="${o}" x2="${o + R_ * u + 12}" y2="${o}" stroke="currentColor" stroke-width="3"/><line x1="${o}" y1="${o - R_ * u - 12}" x2="${o}" y2="${o + R_ * u + 12}" stroke="currentColor" stroke-width="3"/><text x="${o + R_ * u + 20}" y="${o + 5}" font-size="16" font-weight="700" fill="currentColor">x</text><text x="${o - 5}" y="${o - R_ * u - 16}" font-size="16" font-weight="700" fill="currentColor">y</text>`;
+  if (tap) for (let x = -R_; x <= R_; x++) for (let y = -R_; y <= R_; y++) g += `<circle data-x="${x}" data-y="${y}" cx="${o + x * u}" cy="${o - y * u}" r="13" fill="transparent" style="cursor:pointer"/>`;
+  Object.entries(pts).forEach(([n, [x, y, c]]) => { g += `<circle cx="${o + x * u}" cy="${o - y * u}" r="8" fill="${c || '#e8505b'}"/><text x="${o + x * u + 10}" y="${o - y * u - 10}" font-size="18" font-weight="700" fill="${c || '#e8505b'}">${n}</text>`; });
+  return g + '</svg>';
+}
+const quadName = (x, y) => x > 0 && y > 0 ? 'first (top right)' : x < 0 && y > 0 ? 'second (top left)' : x < 0 && y < 0 ? 'third (bottom left)' : 'fourth (bottom right)';
+
+LEARN.order = [
+  { say: 'Sam and Mia both worked out <b>2 + 3 × 4</b>. Sam got 20. Mia got 14. Look at the counters: 3 groups of 4, plus 2. Who is right?', run: el => {
+    el.innerHTML = `<div class="stage"><div>${groupsHTML(3, 4)}<div class="groups pile"><div><i></i><i></i></div></div><p class="sub">3 × 4 means 3 groups of 4. Then add the 2.</p></div><div class="choices"><button data-w="s">Sam: 20</button><button data-w="m">Mia: 14</button></div></div><p class="sub" id="wm"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-w]'); if (!b) return; if (b.dataset.w === 'm') { el.onclick = null; done('Mia is right: 3 × 4 = 12, then 12 + 2 = 14. Times and divide are done BEFORE plus and minus.'); } else $('#wm').textContent = 'Count the counters: there are 14, not 20. Sam went left to right, which is the wrong order here.'; }); } },
+  { say: '<b>Brackets</b> say "do me first!" Work out 6 + (8 − 2) × 3, one step at a time.', run: el => stepper(el, '6 + (8 − 2) × 3', [
+    { opts: ['6 + 8', '(8 − 2)', '2 × 3'], ok: 1, then: '6 + 6 × 3', why: 'Brackets first: 8 − 2 = 6.', no: 'Look for brackets first!' },
+    { opts: ['6 + 6', '6 × 3'], ok: 1, then: '6 + 18', why: 'Times before plus: 6 × 3 = 18.', no: 'Times comes before plus.' },
+    { opts: ['6 + 18'], ok: 0, then: '24', why: '6 + 18 = 24.', no: '' }], 'Brackets, then times and divide, then plus and minus. That order is the rule everyone in the world uses.') },
+  { say: 'When it is only plus and minus (or only times and divide), go <b>left to right</b>. Try 20 − 8 + 2.', run: el => stepper(el, '20 − 8 + 2', [
+    { opts: ['20 − 8', '8 + 2'], ok: 0, then: '12 + 2', why: 'Left to right: 20 − 8 = 12.', no: 'Same level, so start on the LEFT.' },
+    { opts: ['12 + 2'], ok: 0, then: '14', why: '12 + 2 = 14.', no: '' }], 'Left to right gives 14. (If you did 8 + 2 first you would get 10, which is wrong.)') },
+];
+GEN.order = [
+  () => { const a = R(2, 20), b = R(2, 9), c = R(2, 9); return { q: `${a} + ${b} × ${c} = ?`, a: a + b * c, hint: `Times first: ${b} × ${c} = ${b * c}. Then ${a} + ${b * c}.` }; },
+  () => { const a = R(2, 9), b = R(2, 9), c = R(2, 20); return { q: `${a} × ${b} − ${Math.min(c, a * b)} = ?`, a: a * b - Math.min(c, a * b), hint: `Times first: ${a} × ${b} = ${a * b}. Then take away.` }; },
+  () => { const a = R(2, 9), b = R(2, 9), c = R(2, 6); return { q: `(${a} + ${b}) × ${c} = ?`, a: (a + b) * c, hint: `Brackets first: ${a} + ${b} = ${a + b}. Then × ${c}.` }; },
+  () => { const c = R(2, 9), q = R(2, 9), a = R(q, 30); return { q: `${a} − ${c * q} ÷ ${c} = ?`, a: a - q, hint: `Divide first: ${c * q} ÷ ${c} = ${q}. Then ${a} − ${q}.` }; },
+  () => { const a = R(2, 9), b = R(5, 12), c = R(1, 4); return { q: `${a} × (${b} − ${c}) = ?`, a: a * (b - c), hint: `Brackets first: ${b} − ${c} = ${b - c}. Then ${a} × ${b - c}.` }; },
+  () => { const a = R(20, 50), b = R(2, 15), c = R(2, 15); return { q: `${a} − ${b} + ${c} = ?`, a: a - b + c, hint: `Only plus and minus: go left to right. ${a} − ${b} = ${a - b}, then + ${c}.` }; },
+  () => { const b = R(2, 6), c = R(2, 5), q = R(2, 6); const a = b * q; return { q: `${a} ÷ ${b} × ${c} = ?`, a: q * c, hint: `Only divide and times: left to right. ${a} ÷ ${b} = ${q}, then × ${c}.` }; },
+];
+
+LEARN.dec = [
+  { say: 'A decimal is a part of 1. This bar is 1 whole cut into 10 tenths. Tap to colour <b>0.3</b>.', run: el => {
+    let on = 0; const draw = () => { el.innerHTML = `<div id="db" style="cursor:pointer">${barSVG(1, 10, on, false).replace(/1 split into/, '1 whole split into')}</div><p class="big">${on} tenth${on === 1 ? '' : 's'} = ${on === 10 ? '1' : '0.' + on}</p><div class="row"><button class="alt" id="dm">− 1</button><button class="go" id="dp">+ 1 tenth</button></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id === 'dp' && on < 10) on++; else if (e.target.id === 'dm' && on > 0) on--; else return; draw(); if (on === 3) { el.onclick = null; done('0.3 means 3 tenths. The first digit after the point is TENTHS.'); } }); } },
+  { say: 'Now hundredths: 1 whole cut into 100. Tap squares to colour <b>0.35</b>.', run: el => {
+    const on = new Set(); el.innerHTML = `<div class="stage"><div>${gridHTML(on, 0, true)}</div><div><p class="big" id="dc">0.00</p><p class="sub">Each square is 1 hundredth (0.01). Each row is 1 tenth (0.1).</p></div></div>`;
+    return new Promise(done => $('#g100').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; on.has(i) ? on.delete(i) : on.add(i); b.classList.toggle('on'); $('#dc').textContent = (on.size / 100).toFixed(2); if (on.size === 35) { $('#g100').onclick = null; done('0.35 is 35 hundredths: 3 tenths (3 rows) and 5 hundredths. The second digit after the point is HUNDREDTHS.'); } }); } },
+  { say: 'Which is bigger: <b>0.8</b> or <b>0.75</b>? Look at the grids.', run: el => {
+    el.innerHTML = `<div class="stage"><div><p class="sub">0.8</p>${gridHTML(80)}</div><div><p class="sub">0.75</p>${gridHTML(75)}</div></div><div class="choices" style="margin-top:12px"><button data-d="a">0.8</button><button data-d="b">0.75</button></div><p class="sub" id="dd"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-d]'); if (!b) return; if (b.dataset.d === 'a') { el.onclick = null; done('0.8 is bigger: 80 squares beats 75. Trick: give them the same number of digits. 0.80 vs 0.75.'); } else $('#dd').textContent = '75 has more digits, but count the squares: 0.8 has 80 coloured.'; }); } },
+  { say: 'Adding decimals: <b>line up the points</b>. 3.6 + 1.25. Fill the gap with a zero: 3.60.', run: async el => {
+    el.innerHTML = `<div class="stage"><table class="colw"><tr class="cr"><td></td><td></td><td></td><td></td><td></td></tr><tr><td></td><td>3</td><td>.</td><td>6</td><td class="h">0</td></tr><tr><td>+</td><td>1</td><td>.</td><td>2</td><td>5</td></tr><tr class="an"><td></td><td></td><td>.</td><td></td><td></td></tr></table><div id="gk"></div></div>`;
+    await padAsk($('#gk'), 'Add like normal: 360 + 125 = ?', 485);
+    $('#gk').innerHTML = '<p class="big">3.6 + 1.25 = 4.85</p><p class="sub">The point stays in its line.</p>';
+    return 'Line up the points, fill gaps with zeros, then add like normal numbers.'; } },
+];
+GEN.dec = [
+  () => { const a = R(1, 9) / 10, b = R(10, 99) / 100; if (Math.abs(a - b) < 1e-9) return GEN.dec[0](); return { q: `Which is bigger?`, choices: shuffle([fmt(a), fmt(b)]), a: fmt(Math.max(a, b)), hint: `Give them the same digits: ${a.toFixed(2)} and ${b.toFixed(2)}. Compare the hundredths.` }; },
+  () => { const a = R(11, 89) / 10, b = R(11, 89) / 10; return { q: `${fmt(a)} + ${fmt(b)} = ?`, a: +fmt(a + b), hint: `Line up the points. ${Math.round(a * 10)} + ${Math.round(b * 10)} = ${Math.round(a * 10) + Math.round(b * 10)} tenths.` }; },
+  () => { const a = R(30, 99) / 10, b = R(10, Math.round(a * 10) - 5) / 10; return { q: `${fmt(a)} − ${fmt(b)} = ?`, a: +fmt(a - b), hint: `Line up the points. ${Math.round(a * 10)} − ${Math.round(b * 10)} = ${Math.round(a * 10) - Math.round(b * 10)} tenths.` }; },
+  () => { const a = R(11, 49) / 10, n = R(2, 6); return { q: `${fmt(a)} × ${n} = ?`, a: +fmt(a * n), hint: `Forget the point: ${Math.round(a * 10)} × ${n} = ${Math.round(a * 10) * n}. One decimal place, so ${fmt(a * n)}.` }; },
+  () => { const a = R(101, 999) / 100, k = pick([10, 100]); return { q: `${fmt(a)} × ${k} = ?`, a: +fmt(a * k), hint: `× ${k}: digits jump ${k === 10 ? 'one place' : 'two places'} left.` }; },
+  () => { const a = R(1, 9) * 10 + R(1, 9); const t = Math.floor(a / 10), h = a % 10; if (t === h) return GEN.dec[5](); const ask = pick(['t', 'h']); return { q: `In 0.${a}, what is the ${ask === 't' ? t : h} worth?`, choices: ['tenths', 'hundredths', 'ones'].map(x => `${ask === 't' ? t : h} ${x}`), a: `${ask === 't' ? t : h} ${ask === 't' ? 'tenths' : 'hundredths'}`, hint: 'First digit after the point is tenths. Second is hundredths.' }; },
+  () => { const f = pick([['3/10', 0.3], ['7/10', 0.7], ['1/2', 0.5], ['1/4', 0.25], ['3/4', 0.75], ['9/100', 0.09], ['23/100', 0.23]]); return { q: `Write ${f[0]} as a decimal.`, a: f[1], hint: f[0].includes('/10') ? `Tenths: ${f[0]} = ${f[1]}.` : `Make it out of 100: ${f[0]} = ${Math.round(f[1] * 100)}/100 = ${f[1]}.` }; },
+];
+
+LEARN.round = [
+  { say: 'Rounding means finding the closest friendly number. Is <b>47</b> closer to 40 or 50? Tap the closer one.', run: el => {
+    el.innerHTML = `<svg viewBox="0 0 520 130" width="520"><line x1="20" y1="70" x2="500" y2="70" stroke="currentColor" stroke-width="4"/>${[...Array(11)].map((_, i) => `<line x1="${20 + i * 48}" y1="${i % 5 ? 62 : 54}" x2="${20 + i * 48}" y2="${i % 5 ? 78 : 86}" stroke="currentColor" stroke-width="3"/>`).join('')}<text x="20" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">40</text><text x="260" y="110" text-anchor="middle" font-size="18" fill="currentColor">45</text><text x="500" y="110" text-anchor="middle" font-size="20" font-weight="700" fill="currentColor">50</text><circle cx="${20 + 7 * 48}" cy="70" r="11" fill="#e8505b"/><text x="${20 + 7 * 48}" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#e8505b">47</text></svg><div class="choices"><button data-r="40">40</button><button data-r="50">50</button></div><p class="sub" id="rr"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; if (b.dataset.r === '50') { el.onclick = null; done('47 is only 3 away from 50, but 7 away from 40. It rounds to 50. Rule: 5 or more, round up. 4 or less, round down.'); } else $('#rr').textContent = 'Count the jumps: 47 to 40 is 7 jumps, 47 to 50 is only 3.'; }); } },
+  { say: 'Round <b>3 682</b> to the nearest hundred. Which digit do we look at?', run: el => {
+    el.innerHTML = `<p class="big">3 <u>6</u> 8 2</p><p class="sub">The hundreds digit is 6. Look at the digit just to its right.</p><div class="choices"><button data-k="3">3</button><button data-k="8">8</button><button data-k="2">2</button></div><p class="sub" id="rk"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; if (b.dataset.k === '8') { el.onclick = null; el.insertAdjacentHTML('beforeend', '<p class="big">8 is 5 or more: round up. 3 682 → 3 700</p>'); done('Look at the digit to the right of the place you are rounding to. 5 or more: the place goes up by 1, and everything after becomes zero.'); } else $('#rk').textContent = 'Look at the digit right NEXT to the hundreds digit.'; }); } },
+];
+GEN.round = [
+  () => { const n = R(11, 999); return { q: `Round ${n} to the nearest 10.`, a: Math.round(n / 10) * 10, hint: `Look at the ones digit: ${n % 10}. ${n % 10 >= 5 ? '5 or more: round up.' : '4 or less: round down.'}` }; },
+  () => { const n = R(101, 9999); return { q: `Round ${sp3(n)} to the nearest 100.`, a: Math.round(n / 100) * 100, hint: `Look at the tens digit: ${Math.floor(n / 10) % 10}. ${Math.floor(n / 10) % 10 >= 5 ? 'Round up.' : 'Round down.'}` }; },
+  () => { const n = R(1001, 49999); return { q: `Round ${sp3(n)} to the nearest 1000.`, a: Math.round(n / 1000) * 1000, hint: `Look at the hundreds digit: ${Math.floor(n / 100) % 10}. ${Math.floor(n / 100) % 10 >= 5 ? 'Round up.' : 'Round down.'}` }; },
+  () => { const n = R(11, 199) / 10; return { q: `Round ${fmt(n)} to the nearest whole number.`, a: Math.round(n), hint: `Look at the tenths digit: ${Math.round(n * 10) % 10}. ${Math.round(n * 10) % 10 >= 5 ? 'Round up.' : 'Round down.'}` }; },
+  () => { const a = pick([19, 21, 29, 31, 39, 41, 49, 51, 59, 61, 69, 71, 79, 81, 89, 98, 102]), b = R(3, 9); const est = Math.round(a / 10) * 10 * b; return { q: `Estimate ${a} × ${b}. Which is closest?`, choices: shuffle([est, est + 10 * b, Math.max(10, est - 10 * b), est * 10].map(String)), a: String(est), hint: `Round ${a} to ${Math.round(a / 10) * 10}. Then ${Math.round(a / 10) * 10} × ${b} = ${est}.` }; },
+];
+
+LEARN.units = [
+  { say: 'This ruler is <b>1 metre</b>. It has 100 centimetres. Changing a BIG unit into SMALL units means more of them, so we multiply. Tap to change 3 m into cm.', run: el => {
+    el.innerHTML = `<svg viewBox="0 0 520 90" width="520"><rect x="10" y="20" width="500" height="44" fill="#ffd98a" stroke="#7a3d00" stroke-width="2"/>${[...Array(101)].map((_, i) => `<line x1="${10 + i * 5}" y1="20" x2="${10 + i * 5}" y2="${i % 10 ? 30 : 42}" stroke="#7a3d00"/>`).join('')}<text x="260" y="85" text-anchor="middle" font-size="16" fill="currentColor">1 m = 100 cm</text></svg><p class="big" id="ux">3 m = ? cm</p><div class="row"><button class="go" id="cv">× 100</button></div>`;
+    return new Promise(done => $('#cv').onclick = () => { $('#ux').textContent = '3 m = 300 cm'; $('#cv').remove(); done('Big to small: multiply. Small to big: divide. 250 cm = 2.5 m.'); }); } },
+  { say: 'Learn the <b>unit ladder</b>. Tap each rung to see its number.', run: el => {
+    const L = [['km', 'm', 1000, 'kilometres to metres'], ['m', 'cm', 100, 'metres to centimetres'], ['cm', 'mm', 10, 'centimetres to millimetres'], ['kg', 'g', 1000, 'kilograms to grams'], ['L', 'mL', 1000, 'litres to millilitres']];
+    const seen = new Set(); const draw = () => { el.innerHTML = `<div class="choices">${L.map((r, i) => `<button data-u="${i}">${seen.has(i) ? `1 ${r[0]} = ${r[2]} ${r[1]}` : `1 ${r[0]} = ? ${r[1]}`}</button>`).join('')}</div><p class="sub">Kilo means 1000. Centi means 100. Milli means 1000 (and 10 mm in a cm).</p>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-u]'); if (!b) return; seen.add(+b.dataset.u); draw(); if (seen.size === L.length) { el.onclick = null; done('1.5 kg = 1 500 g, because 1.5 × 1000 = 1500. 750 mL = 0.75 L, because 750 ÷ 1000.'); } }); } },
+];
+GEN.units = [
+  () => { const n = R(2, 9) + pick([0, 0.5]); return { q: `${fmt(n)} m = ? cm`, a: +fmt(n * 100), hint: '1 m = 100 cm. Big to small: × 100.' }; },
+  () => { const n = R(12, 95) * 10; return { q: `${n} cm = ? m`, a: +fmt(n / 100), hint: '100 cm = 1 m. Small to big: ÷ 100.' }; },
+  () => { const n = R(1, 9) + pick([0, 0.5, 0.25]); return { q: `${fmt(n)} km = ? m`, a: +fmt(n * 1000), hint: '1 km = 1000 m. Big to small: × 1000.' }; },
+  () => { const n = pick([500, 1500, 2500, 750, 3000, 250]); return { q: `${n} g = ? kg`, a: +fmt(n / 1000), hint: '1000 g = 1 kg. Small to big: ÷ 1000.' }; },
+  () => { const n = pick([2, 1.5, 0.5, 3, 0.25, 4]); return { q: `${fmt(n)} L = ? mL`, a: +fmt(n * 1000), hint: '1 L = 1000 mL. Big to small: × 1000.' }; },
+  () => { const n = R(2, 15); return { q: `${n} cm = ? mm`, a: n * 10, hint: '1 cm = 10 mm.' }; },
+  () => { const t = pick([['the length of a pencil', 'cm'], ['the distance from Wollongong to Sydney', 'km'], ['the mass of a watermelon', 'kg'], ['the water in a cup', 'mL'], ['the mass of a paper clip', 'g'], ['the height of a door', 'm']]); return { q: `Best unit for ${t[0]}?`, choices: shuffle(['mm', 'cm', 'm', 'km', 'g', 'kg', 'mL', 'L'].filter(x => x !== t[1]).slice(0, 3).concat(t[1])), a: t[1], hint: 'Think about the size: tiny things use mm, g or mL; huge distances use km.' }; },
+  () => { const h = R(1, 4) + pick([0, 0.5]); return { q: `${fmt(h)} hours = ? minutes`, a: h * 60, hint: `1 hour = 60 minutes. ${fmt(h)} × 60.` }; },
+];
+
+LEARN.vol = [
+  { say: 'Volume is how many cubes fill a box. The bottom layer is 3 long and 2 wide. Tap <b>Add a layer</b> until the box is 4 cubes high.', run: el => {
+    let h = 1; const draw = () => { el.innerHTML = `<div class="stage"><div>${cubesSVG(3, 2, h)}</div><div><p class="big">${h} layer${h > 1 ? 's' : ''} × 6 = ${h * 6} cubes</p><p class="sub">Each layer is 3 × 2 = 6 cubes.</p><div class="row"><button class="go" id="al" ${h >= 4 ? 'disabled' : ''}>Add a layer</button></div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'al' || h >= 4) return; h++; draw(); if (h === 4) { el.onclick = null; done('Volume = length × width × height = 3 × 2 × 4 = 24 cubic centimetres (cm³).'); } }); } },
+  { say: 'Volume and capacity are linked: a 1 cm cube holds exactly <b>1 mL</b> of water. So 1000 cm³ = 1 litre.', run: el => {
+    el.innerHTML = `<div class="stage"><div>${cubesSVG(1, 1, 1, 70)}</div><div><p class="big">1 cm³ = 1 mL</p><p class="big">1000 cm³ = 1 L</p></div></div><div id="gk"></div>`;
+    return padAsk($('#gk'), 'A box is 10 cm × 10 cm × 10 cm. How many cm³?', 1000).then(() => 'That box holds 1000 mL: exactly 1 litre, like a milk carton.'); } },
+];
+GEN.vol = [
+  () => { const l = R(2, 9), w = R(2, 6), h = R(2, 6); return { q: `A box is ${l} cm long, ${w} cm wide and ${h} cm high. Volume in cm³?`, a: l * w * h, hint: `Layer: ${l} × ${w} = ${l * w}. ${h} layers: ${l * w} × ${h}.`, vis: l * w * h <= 120 ? cubesSVG(l, w, h, 18) : '' }; },
+  () => { const s = R(2, 6); return { q: `A cube has sides of ${s} cm. Volume in cm³?`, a: s ** 3, hint: `${s} × ${s} × ${s}.`, vis: cubesSVG(s, s, s, 16) }; },
+  () => { const l = R(2, 8), w = R(2, 5), h = R(2, 6); return { q: `A box has volume ${l * w * h} cm³. It is ${l} cm long and ${w} cm wide. How high?`, a: h, hint: `One layer is ${l} × ${w} = ${l * w} cubes. ${l * w * h} ÷ ${l * w} = ?` }; },
+  () => { const n = pick([500, 2000, 1500, 3000, 250]); return { q: `${n} cm³ of water is how many mL?`, a: n, hint: '1 cm³ holds 1 mL.' }; },
+  () => { const l = R(2, 6), w = R(2, 5); return { q: `How many cubes in one layer of a box ${l} long and ${w} wide?`, a: l * w, hint: `${l} rows of ${w}.`, vis: cubesSVG(l, w, 1, 22) }; },
+];
+
+LEARN.cart = [
+  { say: 'Coordinates are <b>(across, up)</b>. Walk along the corridor before you go up the stairs! Tap the grid to plot <b>(3, 2)</b>.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="pw">${planeSVG({}, true)}</div><div><p class="sub" id="pm">Start at the middle (0, 0). Go across 3, then up 2.</p></div></div>`;
+    return new Promise(done => el.onclick = e => { const c = e.target.closest('circle[data-x]'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
+      if (x === 3 && y === 2) { $('#pw').innerHTML = planeSVG({ A: [3, 2] }); el.onclick = null; done('(3, 2) means 3 across, 2 up. The first number is always across.'); }
+      else if (x === 2 && y === 3) $('#pm').textContent = 'That is (2, 3): you went up first! Across comes first.'; else $('#pm').textContent = `You tapped (${x}, ${y}). Try again: across 3, up 2.`; }); } },
+  { say: 'Left of the middle and below the middle are <b>negative</b>. Tap to plot <b>(−4, −1)</b>.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="pw">${planeSVG({}, true)}</div><div><p class="sub" id="pm">Across −4 means 4 to the LEFT. Up −1 means 1 DOWN.</p></div></div>`;
+    return new Promise(done => el.onclick = e => { const c = e.target.closest('circle[data-x]'); if (!c) return; const x = +c.dataset.x, y = +c.dataset.y;
+      if (x === -4 && y === -1) { $('#pw').innerHTML = planeSVG({ B: [-4, -1] }); el.onclick = null; done('(−4, −1) is in the bottom left quarter, called the third quadrant. Quadrants go 1 to 4 anticlockwise, starting top right.'); }
+      else $('#pm').textContent = `You tapped (${x}, ${y}). Left 4, down 1.`; }); } },
+];
+GEN.cart = [
+  () => { let x, y; do { x = R(-5, 5); y = R(-5, 5); } while (!x || !y); const opts = shuffle([`(${x}, ${y})`, `(${y}, ${x})`, `(${-x}, ${y})`, `(${x}, ${-y})`].filter((v, i, a) => a.indexOf(v) === i)); return { q: 'What are the coordinates of point P?', choices: opts, a: `(${x}, ${y})`, show: planeSVG({ P: [x, y] }), hint: 'Across first (left is negative), then up (down is negative).', vis: planeSVG({ P: [x, y] }) }; },
+  () => { let x, y; do { x = R(-5, 5); y = R(-5, 5); } while (!x || !y); return { q: `Which quadrant is (${x}, ${y}) in?`, choices: ['first (top right)', 'second (top left)', 'third (bottom left)', 'fourth (bottom right)'], a: quadName(x, y), hint: `${x > 0 ? 'Right' : 'Left'} and ${y > 0 ? 'up' : 'down'}. Quadrants go anticlockwise from top right.`, vis: planeSVG({ '': [x, y] }) }; },
+  () => { const x = R(-3, 3), y = R(-3, 3), dx = R(-3, 3) || 2, dy = R(-3, 3) || -1; return { q: `(${x}, ${y}) moves ${Math.abs(dx)} ${dx > 0 ? 'right' : 'left'} and ${Math.abs(dy)} ${dy > 0 ? 'up' : 'down'}. Where is it now?`, choices: shuffle([`(${x + dx}, ${y + dy})`, `(${x - dx}, ${y + dy})`, `(${x + dx}, ${y - dy})`, `(${x + dy}, ${y + dx})`].filter((v, i, a) => a.indexOf(v) === i)), a: `(${x + dx}, ${y + dy})`, hint: `Right/left changes the FIRST number: ${x} ${dx > 0 ? '+' : '−'} ${Math.abs(dx)}. Up/down changes the SECOND: ${y} ${dy > 0 ? '+' : '−'} ${Math.abs(dy)}.` }; },
+  () => { let x, y; do { x = R(-5, 5); y = R(-5, 5); } while (!x || !y); return { q: `Reflect (${x}, ${y}) in the x-axis (the flat line).`, choices: shuffle([`(${x}, ${-y})`, `(${-x}, ${y})`, `(${-x}, ${-y})`, `(${y}, ${x})`].filter((v, i, a) => a.indexOf(v) === i)), a: `(${x}, ${-y})`, hint: 'The x-axis is a mirror across the middle. Across stays the same; the up number flips its sign.', vis: planeSVG({ A: [x, y], "A'": [x, -y, '#22a35a'] }) }; },
+];
+
+/* ===== Round 4: the rest ===== */
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function w99(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+function w999(n) { const h = Math.floor(n / 100), r = n % 100; return (h ? ONES[h] + ' hundred' : '') + (h && r ? ' and ' : '') + (r ? w99(r) : ''); }
+function words(n) { if (!n) return 'zero'; const m = Math.floor(n / 1e6), t = Math.floor(n / 1000) % 1000, r = n % 1000; const p = []; if (m) p.push(w999(m) + ' million'); if (t) p.push(w999(t) + ' thousand'); if (r) p.push((p.length && r < 100 ? 'and ' : '') + w999(r)); return p.join(', ').replace(', and', ' and'); }
+const PLACES = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands', 'millions'];
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+function fracBar(n, d, col = '#ff7a2f', w = 420) { let s = `<svg viewBox="0 0 ${w + 20} 70" width="${w + 20}">`; for (let i = 0; i < d; i++) s += `<rect x="${10 + i * w / d}" y="10" width="${w / d}" height="50" fill="${i < n ? col : '#cfe4ff'}" stroke="#1f2433" stroke-width="2"/>`; return s + '</svg>'; }
+function thermo(t, lo = -10, hi = 10) { const H = 300, y = v => 20 + (hi - v) * H / (hi - lo); let s = `<svg viewBox="0 0 160 ${H + 60}" width="160"><rect x="60" y="15" width="30" height="${H + 10}" rx="15" fill="var(--tile)" stroke="currentColor" stroke-width="2"/><rect x="66" y="${y(t)}" width="18" height="${y(lo) - y(t) + 5}" rx="9" fill="#e8505b" style="transition:all .5s"/><circle cx="75" cy="${H + 40}" r="20" fill="#e8505b"/>`; for (let v = lo; v <= hi; v += 2) s += `<line x1="92" y1="${y(v)}" x2="104" y2="${y(v)}" stroke="currentColor" stroke-width="2"/><text x="110" y="${y(v) + 5}" font-size="14" font-weight="${v ? 400 : 700}" fill="${v < 0 ? '#2b6fd6' : 'currentColor'}">${v}</text>`; return s + '</svg>'; }
+function rectSVG(l, w, opts = {}) { const sc = Math.min(300 / l, 180 / w, 40), W = l * sc, H = w * sc; let s = `<svg viewBox="0 0 ${W + 90} ${H + 70}" width="${W + 90}"><rect x="50" y="30" width="${W}" height="${H}" fill="#d8f3dc" stroke="#1f2433" stroke-width="3"/>`; if (opts.grid) for (let i = 1; i < l; i++) s += `<line x1="${50 + i * sc}" y1="30" x2="${50 + i * sc}" y2="${30 + H}" stroke="#1f243355"/>`; if (opts.grid) for (let j = 1; j < w; j++) s += `<line x1="50" y1="${30 + j * sc}" x2="${50 + W}" y2="${30 + j * sc}" stroke="#1f243355"/>`; s += `<text x="${50 + W / 2}" y="22" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${opts.lt ?? l + ' ' + (opts.u || 'cm')}</text><text x="42" y="${30 + H / 2 + 6}" text-anchor="end" font-size="18" font-weight="700" fill="currentColor">${opts.wt ?? w + ' ' + (opts.u || 'cm')}</text>`; return s + '</svg>'; }
+function angSVG(d, lab = true) { const c = [130, 150]; const [x, y] = pt(c[0], c[1], 110, d); const arc = d <= 180 ? `<path d="${wedgePath(c[0], c[1], 40, 0, d)}" fill="#ffd98a"/>` : `<path d="M${c[0]} ${c[1]} L${c[0] + 40} ${c[1]} A40 40 0 1 0 ${pt(c[0], c[1], 40, d).join(' ')} Z" fill="#ffd98a"/>`; return `<svg viewBox="0 0 260 280" width="260">${arc}<line x1="${c[0]}" y1="${c[1]}" x2="${c[0] + 115}" y2="${c[1]}" stroke="currentColor" stroke-width="5"/><line x1="${c[0]}" y1="${c[1]}" x2="${x}" y2="${y}" stroke="currentColor" stroke-width="5"/>${lab ? `<text x="${c[0]}" y="270" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor">${d}°</text>` : ''}</svg>`; }
+const angType = d => d < 90 ? 'acute' : d === 90 ? 'right' : d < 180 ? 'obtuse' : d === 180 ? 'straight' : 'reflex';
+
+LEARN.pv = [
+  { say: 'Every digit has a job, set by its <b>place</b>. Tap each digit of <b>4 507</b> to see what it is worth.', run: el => {
+    const D = '4507'.split(''), seen = new Set(); const draw = () => { el.innerHTML = `<table class="colw pv"><tr class="cr"><td>Th</td><td>H</td><td>T</td><td>O</td></tr><tr>${D.map((d, i) => `<td><button class="chip" data-p="${i}" style="width:100%;min-height:54px;font-size:34px">${d}</button></td>`).join('')}</tr></table><div>${[...seen].sort().map(i => `<p class="big" style="font-size:28px">${D[i]} ${PLACES[3 - i]} = ${D[i] * 10 ** (3 - i)}</p>`).join('')}</div>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; seen.add(+b.dataset.p); draw(); if (seen.size === 4) { el.onclick = null; done('4 507 = 4 000 + 500 + 0 + 7. The 0 is a place holder: it says "no tens", and keeps the 4 and 5 in their places.'); } }); } },
+  { say: 'Build <b>3 040</b> (three thousand and forty). Tap + or − in each column.', run: el => {
+    const v = [0, 0, 0, 0]; const draw = () => { el.innerHTML = `<table class="colw pv"><tr class="cr"><td>Th</td><td>H</td><td>T</td><td>O</td></tr><tr>${v.map(d => `<td>${d}</td>`).join('')}</tr><tr>${v.map((_, i) => `<td><button class="alt" data-u="${i}" style="min-height:44px;padding:0 10px">+</button></td>`).join('')}</tr><tr>${v.map((_, i) => `<td><button class="alt" data-d="${i}" style="min-height:44px;padding:0 10px">−</button></td>`).join('')}</tr></table><p class="sub">${words(+v.join(''))}</p>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.u) v[+b.dataset.u] = (v[+b.dataset.u] + 1) % 10; else if (b.dataset.d) v[+b.dataset.d] = (v[+b.dataset.d] + 9) % 10; else return; draw(); if (v.join('') === '3040') { el.onclick = null; done('3 040: 3 thousands, 0 hundreds, 4 tens, 0 ones. The zeros hold the empty places.'); } }); } },
+];
+GEN.pv = [
+  () => { const n = R(1000, 99999); const s = String(n); const i = R(0, s.length - 1); if (s[i] === '0' || s.split(s[i]).length > 2) return GEN.pv[0](); const val = +s[i] * 10 ** (s.length - 1 - i); return { q: `What is the value of the ${s[i]} in ${sp3(n).replace(/(\d)(?=(\d{3})+$)/g, '$1 ')}?`, a: val, hint: `The ${s[i]} is in the ${PLACES[s.length - 1 - i]} place, so it is worth ${val}.` }; },
+  () => { const n = pick([R(1000, 9999), R(10000, 99999), R(100000, 999999)]); const sw = String(n); const wrong = [sw.replace(/0/, '') || sw + '0', String(n * 10), String(Math.floor(n / 10))]; const fmtn = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); const ch = shuffle([...new Set([fmtn(n), ...wrong.map(fmtn)])].slice(0, 4)); return { q: `Write in numerals: ${words(n)}.`, choices: ch.includes(fmtn(n)) ? ch : [fmtn(n), ...ch.slice(0, 3)], a: fmtn(n), hint: 'Write each part in its place: millions, thousands, then hundreds, tens and ones. Use zeros for empty places.' }; },
+  () => { const th = R(1, 9), h = R(0, 9), t = R(1, 9), o = R(0, 9); const n = th * 1000 + h * 100 + t * 10 + o; return { q: `${th * 1000} + ? + ${t * 10} + ${o} = ${n}`, a: h * 100, hint: `The hundreds digit of ${n} is ${h}, worth ${h * 100}.` }; },
+  () => { const n = R(1000, 9999) * 10 + R(0, 9); const k = pick([10, 100, 1000]); const more = Math.random() < .5; return { q: `What is ${k} ${more ? 'more' : 'less'} than ${n}?`, a: more ? n + k : n - k, hint: `Only the ${PLACES[Math.log10(k)]} digit changes, by 1.` }; },
+  () => { const b = R(1000, 9999); const set = shuffle([b, +String(b).split('').reverse().join(''), b + 90, b - 900].filter((v, i, a) => v > 0 && a.indexOf(v) === i)); return { q: 'Which number is the biggest?', choices: set.map(String), a: String(Math.max(...set)), hint: 'Compare from the left: thousands first, then hundreds.' }; },
+];
+
+LEARN.tables = [
+  { say: 'You only need to learn <b>half the tables</b>, because 6 × 8 = 8 × 6. Tap any square to see its answer and its turnaround.', run: el => {
+    const seen = new Set(); el.innerHTML = `<div class="stage"><div class="sieve" style="grid-template-columns:repeat(9,minmax(0,1fr))" id="tt">${[...Array(81)].map((_, k) => { const a = Math.floor(k / 9) + 4, b = k % 9 + 4; return `<span data-a="${a}" data-b="${b}" style="cursor:pointer;font-size:15px">${a}×${b}</span>`; }).join('')}</div><div><p class="big" id="tf">Tap a square</p><p class="sub">Tap 3 squares.</p></div></div>`;
+    return new Promise(done => $('#tt').onclick = e => { const s = e.target.closest('span[data-a]'); if (!s) return; const a = +s.dataset.a, b = +s.dataset.b; $('#tf').textContent = `${a} × ${b} = ${b} × ${a} = ${a * b}`; el.querySelectorAll(`span[data-a="${a}"][data-b="${b}"],span[data-a="${b}"][data-b="${a}"]`).forEach(x => { x.classList.add('p'); x.textContent = a * b; }); seen.add(a + '_' + b); if (seen.size === 3) { $('#tt').onclick = null; done('Every fact has a turnaround twin. Learn one, get one free!'); } }); } },
+  { say: 'Tricks: <b>× 4 = double, double</b>. <b>× 8 = double, double, double</b>. Work out 7 × 8 by doubling.', run: async el => {
+    el.innerHTML = '<p class="big" id="dbl">7</p><div id="gk"></div>';
+    await padAsk($('#gk'), 'Double 7 = ?', 14); $('#dbl').textContent = '7 → 14';
+    await padAsk($('#gk'), 'Double 14 = ?', 28); $('#dbl').textContent = '7 → 14 → 28 (that is 7 × 4)';
+    await padAsk($('#gk'), 'Double 28 = ?', 56); $('#dbl').textContent = '7 → 14 → 28 → 56 = 7 × 8';
+    $('#gk').innerHTML = ''; return '7 × 8 = 56. Remember "5, 6, 7, 8": 56 = 7 × 8.'; } },
+  { say: '<b>× 9 trick</b>: the tens digit is one less, and the two digits add to 9. Look at the pattern.', run: el => {
+    el.innerHTML = `<div class="choices">${[...Array(10)].map((_, i) => `<button tabindex="-1">${9} × ${i + 1} = ${i === 6 ? '?' : 9 * (i + 1)}</button>`).join('')}</div><div id="gk"></div>`;
+    return padAsk($('#gk'), 'Use the trick: 9 × 7 = ?', 63).then(() => '9 × 7: tens digit 6 (one less than 7), and 6 + 3 = 9, so 63.'); } },
+];
+GEN.tables = [
+  () => { const a = R(6, 12), b = R(3, 12); return { q: `${a} × ${b} = ?`, a: a * b, hint: `Try a trick: ${b} × ${a}. Or ${a} × ${b - 1} + ${a}.` }; },
+  () => { const a = pick([6, 7, 8, 9, 12]), b = R(6, 12); return { q: `${a} × ${b} = ?`, a: a * b, hint: a === 8 ? `Double ${b} three times.` : a === 9 ? `${b} × 10 − ${b}.` : `${a} × ${b} = ${a} × ${b - 2} + ${a} × 2.` }; },
+  () => { const a = R(3, 12), b = R(3, 12); return { q: `${a} × ? = ${a * b}`, a: b, hint: `Count up in ${a}s to ${a * b}, or ${a * b} ÷ ${a}.` }; },
+  () => { const a = R(3, 12), b = R(3, 12); return { q: `${a * b} ÷ ${a} = ?`, a: b, hint: `${a} × what = ${a * b}?` }; },
+];
+
+LEARN.frac = [
+  { say: 'A fraction is part of a whole cut into <b>equal</b> parts. This pizza has 8 equal slices. Tap slices to show <b>3/8</b>.', run: el => {
+    const on = Array(8).fill(0); const draw = () => { el.innerHTML = `<div class="stage"><div>${pizzaSVG(8, on)}</div><div><p class="big">${on.filter(Boolean).length}/8</p><p class="sub">Bottom number: how many equal slices. Top number: how many we have.</p></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { const p = e.target.closest('path'); if (!p) return; on[+p.dataset.i] ^= 1; draw(); if (on.filter(Boolean).length === 3) { el.onclick = null; done('3/8 means 3 out of 8 equal slices. The bottom is the denominator, the top is the numerator.'); } }); } },
+  { say: '<b>Equivalent fractions</b>: same amount, different names. Here is 1/2. Tap to cut every piece in half.', run: el => {
+    let n = 1, d = 2; const draw = () => { el.innerHTML = `${fracBar(n, d)}<p class="big">${n}/${d}</p><div class="row"><button class="go" id="ct">Cut every piece in 2</button></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'ct') return; n *= 2; d *= 2; draw(); if (d === 8) { el.onclick = null; done('1/2 = 2/4 = 4/8. Multiply top AND bottom by the same number and the amount stays the same. Dividing both is called simplifying.'); } }); } },
+  { say: 'Which is bigger: <b>2/3</b> or <b>3/4</b>? Compare the bars.', run: el => {
+    el.innerHTML = `<p class="sub">2/3</p>${fracBar(2, 3)}<p class="sub">3/4</p>${fracBar(3, 4, '#2b6fd6')}<div class="choices"><button data-f="a">2/3</button><button data-f="b">3/4</button></div><p class="sub" id="fm"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-f]'); if (!b) return; if (b.dataset.f === 'b') { el.onclick = null; done('3/4 is bigger. Without bars: make the bottoms the same. 2/3 = 8/12 and 3/4 = 9/12.'); } else $('#fm').textContent = 'Look where each coloured part ends.'; }); } },
+  { say: '<b>Fraction of an amount</b>: what is 3/4 of 12? Split 12 into 4 equal groups, then take 3 groups.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="fg">${groupsHTML(1, 12)}</div><div class="row" style="align-self:start"><button class="go" id="sg">Split into 4 groups</button></div></div>`;
+    return new Promise(done => $('#sg').onclick = () => { $('#fg').innerHTML = groupsHTML(4, 3) + '<p class="big">12 ÷ 4 = 3 in each group</p>'; $('#sg').textContent = 'Take 3 groups'; $('#sg').onclick = () => { $('#fg').innerHTML = groupsHTML(3, 3) + '<p class="big">3 groups × 3 = 9</p>'; $('#sg').remove(); done('3/4 of 12 = 9. Divide by the bottom, times by the top.'); }; }); } },
+];
+GEN.frac = [
+  () => { const d = pick([3, 4, 5, 6, 8]), n = R(1, d - 1); const ch = shuffle([...new Set([`${n}/${d}`, `${d - n}/${d}`, `${n}/${d - n || d + 1}`, `${d}/${n}`])]); return { q: 'What fraction of the pizza is coloured?', show: pizzaSVG(d, [...Array(d)].map((_, i) => i < n)), choices: ch, a: `${n}/${d}`, hint: `Count all the equal slices (${d}, the bottom). Count the coloured ones (${n}, the top).` }; },
+  () => { const b = pick([2, 3, 4, 5]), a = R(1, b - 1), k = R(2, 5); return { q: `${a}/${b} = ?/${b * k}`, a: a * k, hint: `The bottom was multiplied by ${k}. Do the same to the top: ${a} × ${k}.` }; },
+  () => { const b = pick([2, 3, 4, 5]), a = R(1, b - 1), k = R(2, 6); if (gcd(a, b) > 1) return GEN.frac[2](); const ch = shuffle([...new Set([`${a}/${b}`, `${a * k - 1}/${b * k - 1}`, `${a + 1}/${b + 1}`, `${a}/${b * k}`])].filter(x => x !== `${a * k}/${b * k}`)); return { q: `Simplify ${a * k}/${b * k}.`, choices: ch, a: `${a}/${b}`, hint: `Divide top and bottom by ${k}.` }; },
+  () => { const p = pick([[1, 2, 2, 3], [3, 4, 2, 3], [3, 5, 1, 2], [5, 8, 3, 4], [2, 5, 1, 3], [7, 10, 3, 4], [5, 6, 4, 5]]); const v1 = p[0] / p[1], v2 = p[2] / p[3]; return { q: 'Which is bigger?', choices: shuffle([`${p[0]}/${p[1]}`, `${p[2]}/${p[3]}`]), a: v1 > v2 ? `${p[0]}/${p[1]}` : `${p[2]}/${p[3]}`, hint: `Make the bottoms the same: ${p[0] * p[3]}/${p[1] * p[3]} and ${p[2] * p[1]}/${p[1] * p[3]}.`, vis: fracBar(p[0], p[1]) + fracBar(p[2], p[3], '#2b6fd6') }; },
+  () => { const d = pick([2, 3, 4, 5, 6, 8, 10]), n = R(1, d - 1), k = R(2, 8); return { q: `What is ${n}/${d} of ${d * k}?`, a: n * k, hint: `Divide by the bottom: ${d * k} ÷ ${d} = ${k}. Times by the top: ${k} × ${n}.` }; },
+  () => { const d = pick([5, 6, 7, 8, 9, 10]), a = R(1, d - 2), b = R(1, d - 1 - a); return { q: `${a}/${d} + ${b}/${d} = ?/${d}`, a: a + b, hint: `Same bottoms: just add the tops. The slices are the same size.` }; },
+  () => { const d = pick([3, 4, 5]), w = R(1, 3), n = R(1, d - 1); return { q: `Write ${w * d + n}/${d} as a mixed number.`, choices: shuffle([`${w} ${n}/${d}`, `${w + 1} ${n}/${d}`, `${n} ${w}/${d}`, `${w} ${d - n}/${d}`].filter((v, i, a) => a.indexOf(v) === i)), a: `${w} ${n}/${d}`, hint: `${w * d + n} ÷ ${d} = ${w} remainder ${n}. So ${w} wholes and ${n}/${d}.` }; },
+];
+
+LEARN.neg = [
+  { say: 'Below zero, numbers are <b>negative</b>. It is 3°C. It gets 5 degrees colder. Tap <b>Colder</b> 5 times.', run: el => {
+    let t = 3, k = 0; const draw = () => { el.innerHTML = `<div class="stage"><div>${thermo(t)}</div><div><p class="big">${t}°C</p><div class="row"><button class="go" id="cd">1 degree colder</button></div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'cd' || k >= 5) return; t--; k++; draw(); if (k === 5) { el.onclick = null; done('3 − 5 = −2. Going down past zero takes you into the negatives.'); } }); } },
+  { say: 'Which is colder: <b>−7°C</b> or <b>−2°C</b>?', run: el => {
+    el.innerHTML = `<div class="stage"><div>${thermo(-7)}</div><div>${thermo(-2)}</div></div><div class="choices"><button data-n="a">−7°C</button><button data-n="b">−2°C</button></div><p class="sub" id="nm"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-n]'); if (!b) return; if (b.dataset.n === 'a') { el.onclick = null; done('−7 is colder, so −7 is SMALLER than −2. With negatives, the bigger the number after the minus, the smaller it is.'); } else $('#nm').textContent = 'Look at the thermometers: which is lower?'; }); } },
+];
+GEN.neg = [
+  () => { const t = R(-5, 8), d = R(2, 10); return { q: `It is ${t}°C. It drops ${d} degrees. What is the temperature now? (use the − key for below zero)`, a: t - d, neg: true, hint: `Count down ${d} from ${t}.`, vis: thermo(t - d) }; },
+  () => { const t = R(-9, -1), d = R(2, 12); return { q: `It is ${t}°C. It warms up ${d} degrees. What is it now?`, a: t + d, neg: true, hint: `Count up ${d} from ${t}.`, vis: thermo(Math.max(-10, Math.min(10, t + d))) }; },
+  () => { const s = shuffle([...new Set([R(-9, -1), R(-9, -1), 0, R(1, 9)])]); return { q: `Which is the smallest?`, choices: s.map(String), a: String(Math.min(...s)), hint: 'On a number line, smaller is further LEFT. −9 is smaller than −2.' }; },
+  () => { const a = R(1, 9), b = R(-9, -1); return { q: `What is the difference between ${a}°C and ${b}°C?`, a: a - b, hint: `From ${b} up to 0 is ${-b}. From 0 to ${a} is ${a}. ${-b} + ${a}.` }; },
+];
+
+LEARN.pat = [
+  { say: 'Patterns follow a <b>rule</b>. Look: 4, 7, 10, 13 … What is the rule?', run: el => {
+    el.innerHTML = `<p class="big">4, 7, 10, 13, …</p><div class="choices"><button data-p="a">+ 2</button><button data-p="b">+ 3</button><button data-p="c">× 2</button></div><p class="sub" id="pm"></p>`;
+    return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; if (b.dataset.p === 'b') { el.onclick = null; el.insertAdjacentHTML('beforeend', '<p class="big">13 + 3 = 16</p>'); done('The rule is add 3. Always check the gap between EVERY pair, not just the first.'); } else $('#pm').textContent = 'Find the gap: 4 to 7, 7 to 10, 10 to 13.'; }); } },
+  { say: '<b>Missing numbers</b>: 4 × ? − 3 = 25. Work backwards: undo each step.', run: async el => {
+    el.innerHTML = '<p class="big">4 × ? − 3 = 25</p><div id="gk"></div>';
+    await padAsk($('#gk'), 'Undo the − 3: 25 + 3 = ?', 28); el.querySelector('.big').textContent = '4 × ? = 28';
+    await padAsk($('#gk'), 'Undo the × 4: 28 ÷ 4 = ?', 7); el.querySelector('.big').textContent = '? = 7';
+    $('#gk').innerHTML = '<p class="sub">Check: 4 × 7 − 3 = 28 − 3 = 25.</p>'; return 'Working backwards: undo each step with its opposite. The opposite of − is +, and of × is ÷.'; } },
+];
+GEN.pat = [
+  () => { const s = R(1, 20), d = R(2, 9); const seq = [0, 1, 2, 3].map(i => s + i * d); return { q: `What comes next: ${seq.join(', ')}, ?`, a: s + 4 * d, hint: `The gap is ${d} each time.` }; },
+  () => { const s = R(60, 100), d = R(3, 9); const seq = [0, 1, 2, 3].map(i => s - i * d); return { q: `What comes next: ${seq.join(', ')}, ?`, a: s - 4 * d, hint: `It goes down by ${d} each time.` }; },
+  () => { const s = R(1, 5), m = pick([2, 3]); const seq = [0, 1, 2, 3].map(i => s * m ** i); return { q: `What comes next: ${seq.join(', ')}, ?`, a: s * m ** 4, hint: `Each number is ${m === 2 ? 'doubled' : 'times 3'}.` }; },
+  () => { const a = R(2, 9), x = R(2, 9), b = R(1, 9); return { q: `${a} × ? + ${b} = ${a * x + b}`, a: x, hint: `Undo + ${b}: ${a * x + b} − ${b} = ${a * x}. Undo × ${a}: ${a * x} ÷ ${a}.` }; },
+  () => { const a = R(2, 9), x = R(2, 9), b = R(1, a * x - 1); return { q: `${a} × ? − ${b} = ${a * x - b}`, a: x, hint: `Undo − ${b}: ${a * x - b} + ${b} = ${a * x}. Then ÷ ${a}.` }; },
+  () => { const k = R(5, 10); return { q: `Squares made of sticks use 4, 7, 10, 13 sticks. How many sticks for ${k} squares?`, a: 3 * k + 1, hint: `Each new square adds 3 sticks. Rule: 3 × squares + 1 = 3 × ${k} + 1.` }; },
+];
+
+LEARN.area = [
+  { say: '<b>Perimeter</b> is the distance all the way around. Tap each side to walk around this 6 cm by 4 cm rectangle.', run: el => {
+    const sides = [6, 4, 6, 4]; let k = 0, tot = 0; const draw = () => { el.innerHTML = `<div class="stage"><div>${rectSVG(6, 4)}</div><div><p class="big">${sides.slice(0, k).join(' + ') || '0'}${k ? ' = ' + tot : ''}</p><div class="row"><button class="go" id="ws" ${k >= 4 ? 'disabled' : ''}>Walk the next side</button></div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'ws' || k >= 4) return; tot += sides[k]; k++; draw(); if (k === 4) { el.onclick = null; done('Perimeter = 6 + 4 + 6 + 4 = 20 cm. Shortcut for a rectangle: 2 × (length + width).'); } }); } },
+  { say: '<b>Area</b> is the space inside, counted in squares. Tap to fill the rectangle one row at a time.', run: el => {
+    let r = 0; const draw = () => { el.innerHTML = `<div class="stage"><div><svg viewBox="0 0 320 220" width="320">${[...Array(4)].map((_, j) => [...Array(6)].map((_, i) => `<rect x="${10 + i * 50}" y="${10 + j * 50}" width="48" height="48" rx="4" fill="${j < r ? '#22a35a' : 'var(--tile)'}" stroke="var(--line)"/>`).join('')).join('')}</svg></div><div><p class="big">${r} row${r === 1 ? '' : 's'} of 6 = ${r * 6} squares</p><div class="row"><button class="go" id="fr" ${r >= 4 ? 'disabled' : ''}>Fill a row</button></div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'fr' || r >= 4) return; r++; draw(); if (r === 4) { el.onclick = null; done('Area = length × width = 6 × 4 = 24 square centimetres (cm²).'); } }); } },
+  { say: 'A <b>triangle</b> is half of a rectangle with the same base and height. Tap to cut the rectangle.', run: el => {
+    el.innerHTML = `<div class="stage"><div id="tri"><svg viewBox="0 0 320 220" width="320"><rect x="20" y="20" width="280" height="160" fill="#d8f3dc" stroke="#1f2433" stroke-width="3"/><text x="160" y="205" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">base 8 cm</text></svg></div><div class="row" style="align-self:start"><button class="go" id="cut">Cut corner to corner</button></div></div>`;
+    return new Promise(done => $('#cut').onclick = () => { $('#tri').innerHTML = `<svg viewBox="0 0 320 220" width="320"><polygon points="20,180 300,180 300,20" fill="#ffd98a" stroke="#1f2433" stroke-width="3"/><polygon points="20,180 20,20 300,20" fill="#d8f3dc" stroke="#1f2433" stroke-width="3" stroke-dasharray="6 6"/><text x="160" y="205" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">base 8 cm, height 5 cm</text></svg><p class="big">8 × 5 = 40, half = 20 cm²</p>`; $('#cut').remove(); done('Triangle area = half of base × height.'); }); } },
+];
+GEN.area = [
+  () => { const l = R(3, 15), w = R(2, 10); return { q: `Perimeter of a ${l} cm by ${w} cm rectangle?`, a: 2 * (l + w), hint: `Add all four sides: ${l} + ${w} + ${l} + ${w}.`, vis: rectSVG(l, w) }; },
+  () => { const l = R(3, 12), w = R(2, 9); return { q: `Area of a ${l} cm by ${w} cm rectangle?`, a: l * w, unit2: 'cm²', hint: `Length × width = ${l} × ${w}.`, vis: rectSVG(l, w, { grid: l * w <= 60 }) }; },
+  () => { const s = R(2, 12); return { q: `A square has sides of ${s} m. What is its area?`, a: s * s, hint: `${s} × ${s}.` }; },
+  () => { const l = R(3, 12), w = R(2, 9); return { q: `A rectangle has area ${l * w} cm² and length ${l} cm. How wide is it?`, a: w, hint: `${l} × ? = ${l * w}. So ${l * w} ÷ ${l}.`, vis: rectSVG(l, w, { wt: '?' }) }; },
+  () => { const b = R(2, 10) * 2, h = R(2, 10); return { q: `Triangle: base ${b} cm, height ${h} cm. Area?`, a: b * h / 2, hint: `Rectangle ${b} × ${h} = ${b * h}. Half of it.` }; },
+  () => { const a = R(4, 8), b = R(3, 6), c = R(2, a - 1), d = R(2, 4); return { q: `An L shape is a ${a} by ${b} rectangle joined to a ${c} by ${d} rectangle. Total area?`, a: a * b + c * d, hint: `${a} × ${b} = ${a * b}. ${c} × ${d} = ${c * d}. Add them.` }; },
+];
+
+LEARN.ang = [
+  { say: 'An angle is an amount of <b>turn</b>. Turn the arm and watch its name change. Make an <b>obtuse</b> angle.', run: el => {
+    let d = 30; const draw = () => { el.innerHTML = `<div class="stage"><div>${angSVG(d)}</div><div><p class="big">${angType(d)}</p><p class="sub">acute: less than 90°. right: 90°. obtuse: 90° to 180°. straight: 180°. reflex: more than 180°.</p><div class="row"><button class="alt" id="am">− 10°</button><button class="go" id="ap">+ 10°</button></div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id === 'ap' && d < 350) d += 10; else if (e.target.id === 'am' && d > 10) d -= 10; else return; draw(); if (angType(d) === 'obtuse') { el.onclick = null; done(`${d}° is obtuse: bigger than a right angle, smaller than a straight line.`); } }); } },
+  { say: 'Angles on a <b>straight line</b> add to 180°. One angle is 130°. Find the other.', run: el => {
+    el.innerHTML = `<svg viewBox="0 0 420 180" width="420"><line x1="20" y1="140" x2="400" y2="140" stroke="currentColor" stroke-width="5"/><line x1="210" y1="140" x2="${pt(210, 140, 140, 130).join('" y2="')}" stroke="currentColor" stroke-width="5"/><text x="150" y="125" font-size="20" font-weight="700" fill="currentColor">130°</text><text x="250" y="125" font-size="24" font-weight="700" fill="#e8505b">?</text></svg><div id="gk"></div>`;
+    return padAsk($('#gk'), '180 − 130 = ?', 50).then(() => 'Straight line: 180°. Full turn: 360°. Triangle: 180°. Quadrilateral: 360°.'); } },
+];
+GEN.ang = [
+  () => { const d = pick([R(10, 80), 90, R(100, 170), 180, R(190, 340)]); return { q: 'What type of angle is this?', show: angSVG(d), choices: ['acute', 'right', 'obtuse', 'straight', 'reflex'], a: angType(d), hint: 'acute < 90°, right = 90°, obtuse 90° to 180°, straight = 180°, reflex > 180°.' }; },
+  () => { const a = R(20, 160); return { q: `Two angles on a straight line. One is ${a}°. The other?`, a: 180 - a, hint: `Straight line = 180°. 180 − ${a}.` }; },
+  () => { const a = R(30, 150), b = R(30, 330 - a - 30); return { q: `Angles at a point: ${a}°, ${b}° and ?`, a: 360 - a - b, hint: `Full turn = 360°. 360 − ${a} − ${b}.` }; },
+  () => { const a = R(20, 100), b = R(20, 160 - a); return { q: `A triangle has angles ${a}° and ${b}°. The third?`, a: 180 - a - b, hint: `Triangle = 180°. 180 − ${a} − ${b}.` }; },
+  () => { const a = R(60, 120), b = R(60, 120), c = R(60, 120); if (a + b + c >= 340) return GEN.ang[4](); return { q: `A quadrilateral has angles ${a}°, ${b}°, ${c}°. The fourth?`, a: 360 - a - b - c, hint: `Quadrilateral = 360°. 360 − ${a + b + c}.` }; },
+  () => { const m = pick([15, 30, 45, 20, 10]); return { q: `How many degrees does the minute hand turn in ${m} minutes?`, a: m * 6, hint: `60 minutes = 360°, so 1 minute = 6°. ${m} × 6.` }; },
+];
+
+LEARN.shape = [
+  { say: 'Triangles are named by their <b>sides</b> or <b>angles</b>. Tap the name for each triangle.', run: el => {
+    const T = [['equilateral', '60,170 160,170 110,83', 'all 3 sides equal'], ['isosceles', '70,175 150,175 110,40', 'exactly 2 sides equal'], ['scalene', '30,175 190,175 70,95', 'no sides equal'], ['right-angled', '50,175 170,175 50,60', 'one 90° angle']]; let k = 0;
+    const draw = (msg = '') => { const t = T[k]; el.innerHTML = `<div class="stage"><div><svg viewBox="0 0 220 200" width="220"><polygon points="${t[1]}" fill="#cfe4ff" stroke="#1f2433" stroke-width="4"/>${k === 3 ? '<rect x="50" y="155" width="20" height="20" fill="none" stroke="#e8505b" stroke-width="3"/>' : ''}</svg></div><div><div class="choices">${shuffle(T.map(x => x[0])).map(n => `<button data-t="${n}">${n}</button>`).join('')}</div><p class="sub tm">${msg}</p></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-t]'); if (!b) return; if (b.dataset.t === T[k][0]) { k++; if (k === T.length) { el.onclick = null; done('Equilateral: 3 equal sides. Isosceles: 2. Scalene: none. Right-angled: one 90° corner.'); } else draw(`Yes! ${T[k - 1][0]}: ${T[k - 1][2]}.`); } else el.querySelector('.tm').textContent = `Look at the sides. Hint: ${T[k][2]}.`; }); } },
+  { say: 'A <b>cube</b>: count its faces, edges and vertices (corners). Tap each button.', run: el => {
+    const seen = new Set(); const info = { f: ['faces (flat sides)', 6], e: ['edges (where faces meet)', 12], v: ['vertices (corners)', 8] };
+    const draw = () => { el.innerHTML = `<div class="stage"><div>${cubesSVG(1, 1, 1, 110)}</div><div><div class="choices">${Object.entries(info).map(([k, v]) => `<button data-c="${k}">${seen.has(k) ? v[1] + ' ' + v[0] : 'Count the ' + v[0].split(' ')[0]}</button>`).join('')}</div></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-c]'); if (!b) return; seen.add(b.dataset.c); draw(); if (seen.size === 3) { el.onclick = null; done('Cube: 6 faces, 12 edges, 8 vertices. A square-based pyramid has 5 faces, 8 edges, 5 vertices.'); } }); } },
+];
+GEN.shape = [
+  () => { const t = pick([['all three sides equal', 'equilateral'], ['exactly two sides equal', 'isosceles'], ['no equal sides', 'scalene'], ['one 90° angle', 'right-angled']]); return { q: `A triangle with ${t[0]} is called…`, choices: ['equilateral', 'isosceles', 'scalene', 'right-angled'], a: t[1], hint: 'Equi = equal (all 3). Isosceles: 2 equal. Scalene: none equal.' }; },
+  () => { const t = pick([['4 equal sides and 4 right angles', 'square'], ['4 right angles, opposite sides equal but not all equal', 'rectangle'], ['exactly one pair of parallel sides', 'trapezium'], ['4 equal sides but no right angles', 'rhombus'], ['two pairs of parallel sides, no right angles, sides not all equal', 'parallelogram']]); return { q: `Which quadrilateral has ${t[0]}?`, choices: shuffle(['square', 'rectangle', 'trapezium', 'rhombus', 'parallelogram']), a: t[1], hint: 'Parallel sides never meet, like train tracks. A rhombus is a pushed-over square.' }; },
+  () => { const t = pick([['faces', 'cube', 6], ['edges', 'cube', 12], ['vertices', 'cube', 8], ['faces', 'square-based pyramid', 5], ['vertices', 'square-based pyramid', 5], ['faces', 'triangular prism', 5], ['faces', 'rectangular prism', 6]]); return { q: `How many ${t[0]} does a ${t[1]} have?`, a: t[2], hint: 'Faces are flat sides, edges are where two faces meet, vertices are corners. Picture it or use a box.' }; },
+  () => { const t = pick([['2 circular faces and 1 curved surface', 'cylinder'], ['1 circular face and 1 point at the top', 'cone'], ['1 curved surface and no edges at all', 'sphere'], ['6 square faces', 'cube']]); return { q: `Which 3D object has ${t[0]}?`, choices: shuffle(['cylinder', 'cone', 'sphere', 'cube']), a: t[1], hint: 'Think of real things: a tin of beans, an ice cream cone, a ball, a dice.' }; },
+];
+
+LEARN.chance = [
+  { say: 'Chance is how likely something is, from <b>0 (impossible)</b> to <b>1 (certain)</b>. Tap where each event goes.', run: el => {
+    const E = [['Rolling a 7 on a normal dice', '0'], ['Getting heads when you toss a coin', '0.5'], ['The sun rising tomorrow', '1']]; let k = 0;
+    const draw = (m = '') => { el.innerHTML = `<p class="big" style="font-size:28px">${E[k][0]}</p><div class="choices"><button data-c="0">0 impossible</button><button data-c="0.5">0.5 even chance</button><button data-c="1">1 certain</button></div><p class="sub cm">${m}</p>`; };
+    draw(); return new Promise(done => el.onclick = e => { const b = e.target.closest('button[data-c]'); if (!b) return; if (b.dataset.c === E[k][1]) { k++; if (k === E.length) { el.onclick = null; done('Impossible is 0, even chance is 0.5 (one half, 50%), certain is 1.'); } else draw('Yes!'); } else el.querySelector('.cm').textContent = 'Think: could it ever happen? Is it fifty-fifty?'; }); } },
+  { say: 'A spinner has 4 equal parts. 1 is red. What is the chance of red? Tap <b>Spin</b> a few times.', run: el => {
+    let spins = 0, reds = 0, ang = 0; const draw = () => { el.innerHTML = `<div class="stage"><div><svg viewBox="0 0 240 240" width="240"><g style="transform-origin:120px 120px;transform:rotate(${ang}deg);transition:transform 1s">${[0, 1, 2, 3].map(i => `<path d="${wedgePath(120, 120, 110, 90 - i * 90, 90 - (i + 1) * 90)}" fill="${i ? '#cfe4ff' : '#e8505b'}" stroke="#1f2433" stroke-width="3"/>`).join('')}</g><polygon points="120,4 110,24 130,24" fill="#1f2433"/></svg></div><div><p class="big">Red ${reds} of ${spins} spins</p><div class="row"><button class="go" id="spn">Spin</button></div><p class="sub">Chance of red = 1 part out of 4 = 1/4 = 25%.</p></div></div>`; };
+    draw(); return new Promise(done => el.onclick = e => { if (e.target.id !== 'spn') return; spins++; const r = Math.random(); if (r < .25) reds++; ang += 720 + (r < .25 ? R(275, 355) : R(5, 265)) - (ang % 360); draw(); if (spins === 4) { el.onclick = null; done('The chance of red is 1/4 = 0.25 = 25%. Real spins can come out differently. That is chance!'); } }); } },
+];
+GEN.chance = [
+  () => { const r = R(1, 5), b = R(1, 5), g = R(1, 4), t = r + b + g; const c = pick([['red', r], ['blue', b], ['green', g]]); const ch = shuffle([...new Set([`${c[1]}/${t}`, `${t - c[1]}/${t}`, `1/${t}`, `${c[1]}/${t + 1}`])]); return { q: `A bag has ${r} red, ${b} blue and ${g} green marbles. Chance of ${c[0]}?`, choices: ch, a: `${c[1]}/${t}`, hint: `Wanted: ${c[1]} ${c[0]}. Total: ${t}. Chance = wanted / total.` }; },
+  () => { const e = pick([['an even number', 3], ['a number less than 3', 2], ['a 6', 1], ['a number bigger than 4', 2], ['an odd number', 3]]); return { q: `Roll a dice. How many outcomes give ${e[0]}?`, a: e[1], hint: 'The outcomes are 1, 2, 3, 4, 5, 6. Count the ones that fit.' }; },
+  () => { const e = pick([['rolling a 7 on a normal dice', 'impossible'], ['tossing heads on a coin', 'even chance'], ['it will be a day of the week tomorrow', 'certain'], ['rolling a 6 on a dice', 'unlikely'], ['rolling a number from 1 to 5 on a dice', 'likely']]); return { q: `How likely is this: ${e[0]}?`, choices: ['impossible', 'unlikely', 'even chance', 'likely', 'certain'], a: e[1], hint: 'Impossible: never. Unlikely: less than half. Even: half. Likely: more than half. Certain: always.' }; },
+  () => { const p = pick([[1, 2, 50], [1, 4, 25], [3, 4, 75], [1, 10, 10], [1, 5, 20]]); return { q: `A chance of ${p[0]}/${p[1]} is what percent?`, a: p[2], unit: '%', hint: `Make it out of 100: ${p[0]}/${p[1]} = ${p[2]}/100.` }; },
+  () => ({ q: 'Toss two coins. How many different outcomes are there?', a: 4, hint: 'HH, HT, TH, TT: 4 outcomes.' }),
+];
+
+const CONCEPTS = [
+  { id: 'pv', t: 'Place value', s: 'What each digit is worth, zeros as place holders', ready: true },
+  { id: 'tables', t: 'Times tables', s: 'Turnarounds, doubling tricks, the 9s pattern', ready: true },
+  { id: 'add', t: 'Adding', s: 'Blocks, carrying, making tens', ready: true },
+  { id: 'sub', t: 'Taking away', s: 'Trading, zeros, counting up', ready: true },
+  { id: 'mul', t: 'Multiplying', s: 'Equal groups, × 10, splitting', ready: true },
+  { id: 'div', t: 'Dividing', s: 'Sharing, remainders, long division', ready: true },
+  { id: 'factors', t: 'Factors and primes', s: 'Counters, rectangles and the prime sieve', ready: true },
+  { id: 'order', t: 'Order of operations', s: 'Brackets, then × ÷, then + −', ready: true },
+  { id: 'frac', t: 'Fractions', s: 'Pizza slices, equivalent, comparing, of an amount', ready: true },
+  { id: 'dec', t: 'Decimals', s: 'Tenths, hundredths, comparing, adding', ready: true },
+  { id: 'percent', t: 'Percentages', s: 'Pizza, clocks, 100 take away, % of any number', ready: true },
+  { id: 'neg', t: 'Negative numbers', s: 'Thermometers below zero', ready: true },
+  { id: 'pat', t: 'Patterns and missing numbers', s: 'Find the rule, work backwards', ready: true },
+  { id: 'round', t: 'Rounding', s: 'Closest friendly number, estimating', ready: true },
+  { id: 'units', t: 'Units of measurement', s: 'The unit ladder: km, m, cm, kg, L', ready: true },
+  { id: 'area', t: 'Perimeter and area', s: 'Walk around it, fill it with squares', ready: true },
+  { id: 'vol', t: 'Volume and capacity', s: 'Layers of cubes, cm³ and mL', ready: true },
+  { id: 'ang', t: 'Angles', s: 'Turns, types, 180° and 360°', ready: true },
+  { id: 'shape', t: '2D and 3D shapes', s: 'Triangles, quadrilaterals, faces and edges', ready: true },
+  { id: 'cart', t: 'Cartesian plane', s: 'Across then up, quadrants, moves', ready: true },
+  { id: 'averages', t: 'Mean, median, mode', s: 'Fair shares, middles and most common', ready: true },
+  { id: 'chance', t: 'Chance', s: 'Impossible to certain, spinners, bags', ready: true },
+];
+const ROUND = 10;
+
+/* ---------- screens ---------- */
+let state = { screen: 'map' };
+const LESSON = {"pv": [["d02", 0, 774.7]], "tables": [["d06", 0, 661.0]], "add": [["d07", 0, 1078.4]], "sub": [["d07", 0, 1078.4]], "mul": [["d08", 0, 1776.5]], "div": [["d08", 0, 1776.5]], "factors": [["d09", 0, 725.9]], "order": [["d18", 0, 366.6]], "frac": [["d11", 0, 667.2], ["d12", 0, 663.4]], "dec": [["d13", 0, 965.3]], "percent": [["d16", 0, 557.7]], "neg": [["d17", 0, 590.8]], "pat": [["d18", 366.6, 627.4]], "round": [["d03", 0, 719.2]], "units": [["d04", 0, 989.2]], "area": [["d14", 0, 668.2]], "vol": [["d19", 0, 544.7]], "ang": [["d21", 0, 654.3]], "shape": [["d22", 0, 349.4], ["d22", 758.8, 814.3]], "cart": [["d22", 349.4, 758.8]], "averages": [["d23", 0, 236.8]], "chance": [["d23", 236.8, 555.0]]}, TIP = {"percent": [["d16", 217.2, 244.9], ["d16", 187.6, 217.2], ["d16", 244.9, 275.2], ["d16", 308.8, 340.5], ["d16", 275.2, 308.8], null, null, ["d16", 56.3, 94.9], ["d16", 56.3, 94.9], ["d16", 56.3, 94.9], ["d16", 377.2, 415.7], ["d16", 377.2, 415.7], ["d16", 340.5, 377.2]], "factors": [["d09", 18.2, 76.3], ["d09", 234.3, 291.9], ["d09", 18.2, 76.3], ["d09", 18.2, 76.3], ["d09", 136.9, 172.3], ["d09", 234.3, 291.9]], "averages": [["d23", 54.3, 88.3], null, null, ["d23", 154.1, 200.0], ["d23", 200.0, 236.8], null], "add": [["d07", 16.8, 74.9], ["d07", 16.8, 74.9], ["d07", 16.8, 74.9], ["d07", 723.2, 769.3], ["d07", 769.3, 818.2], ["d07", 818.2, 926.2]], "sub": [["d07", 74.9, 176.0], ["d07", 74.9, 176.0], ["d07", 74.9, 176.0], ["d07", 769.3, 818.2], ["d07", 74.9, 176.0], ["d07", 818.2, 926.2]], "mul": [["d06", 17.3, 66.6], ["d06", 17.3, 66.6], ["d02", 242.7, 280.0], ["d08", 17.4, 151.3], ["d08", 1296.6, 1405.5], ["d08", 17.4, 151.3]], "div": [["d02", 317.1, 356.7], ["d08", 151.3, 274.1], ["d08", 1504.1, 1594.0], ["d08", 151.3, 274.1], ["d02", 317.1, 356.7], ["d08", 1405.5, 1504.1]], "order": [["d18", 17.6, 52.8], ["d18", 17.6, 52.8], ["d18", 52.8, 87.8], ["d18", 87.8, 124.8], ["d18", 52.8, 87.8], ["d18", 161.2, 199.7], ["d18", 161.2, 199.7]], "dec": [["d02", 449.1, 507.8], ["d13", 174.0, 221.3], ["d13", 221.3, 321.0], ["d13", 389.9, 438.5], ["d02", 207.6, 242.7], ["d02", 410.2, 449.1], ["d13", 112.0, 143.2]], "round": [["d03", 16.8, 59.2], ["d03", 59.2, 100.9], ["d03", 100.9, 140.1], ["d03", 187.6, 225.6], ["d03", 447.3, 486.8]], "units": [["d04", 101.7, 156.7], ["d04", 265.1, 320.2], ["d04", 208.9, 265.1], ["d04", 433.5, 494.8], ["d04", 549.0, 603.6], ["d04", 156.7, 208.9], ["d04", 16.2, 59.1], null], "vol": [["d19", 16.9, 59.7], ["d19", 59.7, 99.1], ["d19", 178.0, 217.6], ["d19", 143.0, 178.0], ["d19", 217.6, 251.2]], "cart": [["d22", 349.4, 387.0], ["d22", 519.9, 559.4], ["d22", 559.4, 601.0], ["d22", 601.0, 645.3]], "pv": [["d02", 126.5, 186.7], ["d02", 552.8, 588.8], ["d02", 588.8, 642.1], ["d02", 642.1, 691.6], ["d02", 691.6, 741.3]], "tables": [["d06", 17.3, 66.6], ["d06", 17.3, 66.6], ["d06", 534.3, 570.5], ["d06", 534.3, 570.5]], "frac": [["d11", 18.0, 61.3], ["d11", 61.3, 94.4], ["d11", 125.9, 164.4], ["d11", 290.6, 332.0], ["d12", 474.0, 511.5], ["d12", 19.5, 59.3], ["d11", 425.8, 466.9]], "neg": [["d17", 131.5, 173.8], ["d17", 90.5, 131.5], ["d17", 16.6, 57.5], ["d17", 173.8, 209.4]], "pat": [["d18", 366.6, 402.9], ["d18", 441.4, 478.8], ["d18", 402.9, 441.4], ["d18", 478.8, 522.1], ["d18", 478.8, 522.1], ["d18", 559.2, 605.1]], "area": [["d14", 16.6, 68.6], ["d14", 68.6, 104.3], ["d14", 104.3, 144.7], ["d14", 144.7, 187.5], ["d14", 233.8, 276.5], ["d14", 441.3, 486.1]], "ang": [["d21", 253.4, 313.6], ["d21", 313.6, 360.1], ["d21", 360.1, 408.1], ["d21", 448.4, 491.3], ["d21", 491.3, 533.7], ["d21", 533.7, 574.5]], "shape": [["d22", 46.6, 74.8], ["d22", 103.4, 142.3], ["d22", 228.0, 280.1], ["d22", 228.0, 280.1]], "chance": [["d23", 292.1, 332.6], ["d23", 236.8, 292.1], ["d23", 366.6, 423.9], ["d23", 332.6, 366.6], ["d23", 479.2, 533.2]]};
+const mmss = x => `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}`;
+function vidHTML(id) { return `<video id="${id}" controls playsinline preload="metadata"></video>`; }
+const liveVids = new Set();
+function killVids(except) { liveVids.forEach(v => { if (v === except) return; try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} liveVids.delete(v); }); }
+function playSeg(v, seg, auto) {
+  killVids(v); liveVids.add(v);
+  const [f, a, b] = seg; stopVoice(); v.dataset.end = b;
+  const go = () => { try { v.currentTime = a; } catch (e) {} if (auto) { const p = v.play(); if (p) p.catch(() => {}); } };
+  if (!v.src.endsWith('v/' + f + '.mp4')) { v.src = 'v/' + f + '.mp4'; v.addEventListener('loadedmetadata', go, { once: true }); } else go();
+  v.ontimeupdate = () => { if (v.currentTime >= +v.dataset.end - 0.2) { v.pause(); v.ontimeupdate = null; } };
+  v.onplay = () => stopVoice();
+}
+function lessonScreen(c, k = 0) {
+  killVids();
+  const L = LESSON[c.id]; if (!L) return learn(c, 0);
+  state = { screen: 'lesson', c: c.id }; snap(); app.onclick = null; stopVoice();
+  app.innerHTML = `<div class="card"><div class="top"><h2>${c.t}: watch the lesson</h2><button class="alt" id="skip">Skip to questions</button></div>
+  <p class="sub">Watch how it works first. Pause any time, and rewind the tricky bits. ${L.length > 1 ? 'There are ' + L.length + ' parts.' : ''}</p>
+  ${L.length > 1 ? `<div class="row">${L.map((x, i) => `<button class="${i === k ? 'go' : 'alt'}" data-part="${i}">Part ${i + 1} (${mmss(x[2] - x[1])})</button>`).join('')}</div>` : ''}
+  <div class="vbox">${vidHTML('lv')}</div><div class="row"><button class="go" id="toplay">Now play with the idea</button></div></div>`;
+  playSeg($('#lv'), L[k], false);
+  $('#skip').onclick = () => quiz(c); $('#toplay').onclick = () => { $('#lv').pause(); learn(c, 0); };
+  app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => lessonScreen(c, +b.dataset.part));
+}
+function tipVideo(seg) {
+  stopVoice(); const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card"><div class="top"><h2>Watch how it works</h2><button class="go" id="vclose">Close</button></div><div class="vbox">${vidHTML('tv')}</div><p class="sub">This part of the lesson shows a question like yours, step by step. Then try your own numbers.</p></div>`;
+  document.body.appendChild(o); playSeg(o.querySelector('#tv'), seg, true);
+  const close = () => { killVids(); o.remove(); }; o.querySelector('#vclose').onclick = close; o.onclick = e => { if (e.target === o) close(); };
+}
+const tipBtn = (q) => { const seg = (TIP[q.c.id] || [])[q.gi]; return seg ? `<button class="tipv" data-tip="1">▶ Watch how this works (${mmss(seg[2] - seg[1])})</button>` : ''; };
+function whoScreen() {
+  state = { screen: 'who' }; stopVoice(); killVids();
+  app.innerHTML = `<div class="card end"><h2>${PLAYERS.length ? "Who's playing today?" : 'Welcome to Maths quest!'}</h2><p class="sub">${PLAYERS.length ? 'Each player has their own stars, trophies and parent report.' : 'Type the name of the first player.'}</p>
+  <div class="row" style="justify-content:center;gap:24px;margin-top:18px">${PLAYERS.map((p, i) => `<button class="go who" data-i="${i}">${esc(p)}</button>`).join('')}</div>
+  <form id="addp" class="row" style="justify-content:center;margin-top:18px"><input id="pn" maxlength="16" placeholder="${PLAYERS.length ? 'Add another player' : 'First name'}" style="font:20px Fredoka,sans-serif;padding:10px 14px;border-radius:12px;border:2px solid #d9e2f3;min-width:200px"><button class="alt" type="submit">Add player</button></form></div>`;
+  app.onclick = e => { const b = e.target.closest('button.who'); if (!b) return; setPlayer(PLAYERS[+b.dataset.i]); mapScreen(); };
+  $('#addp').onsubmit = e => { e.preventDefault(); const n = $('#pn').value.trim().replace(/[^\p{L}\p{N} '-]/gu, '').slice(0, 16); if (!n || PLAYERS.includes(n)) return; PLAYERS.push(n); savePlayers(); setPlayer(n); mapScreen(); };
+  if (PLAYERS.length) speakAfter("Who's playing today?");
+}
+function mapScreen() {
+  killVids();
+  state = { screen: 'map' }; snap();
+  app.innerHTML = `<section class="hero"><div><h2>Hi ${NAME}! Pick an island.</h2><p>First you play with the idea, then you answer questions. Every question has new numbers, so you need to understand it, not remember it. Get all 10 right first try to earn the trophy on each island.</p></div><div style="justify-self:center">${pizzaSVG(4, [1, 1, 1, 0])}</div></section>
+  <div class="map">${CONCEPTS.map(c => { const d = save.done[c.id] || {}; return `<button class="isle ${c.ready ? (d.best >= 10 ? '' : 'now') : 'soon'}" data-c="${c.id}" ${c.ready ? '' : 'aria-disabled="true"'}><b>${c.t}</b><small>${c.s}</small>${c.ready ? `<span class="badge">${d.best >= 10 ? 'Trophy won' : d.best ? `Best ${d.best} of 10` : 'Start here'}</span><span class="bar"><i style="width:${(d.best || 0) * 10}%"></i></span>` : ''}</button>`; }).join('')}</div>`;
+  app.onclick = e => { const b = e.target.closest('.isle'); if (!b) return; const c = CONCEPTS.find(x => x.id === b.dataset.c); if (c && c.ready) lessonScreen(c); };
+}
+function learn(c, i) {
+  killVids();
+  state = { screen: 'learn', c: c.id, i }; snap(); app.onclick = null;
+  const steps = LEARN[c.id];
+  if (i >= steps.length) return quiz(c);
+  app.innerHTML = `<div class="card"><div class="top"><h2>${c.t}: play with it</h2><div class="prog">${steps.map((_, k) => `<i class="${k < i ? 'd' : k === i ? 'c' : ''}"></i>`).join('')}</div>${LESSON[c.id] ? '<button class="alt" id="watch">Watch the lesson</button>' : ''}<button class="alt" id="skip">Skip to questions</button></div><p class="say">${steps[i].say}</p><div id="play"></div><div class="fb" id="fb"></div><div class="row" id="nx"></div></div>`;
+  $('#skip').onclick = () => quiz(c); if ($('#watch')) $('#watch').onclick = () => lessonScreen(c);
+  speak($('.say').textContent);
+  steps[i].run($('#play')).then(msg => {
+    const fb = $('#fb'), p = pick(PRAISE); fb.className = 'fb good show pop'; fb.innerHTML = `<b>${p}</b> ${msg}`; speak(p, msg);
+    if (motionOK) confetti(); save.stars++; setStars(); store();
+    $('#nx').innerHTML = `<button class="go" id="next">Next</button>`; $('#next').onclick = () => learn(c, i + 1);
+  });
+}
+function quiz(c) {
+  killVids();
+  const gens = GEN[c.id]; let order = [];
+  while (order.length < ROUND) order.push(...shuffle(gens.map((_, k) => k)));
+  order = order.slice(0, ROUND);
+  const q = { c, n: 0, right: 0, order, tries: 0, cur: null, retry: [] };
+  const now = new Date();
+  q.log = { c: c.id, d: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`, hm: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`, t0: Date.now(), t1: Date.now(), items: [], done: false };
+  save.log.push(q.log); if (save.log.length > 400) save.log.splice(0, save.log.length - 400); store();
+  state = { screen: 'quiz', c: c.id }; snap();
+  ask(q);
+}
+function ask(q) {
+  if (q.n >= ROUND) return finish(q);
+  const g = GEN[q.c.id][q.retry.length && q.tries === 0 && q.n > 0 && q.redo ? q.redo : q.order[q.n]];
+  q.cur = g(); q.tries = 0; q.redo = null; q.sel = new Set(); q.typed = ''; q.qt0 = Date.now(); q.gi = q.order[q.n];
+  const cur = q.cur;
+  const input = cur.choices ? `<div class="choices">${cur.choices.map(o => `<button data-o="${o}">${o}</button>`).join('')}</div>`
+    : cur.multi ? `<div class="choices">${cur.multi.map(o => `<button class="chip" data-m="${o}">${o}</button>`).join('')}</div><div class="row"><button class="go" id="chk">Check</button></div>`
+    : `<div class="ans"><span id="typed">${cur.unit === '$' ? '$' : ''}&nbsp;</span>${cur.unit === '%' ? '%' : ''}</div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, cur.neg ? '−' : '.', 0, '⌫'].map(k => `<button data-k="${k}">${k}</button>`).join('')}<button class="go" data-k="ok" style="grid-column:1/-1">Check</button></div>`;
+  app.innerHTML = `<div class="card"><div class="top"><h2>${q.c.t}: question ${q.n + 1} of ${ROUND}</h2><div class="prog">${[...Array(ROUND)].map((_, k) => `<i class="${k < q.n ? 'd' : k === q.n ? 'c' : ''}"></i>`).join('')}</div></div>
+  <div class="qgrid"><div class="qwork"><p class="say">${cur.q}</p>${rtm()}${cur.show || ''}${input}<div class="fb" id="fb"></div><div id="vis"></div><div class="row" id="nx"></div></div>
+  <div class="npad"><div class="npbar"><b>Notepad</b><span class="sub">Work it out here</span><button class="alt on" data-np="pen">Pen</button><button class="alt" data-np="rub">Rubber</button><button class="alt" data-np="clr">Clear</button></div><canvas id="np" aria-label="Notepad for working out"></canvas></div></div></div>`;
+  notepad($('#np'));
+  stopVoice();
+  app.onclick = e => {
+    const t = e.target.closest('button'); if (!t || t.disabled) return;
+    if (t.dataset.np) return;
+    if (t.dataset.tip) return tipVideo(TIP[q.c.id][q.gi]);
+    if (t.classList.contains('rtm')) { const fbt = t.closest('.fb'); return readAloud(fbt ? fbt.textContent.replace('🔈 Read to me', '') : cur.q, t); }
+    if (t.dataset.k !== undefined) { const k = t.dataset.k; if (k === 'ok') return check(q, q.typed); if (k === '⌫') q.typed = q.typed.slice(0, -1); else if (k === '−') q.typed = q.typed.startsWith('-') ? q.typed.slice(1) : '-' + q.typed; else if (q.typed.length < 6) q.typed += k; $('#typed').innerHTML = (cur.unit === '$' ? '$' : '') + (q.typed || '&nbsp;'); }
+    else if (t.dataset.o !== undefined) check(q, t.dataset.o, t);
+    else if (t.dataset.m !== undefined) { const v = +t.dataset.m; q.sel.has(v) ? q.sel.delete(v) : q.sel.add(v); t.classList.toggle('on'); }
+    else if (t.id === 'chk') check(q, [...q.sel].sort((a, b) => a - b));
+  };
+}
+function notepad(cv) {
+  const wrap = cv.parentNode, ctx = cv.getContext('2d'); let mode = 'pen', drawing = false, last = null;
+  const size = () => { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; const img = cv.width ? ctx.getImageData(0, 0, cv.width, cv.height) : null; cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); ctx.setTransform(d, 0, 0, d, 0, 0); if (img) ctx.putImageData(img, 0, 0); };
+  size(); const ro = new ResizeObserver(() => { if (!cv.isConnected) return ro.disconnect(); size(); }); ro.observe(cv);
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { e.preventDefault(); drawing = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} dot(last); };
+  cv.onpointermove = e => { if (!drawing) return; e.preventDefault(); const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(ev => { const p = pos(ev); line(last, p); last = p; }); };
+  cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+  const style = () => { ctx.globalCompositeOperation = mode === 'rub' ? 'destination-out' : 'source-over'; ctx.strokeStyle = ctx.fillStyle = '#1d3b8f'; ctx.lineWidth = mode === 'rub' ? 26 : 3.2; ctx.lineCap = ctx.lineJoin = 'round'; };
+  const line = (a, b) => { style(); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
+  const dot = p => { style(); ctx.beginPath(); ctx.arc(p[0], p[1], ctx.lineWidth / 2, 0, 7); ctx.fill(); };
+  wrap.querySelectorAll('[data-np]').forEach(b => b.onclick = () => { const k = b.dataset.np; if (k === 'clr') { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.restore(); return; } mode = k; wrap.querySelectorAll('[data-np="pen"],[data-np="rub"]').forEach(x => x.classList.toggle('on', x.dataset.np === k)); });
+}
+function typeLabel(t) { return t.replace(/^100 /, 'HUNDRED ').replace(/\(.*?\)/g, '').replace(/−?\$?\d[\d ,.]*\d(?![\d%])|−?\$?\d(?![\d%])/g, 'n').replace(/\b(red|blue|green)\b/g, 'colour').replace(/\s+/g, ' ').replace('HUNDRED', '100').trim(); }
+function record(q, res) { const now = Date.now(); q.log.items.push({ g: q.gi, k: typeLabel(q.cur.q), q: q.cur.q.replace(/\(.*?\)/g, '').trim(), r: res, s: Math.round((now - q.qt0) / 1000) }); q.log.t1 = now; store(); }
+function check(q, val, btn) {
+  const cur = q.cur; if (q.locked) return;
+  let ok;
+  if (cur.multi) ok = JSON.stringify(val) === JSON.stringify(cur.a.slice().sort((a, b) => a - b));
+  else if (cur.choices) ok = val === cur.a;
+  else { if (val === '' ) return; ok = Math.abs(parseFloat(val) - cur.a) < 1e-9; }
+  const fb = $('#fb'); setTimeout(() => { try { fb.scrollIntoView({ block: 'nearest', behavior: motionOK ? 'smooth' : 'auto' }); } catch (e) {} }, 60);
+  if (ok) {
+    q.locked = true; if (q.tries === 0) q.right++;
+    record(q, q.tries === 0 ? 'first' : 'hint');
+    const p = pick(PRAISE); fb.className = 'fb good show pop'; fb.innerHTML = `<b>${p}</b> ${q.tries ? 'You worked it out. ' : ''}${cur.unit === '$' ? '$' : ''}${Array.isArray(cur.a) ? cur.a.join(', ') : cur.a}${cur.unit === '%' ? '%' : ''} is right.`;
+    q.tries ? speak(p, 'You worked it out!') : speak(p); if (motionOK) confetti(); if (q.tries === 0) { save.stars++; setStars(); store(); }
+    if (btn) btn.style.background = 'var(--ok)';
+    $('#nx').innerHTML = `<button class="go" id="next">Next question</button>`;
+    $('#next').onclick = () => { q.locked = false; q.n++; ask(q); };
+  } else {
+    q.tries++;
+    if (btn) { btn.classList.add('shake'); btn.disabled = true; }
+    app.querySelector('.card').classList.add('shake'); setTimeout(() => app.querySelector('.card')?.classList.remove('shake'), 400);
+    if (q.tries === 1) { fb.className = 'fb oops show'; const o = pick(OOPS); fb.innerHTML = `<b>${o.split('. ')[0].replace(/\.$/, '')}.</b> ${cur.hint} ${rtm()}${tipBtn(q)}`; $('#vis').innerHTML = cur.vis || ''; speak(o); q.typed = ''; if ($('#typed')) $('#typed').innerHTML = cur.unit === '$' ? '$' : '&nbsp;'; }
+    else {
+      record(q, 'miss');
+      q.requeued = q.requeued || new Set(); if (!q.requeued.has(q.gi)) { q.requeued.add(q.gi); q.order.splice(q.n + 1, 0, q.order[q.n]); q.order.length = ROUND; }
+      q.locked = true; fb.className = 'fb oops show'; const gt = pick(GOODTRY); fb.innerHTML = `<b>${gt.split(/[.!] /)[0]}.</b> The answer is ${cur.unit === '$' ? '$' : ''}${Array.isArray(cur.a) ? cur.a.join(', ') : cur.a}${cur.unit === '%' ? '%' : ''}. ${cur.hint} ${q.requeued && q.requeued.size && q.order[q.n + 1] === q.gi ? "You'll get another one like this to try." : ''} ${rtm()}${tipBtn(q)}`; $('#vis').innerHTML = cur.vis || '';
+      speak(gt);
+
+      $('#nx').innerHTML = `<button class="go" id="next">Next question</button>`; $('#next').onclick = () => { q.locked = false; q.n++; ask(q); };
+    }
+  }
+}
+function finish(q) {
+  const id = q.c.id, d = save.done[id] || {}; d.best = Math.max(d.best || 0, q.right); save.done[id] = d; q.log.done = true; q.log.t1 = Date.now(); store();
+  const won = q.right >= ROUND;
+  state = { screen: 'map' }; snap();
+  const teach = { percent: 'Ask a grown-up: "Why is 10% of 60 equal to 6?" and explain it to them.', factors: 'Show a grown-up with counters why 7 is prime but 8 is not.', averages: 'Explain to a grown-up what the mean tells you, using blocks.', add: 'Show a grown-up with blocks why we carry 1.', sub: 'Show a grown-up with blocks why we trade a ten for 10 ones.', mul: 'Explain to a grown-up why 3 × 4 is the same as 4 × 3.', div: 'Share some real snacks equally and explain the remainder.', order: 'Explain why 2 + 3 × 4 is 14, not 20.', dec: 'Explain why 0.8 is bigger than 0.75.', round: 'Explain how you know 3 682 rounds to 3 700.', units: 'Say the unit ladder: km, m, cm, mm, and kg, g, and L, mL.', vol: 'Build a box from Lego and count its volume in layers.', cart: 'Explain why (2, 3) and (3, 2) are different points.', pv: 'Explain what the 0 does in 3 040.', tables: 'Show a grown-up the × 9 finger or digit trick.', frac: 'Cut a real sandwich and show 1/2 = 2/4.', neg: 'Explain why −7 is smaller than −2.', pat: 'Make up your own pattern and its rule.', area: 'Measure a book and find its perimeter and area.', ang: 'Find an acute, right and obtuse angle in your house.', shape: 'Find a cylinder, a cone and a prism at home.', chance: 'Explain why rolling a 6 is unlikely but not impossible.' }[id];
+  app.innerHTML = `<div class="card end"><div class="trophy">${won ? 'Trophy won!' : 'Round finished'}</div><h2>${q.right} out of ${ROUND} first try</h2><p class="say">${won ? `You really understand ${q.c.t.toLowerCase()}, ${NAME}!` : `Great effort, ${NAME}! Play again for new numbers. 10 out of 10 wins the trophy.`}</p><p class="sub">${teach}</p><div class="row" style="justify-content:center"><button class="go" id="again">Play again</button>${LESSON[q.c.id] ? '<button class="alt" id="rewatch">Watch the lesson</button>' : ''}<button class="alt" id="relearn">Play with the idea again</button><button class="alt" id="back">Back to the map</button></div></div>`;
+  speak(won ? `Amazing! ${q.right} out of 10. You won the trophy!` : `Great effort! ${q.right} out of 10. Play again with new numbers. 10 out of 10 wins the trophy.`);
+  if (won && motionOK) { confetti(); setTimeout(confetti, 500); }
+  app.onclick = null;
+  $('#again').onclick = () => quiz(q.c); $('#relearn').onclick = () => learn(q.c, 0); if ($('#rewatch')) $('#rewatch').onclick = () => lessonScreen(q.c); $('#back').onclick = mapScreen;
+}
+function snap() { try { window.claude?.hot?.snapshot(() => state); } catch (e) {} }
+
+
+/* ---------- parent report ---------- */
+const when = l => new Date(l.t0).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) + ' ' + l.hm;
+const tname = id => (CONCEPTS.find(c => c.id === id) || { t: id }).t;
+const mins = s => s < 60 ? `${s}s` : `${Math.round(s / 60)} min`;
+function sessStats(L) { const n = L.items.length, f = L.items.filter(i => i.r === 'first').length, h = L.items.filter(i => i.r === 'hint').length, m = L.items.filter(i => i.r === 'miss').length; return { n, f, h, m, secs: Math.round((L.t1 - L.t0) / 1000) }; }
+function islandStatus(id) {
+  const S = save.log.filter(l => l.c === id && l.items.length);
+  if (!S.length) return null;
+  const done = S.filter(l => l.done), last = (done.length ? done : S)[(done.length ? done : S).length - 1], st = sessStats(last);
+  const miss = {}; S.slice(-3).forEach(l => l.items.forEach(i => { if (i.r !== 'first') miss[i.k] = (miss[i.k] || 0) + (i.r === 'miss' ? 2 : 1); }));
+  const weak = Object.entries(miss).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  const pct = st.n ? st.f / st.n : 0;
+  const last2 = done.slice(-2).map(l => sessStats(l)).every(s => s.n >= 10 && s.f >= 8);
+  const flag = done.length >= 2 && last2 ? 'Secure' : pct >= 0.8 && !st.m ? 'Nearly secure' : pct >= 0.6 ? 'Practise more' : 'Needs reteach';
+  return { S, last, st, weak, flag, total: S.reduce((a, l) => a + Math.round((l.t1 - l.t0) / 1000), 0) };
+}
+function reportText() {
+  const lines = [`Maths quest report for ${NAME} (this device), made ${new Date().toLocaleString('en-AU')}`, ''];
+  CONCEPTS.forEach(c => { const s = islandStatus(c.id); if (!s) return; lines.push(`${c.t}: ${s.flag}. Sessions ${s.S.length}, time ${mins(s.total)}. Last: ${s.st.f}/${s.st.n} first try, ${s.st.h} after hint, ${s.st.m} missed.${s.weak.length ? ' Weak: ' + s.weak.join('; ') : ''}`); });
+  lines.push('', 'Session log:');
+  save.log.filter(l => l.items.length).forEach(l => { const s = sessStats(l); lines.push(`${when(l)} ${tname(l.c)}: ${s.f}/${s.n} first try, ${s.h} hint, ${s.m} missed, ${mins(s.secs)}${l.done ? '' : ' (stopped early)'}`); l.items.filter(i => i.r !== 'first').forEach(i => lines.push(`   ${i.r === 'miss' ? 'MISSED' : 'after hint'}: ${i.q} (${i.s}s)`)); });
+  return lines.join('\n');
+}
+function parentScreen() {
+  state = { screen: 'map' }; app.onclick = null;
+  const rows = CONCEPTS.map(c => ({ c, s: islandStatus(c.id) })).filter(x => x.s);
+  const order = { 'Needs reteach': 0, 'Practise more': 1, 'Nearly secure': 2, Secure: 3 };
+  rows.sort((a, b) => order[a.s.flag] - order[b.s.flag]);
+  const col = { 'Needs reteach': '#e8505b', 'Practise more': '#ff7a2f', 'Nearly secure': '#2b6fd6', Secure: '#22a35a' };
+  const sess = save.log.filter(l => l.items.length).slice().reverse();
+  app.innerHTML = `<div class="card rep"><div class="top"><h2>Parent report: ${esc(NAME)}</h2><span class="row" style="margin:0">${PLAYERS.map((p, i) => `<button class="${p === NAME ? 'go' : 'alt'}" data-rp="${i}">${esc(p)}</button>`).join('')}</span><button class="go" id="cpy">Copy report</button><button class="alt" id="cls">Close</button></div>
+  <p class="sub">${NAME}'s records on this device only. "First try" means right with no hint. A missed question means 2 wrong tries, so the answer was shown. Secure = 8+ first try in the last 2 full rounds.</p><p class="sub" id="cpm"></p>
+  ${rows.length ? `<h3>Islands, weakest first</h3><div class="scroll"><table class="rt"><thead><tr><th>Island</th><th>Status</th><th>Last round</th><th>Rounds</th><th>Time</th><th>Weak question types</th></tr></thead><tbody>${rows.map(({ c, s }) => `<tr><td><b>${c.t}</b></td><td><span class="flag" style="background:${col[s.flag]}">${s.flag}</span></td><td>${s.st.f} first try, ${s.st.h} hint, ${s.st.m} missed</td><td>${s.S.length}</td><td>${mins(s.total)}</td><td>${s.weak.map(w => `<div>${esc(w)}</div>`).join('') || '-'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="say">No rounds played yet on this device.</p>'}
+  ${sess.length ? `<h3>Every round, newest first</h3>${sess.map(l => { const s = sessStats(l); return `<details><summary><b>${when(l)}</b> ${tname(l.c)}: ${s.f}/${s.n} first try, ${s.h} hint, ${s.m} missed, ${mins(s.secs)}${l.done ? '' : ' (stopped early)'}</summary><ol>${l.items.map(i => `<li class="${i.r}">${i.r === 'first' ? '✓' : i.r === 'hint' ? '½' : '✗'} ${esc(i.q)} <small>${i.s}s</small></li>`).join('')}</ol></details>`; }).join('')}` : ''}
+  <h3>Saving progress</h3><p class="sub">Progress is saved on this iPad, inside this Home Screen app. Deleting the Home Screen icon or clearing Safari's website data removes it, so copy a backup code now and then (it covers every player on this iPad).</p>
+  <div class="row"><button class="alt" id="bk">Copy backup code</button><button class="alt" id="rs">Restore from a backup code</button></div><div id="bkm"></div>
+  <div class="row"><button class="alt" id="pin2">Change PIN</button><button class="alt" id="wipe">Clear all records</button></div></div>`;
+  $('#bk').onclick = async () => { const all = {}; PLAYERS.forEach(n => { all[n] = n === NAME ? save : (readLocal(n) || {}); }); const code = 'MQ1:' + btoa(unescape(encodeURIComponent(JSON.stringify(all))));
+    try { await navigator.clipboard.writeText(code); $('#bkm').innerHTML = '<p class="sub">Backup code copied for both children. Paste it into a note or an email to yourself.</p>'; } catch (e) { $('#bkm').innerHTML = '<p class="sub">Copy was blocked. Select all of this and copy it:</p><textarea style="width:100%;height:120px;font:13px monospace">' + esc(code) + '</textarea>'; } };
+  $('#rs').onclick = () => { $('#bkm').innerHTML = '<p class="sub">Paste the backup code here. It replaces the records for both children on this iPad.</p><textarea id="rsc" style="width:100%;height:120px;font:13px monospace"></textarea><div class="row"><button class="go" id="rsgo">Restore</button></div><p class="sub" id="rsm"></p>';
+    $('#rsgo').onclick = () => { try { const all = JSON.parse(decodeURIComponent(escape(atob($('#rsc').value.trim().replace(/^MQ1:/, ''))))); let k = 0; Object.keys(all).forEach(n => { if (!PLAYERS.includes(n)) { PLAYERS.push(n); savePlayers(); } }); PLAYERS.forEach(n => { const x = all[n]; if (x && typeof x === 'object') { x.t = Date.now(); if (!Array.isArray(x.log)) x.log = []; x.done = x.done || {}; x.stars = x.stars || 0; localStorage.setItem(keyFor(n), JSON.stringify(x)); queueDb(n, x); k++; } }); loadSave(); setStars(); parentScreen(); } catch (e) { $('#rsm').textContent = 'That code did not work. Check it was copied in full.'; } }; };
+  $('#cls').onclick = () => { if (parentScreen.back && parentScreen.back !== NAME) setPlayer(parentScreen.back); parentScreen.back = null; mapScreen(); };
+  app.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { parentScreen.back = parentScreen.back || NAME; setPlayer(PLAYERS[+b.dataset.rp]); parentScreen(); });
+  $('#cpy').onclick = async () => { try { await navigator.clipboard.writeText(reportText()); $('#cpm').textContent = 'Copied. Paste it into your chat with Claude.'; } catch (e) { $('#cpm').innerHTML = 'Copy was blocked. Select this text and copy it:<textarea style="width:100%;height:200px;font:14px monospace">' + esc(reportText()) + '</textarea>'; } };
+  $('#pin2').onclick = () => { try { localStorage.removeItem(BASE + '.pin'); } catch (e) {} pinScreen(); };
+  $('#wipe').onclick = () => { $('#wipe').outerHTML = `<span>Really clear all of ${NAME}'s records? <button class="alt" id="wy">Yes, clear</button></span>`; $('#wy').onclick = () => { save.log = []; save.done = {}; save.stars = 0; store(); setStars(); parentScreen(); }; };
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+function pinScreen() {
+  app.onclick = null; let pin = ''; try { pin = localStorage.getItem(BASE + '.pin') || ''; } catch (e) {}
+  const setting = !pin; let t = '', first = '';
+  const draw = msg => { app.innerHTML = `<div class="card" style="max-width:460px;margin:auto"><h2>${setting ? (first ? 'Type the PIN again' : 'Create a 4-digit parent PIN') : 'Parent PIN'}</h2><div class="ans"><span>${'•'.repeat(t.length) || '&nbsp;'}</span></div><div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-p="${k}">${k}</button>`).join('')}</div><p class="sub">${msg || ''}</p><button class="alt" id="pc">Cancel</button></div>`; $('#pc').onclick = mapScreen; };
+  draw(setting ? 'Only for grown-ups. Write it down somewhere safe.' : '');
+  app.onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; const k = b.dataset.p; if (k === '⌫') t = t.slice(0, -1); else if (t.length < 4) t += k;
+    if (t.length === 4) { if (setting && !first) { first = t; t = ''; return draw(); } if (setting) { if (t === first) { try { localStorage.setItem(BASE + '.pin', t); } catch (x) {} return parentScreen(); } first = ''; t = ''; return draw("The PINs didn't match. Start again."); } if (t === pin) return parentScreen(); t = ''; return draw('Wrong PIN.'); }
+    draw(); };
+}
+$('#par').onclick = () => { stopVoice(); pinScreen(); };
+$('#who').onclick = whoScreen;
+$('#who').textContent = PLAYERS.length ? NAME : 'Players';
+$('#home').onclick = () => { stopVoice(); mapScreen(); };
+$('#snd').onclick = e => { voice = !voice; e.target.textContent = voice ? 'Voice on' : 'Voice off'; e.target.setAttribute('aria-pressed', voice); if (!voice) stopVoice(); };
+setStars();
+const start = d => { const c = d && CONCEPTS.find(x => x.id === d.c); if (d && d.screen === 'learn' && c) learn(c, d.i || 0); else if (d && d.screen === 'quiz' && c) quiz(c); else if (d && d.screen === 'lesson' && c) lessonScreen(c); else if (!savedPlayer) whoScreen(); else mapScreen(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
