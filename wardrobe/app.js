@@ -38,19 +38,8 @@ function merge(a, b) {
   };
   return { people: join(a.people, b.people), items: join(a.items, b.items) };
 }
-async function pump(bytes, stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
-async function toCode(d) {
-  const slim = { people: d.people, items: d.items.map(i => Object.fromEntries(Object.entries(i).filter(([k, v]) => v !== '' && v !== false && v !== 0 && v !== null || k === 'need'))) };
-  const z = await pump(new TextEncoder().encode(JSON.stringify(slim)), new CompressionStream('deflate-raw'));
-  let s = ''; for (const b of z) s += String.fromCharCode(b);
-  return 'WR1:' + btoa(s);
-}
-async function fromCode(c) {
-  const m = c.replace(/\s+/g, '').match(/WR1:([A-Za-z0-9+/]+=*)/);
-  if (!m) throw new Error('no code');
-  const raw = await pump(Uint8Array.from(atob(m[1]), ch => ch.charCodeAt(0)), new DecompressionStream('deflate-raw'));
-  return clean(JSON.parse(new TextDecoder().decode(raw)));
-}
+const slim = d => ({ people: d.people, items: d.items.map(i => Object.fromEntries(Object.entries(i).filter(([k, v]) => v !== '' && v !== false && v !== 0 && v !== null || k === 'need'))) });
+const toCode = d => packCode(slim(d));
 
 try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch { S = null; }
 try { Object.assign(view, JSON.parse(localStorage.getItem(KEY + '.view'))); } catch { /* first visit */ }
@@ -84,6 +73,7 @@ function render() {
   const focus = document.activeElement?.id;
   try { localStorage.setItem(KEY + '.view', JSON.stringify(view)); } catch { /* only a convenience */ }
   if (!S) return welcome();
+  $('tabs').hidden = false;
   if (!person(view.who)) view.who = S.people[0].id;
   const todo = live().filter(i => short(i) && !i.o);
   $('tabs').innerHTML = [['count', 'Count'], ['buy', 'Buy'], ['sizes', 'Sizes'], ['guide', 'Guide'], ['share', 'Share']].map(([k, n]) =>
@@ -101,10 +91,20 @@ function head(title, sub, rail = []) {
   $('title').textContent = title; $('sub').textContent = sub;
   $('rail').innerHTML = rail.slice(0, innerWidth > 600 ? 8 : 5).map(k => picture(k)).join('');
 }
+const codeBox = action => `<textarea id="code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Starts with WR"></textarea><p id="err" class="warn" role="alert"></p><div class="row"><button id="paste" data-do="paste">Paste</button><span class="file">Choose code file<input id="codefile" type="file" accept=".txt,text/plain" aria-label="Choose code file"></span><button class="main" id="load" data-do="load">${action}</button></div>`;
+function loadCode() {
+  const say = m => { $('err').textContent = m; };
+  let got;
+  say('');
+  try { got = clean(unpackCode($('code').value)); } catch (e) { say(e instanceof CodeError ? e.message : `The code opened, but the list in it could not be used (${e.message}).`); return; }
+  try {
+    undoState = null; S = S ? merge(S, got) : got; save(); view.tab = 'count'; render(); toTop(); toast('List loaded');
+  } catch (e) { if ($('err')) say(`The code is fine, but the app hit a problem: ${e.message}. Please send a screenshot of this.`); }
+}
 function welcome() {
   head('Wardrobe', 'Count it, see what is missing, buy only that.', ['shirtstack', 'kurti', 'floraldress', 'navyprint', 'bluejeans', 'runners', 'cardigan', 'stripedress']);
-  $('who').hidden = true; $('tabs').innerHTML = '';
-  $('main').innerHTML = `<h2>Set up this phone</h2><div class="card"><label for="code">Paste your family code</label><textarea id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Starts with WR1:"></textarea><div class="row"><button class="main" id="load" data-do="load">Load my family</button></div><p id="err" class="warn" role="alert"></p></div>
+  $('who').hidden = true; $('tabs').hidden = true;
+  $('main').innerHTML = `<h2>Set up this phone</h2><div class="card"><label for="code">Paste your family code</label>${codeBox('Load my family')}</div>
   <div class="card"><p>No code? Start with a standard list for two adults and two children, then change the names and numbers.</p><button id="standard" data-do="standard">Use the standard list</button></div>
   <p class="soft">Your list stays on this phone. Nothing is sent to a website.</p>`;
 }
@@ -152,10 +152,11 @@ function guide() {
 function share() {
   head('Share', 'Keep two phones the same.');
   $('main').innerHTML = `<h2>Send my list</h2><div class="card"><p>Sends a code with everyone's counts, names and sizes. Send it only to family. It is also your backup. Your own photos stay on this phone and are not in the code.</p><div class="row"><button class="main" id="send" data-do="send">Send my code</button></div><textarea id="out" readonly hidden aria-label="Your code"></textarea></div>
-  <h2>Add a code from another phone</h2><div class="card"><p>Your own counts are kept. Where both phones changed the same item, the newest change wins.</p><textarea id="code" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the code here"></textarea><div class="row"><button class="main" id="load" data-do="load">Combine the lists</button></div><p id="err" class="warn" role="alert"></p></div>
+  <h2>Add a code from another phone</h2><div class="card"><p>Your own counts are kept. Where both phones changed the same item, the newest change wins.</p>${codeBox('Combine the lists')}</div>
   <h2>Start a new count</h2><div class="card"><p>Clears every count and keeps the numbers needed, sizes and shops. Use it at each wardrobe clear-out.</p><button id="reset" data-do="reset">Clear all counts</button></div>`;
 }
 
+const toTop = () => { $('main').scrollTop = 0; };
 let draft = null;
 function edit(i, isNew) {
   draft = { ...i, isNew, own: null };
@@ -201,8 +202,8 @@ async function shareText(t, box) {
 }
 let code = '';
 const actions = {
-  tab: v => { view.tab = v; render(); scrollTo(0, 0); if (v === 'share') toCode(S).then(c => { code = c; }); },
-  who: v => { view.who = v; render(); scrollTo(0, 0); },
+  tab: v => { view.tab = v; render(); toTop(); if (v === 'share') toCode(S).then(c => { code = c; }); },
+  who: v => { view.who = v; render(); toTop(); },
   by: v => { view.by = v; render(); },
   less: v => { const i = S.items.find(x => x.id === v); change(v, { have: Math.max(0, (i.have ?? 0) - 1) }); },
   more: v => { const i = S.items.find(x => x.id === v); change(v, { have: whole((i.have ?? 0) + 1) }); },
@@ -220,11 +221,10 @@ const actions = {
   zadd: () => { setSizes([...person(view.who).z, ['', '']]); render(); $(`z${person(view.who).z.length - 1}-0`).focus(); },
   zdel: v => { setSizes(person(view.who).z.filter((_, k) => k !== Number(v))); render(); },
   standard: () => { S = clean(standardList()); save(); render(); },
-  load: async () => {
-    try {
-      const got = await fromCode($('code').value);
-      undoState = null; S = S ? merge(S, got) : got; save(); view.tab = 'count'; render(); scrollTo(0, 0); toast('List loaded');
-    } catch { $('err').textContent = 'That code did not work. Copy the whole code, starting with WR1:, and paste it again.'; }
+  load: loadCode,
+  paste: async () => {
+    try { $('code').value = await navigator.clipboard.readText(); } catch { $('err').textContent = 'This phone did not allow it. Touch and hold in the box, then tap Paste.'; return; }
+    loadCode();
   },
   // Safari only opens the share sheet straight from a tap, so the code is made when the tab opens.
   send: async () => { shareText(code || await toCode(S), $('out')); },
@@ -234,10 +234,13 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 document.addEventListener('submit', e => { e.preventDefault(); saveItem(); });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.id === 'codefile' && t.files[0]) t.files[0].text().then(c => { $('code').value = c; loadCode(); }, () => { $('err').textContent = 'That file could not be opened.'; });
   if (t.id === 'e-file' && t.files[0]) readPhoto(t.files[0]).then(d => { draft.own = d; $('e-art').innerHTML = picture('', d); }, () => toast('That photo could not be opened.'));
   if (t.dataset.z) setSizes(person(view.who).z.map((r, k) => k === Number(t.dataset.z) ? r.map((x, c) => c === Number(t.dataset.c) ? t.value.trim() : x) : r));
   if (t.id === 'pname' && t.value.trim()) { S = { ...S, people: S.people.map(p => p.id === view.who ? { ...p, name: t.value.trim(), t: Date.now() } : p) }; save(); render(); }
 });
+// iPhone can leave the page pushed up after the keyboard closes.
+document.addEventListener('focusout', () => scrollTo(0, 0));
 render();
 if (S && view.tab === 'share') toCode(S).then(c => { code = c; });
 navigator.storage?.persist?.().catch(() => {});

@@ -1,5 +1,5 @@
 // Newest files when online, the last saved copy when offline.
-const CACHE = 'wardrobe-v1', FILES = ['./', 'style.css', 'photos.js', 'template.js', 'app.js', 'manifest.webmanifest', 'icon-180.png'];
+const CACHE = 'wardrobe-v2', FILES = ['./', 'style.css', 'photos.js', 'template.js', 'code.js', 'app.js', 'manifest.webmanifest', 'icon-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
