@@ -1,7 +1,7 @@
 // The standard starting list. Names, sizes and shops are never kept here: people add them on their own phone.
 const GROUPS = ['Work', 'School', 'Casual', 'Exercise', 'Sleep', 'Going out', 'Basics', 'Shoes', 'Winter', 'Swim and sun', 'Accessories', 'Bedding'];
 const WHEN = ['Now', 'Before school starts', 'Before winter'];
-// id, name, group, need, then the photo for each kind of person ("top+bottom" shows two photos)
+// id, name, group, need, then the drawing for each kind of person ("top+bottom" shows two)
 const STANDARD = [
   ['worktop', 'Work shirts or tops', 'Work', 3, { man: 'shirtstack', woman: 'navytop' }],
   ['workbottom', 'Work trousers', 'Work', 2, { man: 'greytrousers', woman: 'blacktrousers' }],
@@ -19,7 +19,9 @@ const STANDARD = [
   ['exsocks', 'Exercise socks (pairs)', 'Basics', 3, { man: 'sportsock', woman: 'sportsock', girl: 'sportsock', boy: 'sportsock' }],
   ['towel', 'Bath towels', 'Basics', 2, { man: 'towels', woman: 'towels', girl: 'towels', boy: 'towels' }],
 ];
-// What each type is and when to wear it: title, what it is, when, photos, and the items it explains
+// Drawings for items saved without one
+const SPARE = { rash: 'rashvest', swim: 'swimsuit', waistcoat: 'waistcoat' };
+// What each type is and when to wear it: title, what it is, when, drawings, and the items it explains
 const GUIDE = [
   ['Work clothes', 'A shirt or smart top with trousers.', 'At work.', ['shirtstack', 'greytrousers', 'navytop', 'blacktrousers'], ['worktop', 'workbottom']],
   ['School uniform', 'The uniform shirt with school shorts or skirt.', 'Normal school days.', ['blueshirt', 'greyshorts', 'blueblouse', 'pleatskirt'], ['schooltop', 'schoolbottom']],
@@ -36,7 +38,7 @@ const GUIDE = [
 ];
 const KINDS = { man: 'Man', woman: 'Woman', girl: 'Girl', boy: 'Boy', home: 'Household' };
 function standardItems(pid, kind) {
-  return STANDARD.flatMap(([id, n, g, need, photo]) => photo[kind] ? [{ id: `${pid}.${id}`, p: pid, n, g, need, have: null, pic: photo[kind], w: g === 'School' ? 1 : 0, t: 0 }] : []);
+  return STANDARD.flatMap(([id, n, g, need, pic]) => pic[kind] ? [{ id: `${pid}.${id}`, p: pid, n, g, need, have: null, pic: pic[kind], w: g === 'School' ? 1 : 0, t: 0 }] : []);
 }
 function standardList() {
   const people = [['p1', 'Adult 1', 'man'], ['p2', 'Adult 2', 'woman'], ['p3', 'Child 1', 'girl'], ['p4', 'Child 2', 'boy'], ['home', 'Home', 'home']].map(([id, name, kind]) => ({ id, name, kind, z: [], t: 0 }));

@@ -4,4 +4,4 @@ A maths practice app for upper primary students. Each topic has a short lesson v
 
 ## Wardrobe
 
-`wardrobe/` is a separate small app: count what each person has, see what to buy, and tick it off. It has no accounts or server. Names, sizes and counts are typed or pasted in and stay on the phone, so never commit them here. Example photos are CC BY 2.0; credits are in `wardrobe/photos.js` and in the app under Guide.
+`wardrobe/` is a separate small app: count what each person has, see what to buy, and tick it off. It has no accounts or server. Names, sizes and counts are typed or pasted in and stay on the phone, so never commit them here. The clothes are original drawings made in `wardrobe/drawings.js`; saved lists refer to their keys, so keep those names.
