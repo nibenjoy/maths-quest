@@ -47,15 +47,15 @@ try { Object.assign(view, JSON.parse(localStorage.getItem(KEY + '.view'))); } ca
 const live = () => S.items.filter(i => !i.x);
 const short = i => i.have == null ? 0 : Math.max(0, i.need - i.have);
 const person = id => S.people.find(p => p.id === id);
-// A family's own photo stays on this phone, apart from the list. Otherwise show the example photo or photos.
+// A family's own photo stays on this phone, apart from the list. Otherwise show our drawing.
 const OWN = KEY + '.photo.';
 const ownPhoto = id => { try { const v = localStorage.getItem(OWN + id); return /^data:image\/jpeg;base64,[\w+/=]+$/.test(v) ? v : ''; } catch { return ''; } };
-const picture = (key, own) => {
+const picture = (key, own, back) => {
   if (own) return `<img src="${own}" alt="">`;
-  const keys = String(key).split('+').filter(k => Object.hasOwn(PHOTOS, k)).slice(0, 2);
-  return keys.length ? keys.map(k => `<img src="photos/${k}.jpg" alt="">`).join('') : '<span>No photo</span>';
+  const src = drawing(key, back);
+  return src ? `<img src="${src}" alt="">` : '<span>No picture</span>';
 };
-const art = i => picture(i.pic, ownPhoto(i.id));
+const art = i => picture(i.pic || SPARE[i.id.split('.')[1]], ownPhoto(i.id));
 function change(id, patch, message) {
   undoState = S;
   S = { ...S, items: S.items.map(i => i.id === id ? { ...i, ...patch, t: Date.now() } : i) };
@@ -145,9 +145,8 @@ function sizes() {
 }
 const about = i => GUIDE.find(g => g[4].includes(i.id.split('.')[1]));
 function guide() {
-  head('What each type means', 'Example photos. Your own clothes will look different.');
-  $('main').innerHTML = GUIDE.map(([title, what, when, photos]) => `<section class="card type"><div class="photos">${photos.map(k => `<figure>${picture(k)}<figcaption>${esc(PHOTOS[k].n)}</figcaption></figure>`).join('')}</div><h2>${title}</h2><p>${what}</p><p class="when">${when}</p></section>`).join('')
-    + `<details class="card"><summary>Photo credits</summary><p class="soft">Example photos are from Flickr under the <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0 licence</a>, cropped and resized.</p><ul>${Object.values(PHOTOS).map(p => `<li><a href="${esc(p.u)}">${esc(p.t)}</a> by ${esc(p.a)}</li>`).join('')}</ul></details>`;
+  head('What each type means', 'Drawings only. Your own clothes will look different.');
+  $('main').innerHTML = GUIDE.map(([title, what, when, pics]) => `<section class="card type"><div class="pics">${pics.map(k => `<figure>${picture(k, '', DRAWINGS[pics[0]].back)}<figcaption>${esc(DRAWINGS[k].n)}</figcaption></figure>`).join('')}</div><h2>${title}</h2><p>${what}</p><p class="when">${when}</p></section>`).join('');
 }
 function share() {
   head('Share', 'Keep two phones the same.');
@@ -160,8 +159,8 @@ const toTop = () => { $('main').scrollTop = 0; };
 let draft = null;
 function edit(i, isNew) {
   draft = { ...i, isNew, own: null };
-  $('dlg').innerHTML = `<form id="f"><h2>${isNew ? 'Add an item' : esc(i.n)}</h2><div class="mine"><div class="art" id="e-art">${art(i)}</div><div>${about(i) ? `<p><b>${esc(about(i)[1])}</b> ${esc(about(i)[2])}</p>` : '<p class="soft">Example photo.</p>'}<label class="file">Use my own photo<input id="e-file" type="file" accept="image/*"></label></div></div>
-  <div class="picks" aria-label="Example photos">${Object.keys(PHOTOS).map(k => `<button type="button" id="pic-${k}" data-do="pic" data-v="${k}" aria-label="${esc(PHOTOS[k].n)}" aria-pressed="${i.pic.split('+').includes(k)}"><img src="photos/${k}.jpg" alt="" loading="lazy"></button>`).join('')}</div>
+  $('dlg').innerHTML = `<form id="f"><h2>${isNew ? 'Add an item' : esc(i.n)}</h2><div class="mine"><div class="art" id="e-art">${art(i)}</div><div>${about(i) ? `<p><b>${esc(about(i)[1])}</b> ${esc(about(i)[2])}</p>` : '<p class="soft">Pick a drawing, or use your own photo.</p>'}<label class="file">Use my own photo<input id="e-file" type="file" accept="image/*"></label></div></div>
+  <div class="picks" aria-label="Drawings">${Object.keys(DRAWINGS).map(k => `<button type="button" id="pic-${k}" data-do="pic" data-v="${k}" aria-label="${esc(DRAWINGS[k].n)}" aria-pressed="${i.pic.split('+').includes(k)}">${picture(k)}</button>`).join('')}</div>
   <label>Name<input id="e-n" required maxlength="80" value="${esc(i.n)}"></label>
   <div class="two"><label>Need<input id="e-need" type="number" inputmode="numeric" min="0" max="99" value="${i.need}"></label><label>Have<input id="e-have" type="number" inputmode="numeric" min="0" max="99" value="${i.have ?? ''}" placeholder="Not counted"></label>
   <label>Size<input id="e-size" maxlength="60" value="${esc(i.size)}"></label><label>Price each ($)<input id="e-price" type="number" inputmode="decimal" min="0" step="0.01" value="${i.price || ''}"></label>
