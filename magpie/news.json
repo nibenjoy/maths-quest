@@ -5,25 +5,18 @@
    "stories": [
     {
      "section": "Australia",
-     "place": "Western Victoria, South Australia and Far North Queensland",
-     "title": "Fire danger in the south, heavy rain in the north",
-     "body": [
-      "Tomorrow is expected to be very hot, dry and windy in parts of South Australia and western Victoria. Some areas, including the Wimmera in Victoria, have the highest fire danger rating, called catastrophic. People there have been told to leave before tomorrow.",
-      "A cool change should arrive during the day, but its wind could push any fires in a new direction.",
-      "At the same time, a tropical low is bringing heavy rain to Far North Queensland. Some places on the coast could get more than 300 millimetres in a day, and there are warnings about flash flooding."
-     ],
-     "why": "Australia is so big that it can face fire and flood on the same day. Early warnings give people time to get safe.",
-     "words": [
-      {
-       "w": "catastrophic",
-       "m": "causing terrible damage; the top level on the fire danger scale"
-      },
-      {
-       "w": "tropical low",
-       "m": "a large area of storms over warm seas that can grow into a cyclone"
-      }
-     ],
-     "ask": "If your family had to leave home early, what would you pack first?",
+     "tone": "interesting",
+     "title": "Big yachts are racing down the Tasmanian coast towards Hobart, and 89 of the 91 boats that started were still sailing this morning.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/sydney-hobart-day-three/107538978",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "hard",
+     "title": "Parts of Victoria and South Australia face catastrophic fire danger tomorrow, so people there are being told to leave early and stay safe.",
      "source": {
       "name": "ABC News",
       "url": "https://www.abc.net.au/news/2026-12-28/wild-weather-australia-last-week-of-year/107539940",
@@ -37,8 +30,9 @@
     },
     {
      "section": "Australia",
+     "tone": "interesting",
+     "title": "Australia plans to team up with more countries as the United States and China put their own interests first.",
      "place": "Canberra, where the national government sits",
-     "title": "Australia wants more partners in a changing world",
      "body": [
       "Foreign Minister Penny Wong says Australia will work more closely with other middle-sized countries on trade, security and rules for artificial intelligence.",
       "Senator Wong says the United States and China are putting their own interests first more often. In her view, Australia should not \"curl up into a ball\" but look for more partners. She says the United States is still Australia's most important ally.",
@@ -68,11 +62,55 @@
      }
     },
     {
-     "section": "World",
-     "place": "Lebanon, in the Middle East, just north of Israel",
-     "title": "Israel strikes Lebanon despite a ceasefire",
+     "section": "Australia",
+     "tone": "good",
+     "title": "A Stanwell Park man has spent 54 years helping a rare rainforest grow back.",
+     "place": "Stanwell Park, on the New South Wales coast",
      "body": [
-      "Israel carried out air strikes in eastern Lebanon on Sunday. A day earlier it killed a military commander of Hezbollah, an armed group based in Lebanon. The two sides had agreed to a ceasefire in June.",
+      "A rare rainforest at Stanwell Park, north of Wollongong, is growing back after decades of care. Kieran Tapsell, a retired lawyer, has looked after the headland for 54 years.",
+      "When he arrived, weeds such as lantana had smothered the trees. Once the weeds were pulled out, dozens of kinds of native plants came back by themselves. Volunteers have planted more local trees.",
+      "It is a littoral rainforest, a type that grows close to the sea and is critically endangered. Walkers there can also find giant nests made from forest scraps, holding ceramic dinosaur eggs."
+     ],
+     "words": [
+      {
+       "w": "littoral",
+       "m": "on or near the shore"
+      },
+      {
+       "w": "headland",
+       "m": "a piece of high land that sticks out into the sea"
+      }
+     ],
+     "ask": "What is one place near you that you would look after for 50 years?",
+     "source": {
+      "name": "ABC Illawarra",
+      "url": "https://www.abc.net.au/news/2026-12-26/rare-littoral-rainforest-restored-at-stanwell-park/106812742",
+      "date": "2026-12-26"
+     },
+     "why": "Littoral rainforest is rare, and this shows a damaged place can recover if people keep helping it.",
+     "also": {
+      "name": "The Illawarra Flame",
+      "url": "https://theillawarraflame.com.au/stanwell-parks-banksia-bushcare-wins-award-for-fostering-community-spirit",
+      "date": "2024-12-16"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "Archaeologists in Greece have uncovered a huge floor picture made of tiny pebbles about 2,400 years ago.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-23/alexander-the-great-aristotle-ancient-greek-mosaic-discovery/107530780",
+      "date": "2026-12-23"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Israel has carried out air strikes on Lebanon, despite a ceasefire agreed in June.",
+     "place": "Lebanon, in the Middle East, just north of Israel",
+     "body": [
+      "Israel carried out air strikes in eastern Lebanon on Sunday. A day earlier it killed a military commander of Hezbollah, an armed group based in Lebanon. A ceasefire to stop fighting between Israel and Hezbollah was agreed in June.",
       "Israel says it is acting against threats to its people. Lebanon's president, Joseph Aoun, called the strikes a \"dangerous escalation\" and says his country will respond through diplomacy.",
       "Lebanon's government is also pressing Hezbollah to give up its weapons. Hezbollah has been protesting against that for weeks."
      ],
@@ -105,62 +143,51 @@
     },
     {
      "section": "World",
-     "place": "Democratic Republic of the Congo, in central Africa",
-     "title": "Health workers battle a large Ebola outbreak",
-     "body": [
-      "The Democratic Republic of the Congo is fighting its worst outbreak of Ebola, a serious virus. Its health ministry says more than 7,000 people have died since May, and more than 3,900 have recovered.",
-      "Fighting in the east of the country makes it hard for health workers to reach people. The head of the World Health Organization has asked all sides to stop fighting so that they can.",
-      "There is progress too. Four provinces have had no new cases for 42 days, and scientists are testing two vaccines."
-     ],
-     "why": "Stopping an outbreak where it starts protects the people there and everyone else.",
-     "words": [
-      {
-       "w": "outbreak",
-       "m": "when a disease suddenly spreads to many people"
-      },
-      {
-       "w": "province",
-       "m": "a part of a country, a bit like a state"
-      }
-     ],
-     "ask": "Why might people in a war agree to stop so that health workers can do their job?",
+     "tone": "good",
+     "title": "Sei whales, which were nearly hunted out of existence, are recovering after decades of protection.",
      "source": {
-      "name": "ABC News",
-      "url": "https://www.abc.net.au/news/2026-12-26/conflict-in-congo-disrupts-ebola-treament-as-death-toll-rises/107538296",
-      "date": "2026-12-26"
+      "name": "IUCN",
+      "url": "https://iucn.org/press-release/202612/sei-whale-and-arabian-oryx-recoveries-highlight-conservation-wins-iucn-red",
+      "date": "2026-12-03"
      },
      "also": {
-      "name": "World Health Organization",
-      "url": "https://www.who.int/news/item/17-12-2026-who-director-general-returns-to-the-democratic-republic-of-the-congo-to-stress-need-for-peace-to-support-the-fight-against-ebola",
-      "date": "2026-12-17"
+      "name": "Whale and Dolphin Conservation",
+      "url": "https://uk.whales.org/2026/12/22/years-of-protection-help-whale-species-come-back-from-brink/",
+      "date": "2026-12-22"
      }
     },
     {
-     "section": "Good news",
-     "place": "Stanwell Park, on the New South Wales coast",
-     "title": "The man who spent 54 years helping a rainforest",
+     "section": "World",
+     "tone": "good",
+     "title": "Bhutan has wiped out malaria inside its borders after about 60 years of work.",
+     "place": "Bhutan, a small country in the Himalayas between India and China",
      "body": [
-      "A rare rainforest at Stanwell Park, north of Wollongong, is growing back after decades of care. Kieran Tapsell, a retired lawyer, has looked after the headland for 54 years.",
-      "When he arrived, weeds such as lantana had smothered the trees. Once the weeds were pulled out, 53 kinds of native plants came back by themselves. Around 80 local trees were planted too.",
-      "It is a littoral rainforest, a type that grows close to the sea. This kind of forest is critically endangered. Walkers there can also find giant nests made from forest scraps, holding ceramic dinosaur eggs."
+      "Bhutan has been declared free of malaria, a serious disease spread by mosquitoes. The World Health Organization made the announcement earlier this month.",
+      "In 1994 the country had nearly 40,000 cases. Since November 2021, nobody has caught malaria inside Bhutan. To be declared free, a country must stop the disease spreading for at least three years in a row.",
+      "Health workers gave free treatment on the day someone was found to be sick, then checked nearby homes within two days. Bhutan also worked with its neighbour India, because mosquitoes do not stop at borders."
      ],
+     "why": "Malaria still kills hundreds of thousands of people a year, mostly in Africa. Bhutan shows that it can be beaten.",
      "words": [
       {
-       "w": "littoral",
-       "m": "on or near the shore"
+       "w": "malaria",
+       "m": "a disease with fever, passed on by some mosquitoes"
       },
       {
-       "w": "headland",
-       "m": "a piece of high land that sticks out into the sea"
+       "w": "declared",
+       "m": "announced officially"
       }
      ],
-     "ask": "What is one place near you that you would look after for 50 years?",
+     "ask": "What is something worth working on for 60 years?",
      "source": {
-      "name": "ABC Illawarra",
-      "url": "https://www.abc.net.au/news/2026-12-26/rare-littoral-rainforest-restored-at-stanwell-park/106812742",
-      "date": "2026-12-26"
+      "name": "World Health Organization",
+      "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who",
+      "date": "2026-12-16"
      },
-     "why": "Littoral rainforest is rare, and this shows a damaged place can recover if people keep helping it."
+     "also": {
+      "name": "AFP",
+      "url": "https://www.thedailystar.net/news/world/south-asia/news/bhutan-certified-malaria-free-who-4362886",
+      "date": "2026-12-17"
+     }
     }
    ]
   }

@@ -57,7 +57,7 @@ async function loadNews() {
 /* ---------- what is finished ---------- */
 // The news is done after at least one story from Australia and one from the world.
 const newsDone = () => { const d = day(today), e = editions?.[0]; if (!e) return !!d.news;
-  if (!d.news && ['Australia', 'World'].every(n => e.stories.some((s, i) => s.section === n && d.read.includes(`${e.date}/${i}`)))) { d.news = true; save(); }
+  if (!d.news && ['Australia', 'World'].every(n => e.stories.some((s, i) => s.section === n && s.body && d.read.includes(`${e.date}/${i}`)))) { d.news = true; save(); }
   return !!d.news; };
 const done = () => { const d = day(today); return [wordsFor(today).every(w => d.heard.includes(w.w)), newsDone(), !!d.quiz]; };
 
@@ -90,7 +90,23 @@ function wordsView() {
 }
 
 /* ---------- news ---------- */
-const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(nice(s.date))})`; };
+const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(parse(s.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))})`; };
+const opened = new Set();
+function storyView(s, i, id, read) {
+  const src = `<p class="src soft">${s.also ? `Facts from ${sourceLink(s.source)}, checked with ${sourceLink(s.also)}` : `Facts from ${sourceLink(s.source)}`}</p>`;
+  if (!s.body) return `<article class="story"><h3>${esc(s.title)}</h3>${src}</article>`;
+  const open = opened.has(id), done = read.includes(id);
+  return `<article class="story"><h3>${esc(s.title)}</h3>
+    <button data-open="${id}" aria-expanded="${open}">${open ? 'Close the story' : done ? 'Read it again' : 'Read the story'}</button>
+    ${done && !open ? '<span class="soft"> Done</span>' : ''}
+    ${open ? `<div class="full"><p class="place">Where: ${esc(s.place)}</p>
+    ${s.body.map(p => `<p>${esc(p)}</p>`).join('')}
+    <p><b>Why it matters:</b> ${esc(s.why)}</p>
+    <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
+    <p class="ask">Talk about it: ${esc(s.ask)}</p>
+    <div class="row">${done ? '<button disabled>Read</button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div></div>` : ''}
+    ${src}</article>`;
+}
 function newsView() {
   if (!editions) return newsError ? '<h2>The news could not load</h2><p>Check the internet and try again. Your words and quiz still work.</p><p class="next"><button class="main" data-reload>Try again</button></p>' : '<p>Loading the news...</p>';
   const e = editions[edition];
@@ -99,15 +115,10 @@ function newsView() {
   return `<div class="head"><h2>News for ${esc(nice(e.date))}</h2><div class="row">
     ${editions[edition + 1] ? '<button data-ed="1">Older</button>' : ''}${edition ? '<button data-ed="-1">Newer</button>' : ''}</div></div>
   ${edition === 0 && e.date !== today ? '<p class="note">Today\'s news has not arrived yet, so this is the latest we have.</p>' : ''}
-  ${['Australia', 'World', 'Good news'].filter(n => e.stories.some(s => s.section === n)).map(n => `<section class="part"><h2>${n}</h2><div class="stories">${e.stories.map((s, i) => { if (s.section !== n) return ''; const id = `${e.date}/${i}`; return `<article class="story">
-    <h3>${esc(s.title)}</h3><p class="place">Where: ${esc(s.place)}</p>
-    <div class="body">${s.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
-    <p class="why"><b>Why it matters:</b> ${esc(s.why)}</p>
-    <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
-    <p class="ask">Talk about it: ${esc(s.ask)}</p>
-    <div class="row">${read.includes(id) ? '<button disabled>Read<span class="soft"> (done)</span></button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div>
-    <p class="src soft">Facts from ${sourceLink(s.source)}${s.also ? `, checked with ${sourceLink(s.also)}` : ''}. Links may be blocked on your device.</p>
-  </article>`; }).join('')}</div></section>`).join('')}
+  ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+  ${edition === 0 ? '<p class="soft">Eight headlines today. Open at least one story from Australia and one from the world.</p>' : ''}
+  ${['Australia', 'World'].map(n => `<section class="part"><h2>${n}</h2>${e.stories.map((s, i) => s.section === n ? storyView(s, i, `${e.date}/${i}`, read) : '').join('')}</section>`).join('')}
+  <p class="src soft">Links may be blocked on your device. The stories here make sense without them.</p>
   <p class="next"><button class="main" data-tab="quiz">Next: the quiz</button></p>`;
 }
 
@@ -189,6 +200,7 @@ document.addEventListener('click', e => {
   else if (d.listen) speak(d.listen, 0.8);
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
   else if (d.ed) { edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
+  else if (d.open) { opened.has(d.open) ? opened.delete(d.open) : opened.add(d.open); draw(); $(`[data-open="${d.open}"]`)?.focus({ preventScroll: true }); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
   else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body, `Why it matters: ${s.why}`].join('. '), 0.95); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }

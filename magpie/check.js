@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const { START, WORDS } = require('./words.js');
 const bad = [], need = (ok, msg) => { if (!ok) bad.push(msg); };
 const SOURCES = ['abc.net.au', 'csiro.au', 'nasa.gov', 'australian.museum', 'bom.gov.au', 'sbs.com.au', 'bbc.com', 'bbc.co.uk', 'theconversation.com',
-  'theguardian.com', 'reuters.com', 'apnews.com', 'aap.com.au', 'who.int', 'un.org', 'spokesman.com', 'michaelwest.com.au']; // the last two carry full Reuters and AAP reports
+  'theguardian.com', 'reuters.com', 'apnews.com', 'aap.com.au', 'who.int', 'un.org', 'iucn.org', 'whales.org', 'thedailystar.net', 'theillawarraflame.com.au', 'spokesman.com', 'michaelwest.com.au']; // some of these carry full Reuters, AAP or AFP reports
 const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d));
 const text = (s, max, where) => need(typeof s === 'string' && s.trim() && s.length <= max && !/[\u2013\u2014<>]/.test(s), `${where}: missing, too long, or has a dash or bracket that is not allowed`);
 
@@ -24,16 +24,28 @@ need(editions.length >= 1 && editions.length <= 7, 'news: keep 1 to 7 editions')
 editions.forEach((e, i) => {
   need(isDate(e.date), `edition ${e.date}: date`);
   need(!i || e.date < editions[i - 1].date, `edition ${e.date}: newest first, one a day`);
-  const count = n => e.stories.filter(s => s.section === n).length;
-  need(count('Australia') === 2 && count('World') === 2 && count('Good news') === 1 && e.stories.length === 5, `edition ${e.date}: two Australia, two World, one Good news`);
+  // Eight headlines, four of them full stories, in a balanced mix. A note to the reader is needed to go over the hard news limits.
+  const count = f => e.stories.filter(f).length, first = e.stories[0], last = e.stories[e.stories.length - 1];
+  need(e.stories.every((s, j) => s.section === (j < 4 ? 'Australia' : 'World')) && e.stories.length === 8, `edition ${e.date}: four Australia, then four World`);
+  ['Australia', 'World'].forEach(n => need(count(s => s.section === n && s.body) === 2, `edition ${e.date}: two full stories in ${n}`));
+  need(e.stories.every(s => ['good', 'interesting', 'hard'].includes(s.tone)), `edition ${e.date}: tone of each story`);
+  need(first.tone !== 'hard' && last.tone === 'good' && last.body, `edition ${e.date}: start light, finish on a full good news story`);
+  if (e.note) text(e.note, 200, `edition ${e.date} note`);
+  need(count(s => s.tone === 'good') >= (e.note ? 2 : 3), `edition ${e.date}: not enough good news`);
+  need(e.note || (count(s => s.tone === 'hard') <= 2 && count(s => s.tone === 'hard' && s.body) <= 1), `edition ${e.date}: too much hard news without a note`);
+  const words = e.stories.map(s => [s.title, ...(s.body || []), s.why || ''].join(' ')).join(' ').split(/\s+/).length;
+  need(words <= 800, `edition ${e.date}: ${words} words is more than five minutes of reading`);
   e.stories.forEach(s => {
     const at = `${e.date} "${s.title}"`;
-    text(s.place, 80, `${at} place`); text(s.why, 160, `${at} why it matters`); text(s.title, 70, `${at} title`); text(s.ask, 140, `${at} question`);
-    need(s.body.length >= 2 && s.body.length <= 4, `${at}: 2 to 4 paragraphs`);
-    s.body.forEach(p => text(p, 420, `${at} paragraph`));
-    need(s.words.length >= 1 && s.words.length <= 3, `${at}: 1 to 3 explained words`);
-    s.words.forEach(g => { text(g.w, 30, `${at} word`); text(g.m, 100, `${at} meaning`); need(s.body.join(' ').toLowerCase().includes(g.w), `${at}: "${g.w}" is not in the story`); });
-    need(s.also || s.section === 'Good news', `${at}: needs a second source`);
+    text(s.title, 150, `${at} headline`);
+    if (s.body) {
+      text(s.place, 80, `${at} place`); text(s.why, 160, `${at} why it matters`); text(s.ask, 140, `${at} question`);
+      need(s.body.length >= 2 && s.body.length <= 4, `${at}: 2 to 4 paragraphs`);
+      s.body.forEach(p => text(p, 420, `${at} paragraph`));
+      need(s.words.length >= 1 && s.words.length <= 3, `${at}: 1 to 3 explained words`);
+      s.words.forEach(g => { text(g.w, 30, `${at} word`); text(g.m, 100, `${at} meaning`); need(s.body.join(' ').toLowerCase().includes(g.w), `${at}: "${g.w}" is not in the story`); });
+    }
+    need(s.also || (!s.body && s.tone !== 'hard'), `${at}: full stories and hard news need a second source`);
     [s.source, s.also].filter(Boolean).forEach(o => {
       text(o.name, 40, `${at} source`); need(isDate(o.date) && o.date <= e.date, `${at}: source date`);
       let host = ''; try { const u = new URL(o.url); host = u.protocol === 'https:' ? u.hostname : ''; } catch {}
