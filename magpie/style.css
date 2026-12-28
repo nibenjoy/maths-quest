@@ -83,3 +83,4 @@ a{color:var(--teal)}
 @media(min-width:820px){.list{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){header .in{height:270px}#status{max-width:9em}#scene{width:min(62vw,330px);right:-10px}nav button{font-size:16px}}
 h2+p{margin-top:10px}
+.move{margin-top:32px;border-top:2px solid var(--line);padding-top:12px}summary{cursor:pointer;font-weight:700;padding:10px 0}

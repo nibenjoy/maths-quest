@@ -1,5 +1,9 @@
 // Family wardrobe: count what each person has, see what to buy, tick it off.
-// Everything is kept on this phone. A code copies the list to another phone; the newest change to each item wins.
+// On its own, everything is kept on this phone, and a code copies the list to another phone. The newest change to each item wins.
+// Inside the family app, the family store keeps one list for everyone: parents change it, children look.
+const HOST = (() => { try { return parent !== window && parent.Family?.ready ? parent.Family : null; } catch { return null; } })(), LOOK = !!HOST && !HOST.can('wardrobe');
+// Never on the shared shopping list. The store uses the same words to hide these from others (family/server/Code.js).
+const PRIVATE = /underwear|undies|underpants|briefs|boxer|singlet|\bbras?\b|\bcrops?\b|\.vests?\b|period/i;
 const KEY = 'familyWardrobe.v1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -8,6 +12,7 @@ let view = { tab: 'count', who: null, by: 'shop' };
 let undoState = null, toastTimer = 0;
 
 function save() {
+  if (HOST) { if (S) HOST.set('wardrobe', slim(S), changed); return; }
   try { localStorage.setItem(KEY, JSON.stringify(S)); saveFailed = false; } catch { saveFailed = true; }
 }
 const whole = v => Math.max(0, Math.min(99, Math.round(Number(v) || 0)));
@@ -41,8 +46,9 @@ function merge(a, b) {
 const slim = d => ({ people: d.people, items: d.items.map(i => Object.fromEntries(Object.entries(i).filter(([k, v]) => v !== '' && v !== false && v !== 0 && v !== null || k === 'need'))) });
 const toCode = d => packCode(slim(d));
 
-try { S = clean(JSON.parse(localStorage.getItem(KEY))); } catch { S = null; }
+try { S = clean(HOST ? HOST.get('wardrobe') : JSON.parse(localStorage.getItem(KEY))); } catch { S = null; }
 try { Object.assign(view, JSON.parse(localStorage.getItem(KEY + '.view'))); } catch { /* first visit */ }
+if (HOST) { view.tab = 'count'; view.who = HOST.me.wear || null; }
 
 const live = () => S.items.filter(i => !i.x);
 const short = i => i.have == null ? 0 : Math.max(0, i.need - i.have);
@@ -69,6 +75,15 @@ function toast(message, undo) {
   toastTimer = setTimeout(() => { $('toast').className = ''; }, 6000);
 }
 
+// The list changed on another device, or something went on the shopping list.
+function changed(names) {
+  if (!names.includes('wardrobe') && !names.includes('shop')) return;
+  if (names.includes('wardrobe')) { try { S = clean(HOST.get('wardrobe')); } catch { return; } undoState = null; }
+  if (!$('dlg').open && !document.activeElement?.matches('input,textarea,select')) render();
+}
+const listed = i => HOST.get('shop')?.items.some(x => x.from === i.id && !x.d);
+const toShop = i => !HOST || !short(i) || i.o || PRIVATE.test(`${i.id} ${i.n}`) ? '' : `<button class="toshop" id="shop-${i.id}" data-do="toshop" data-v="${i.id}"${listed(i) ? ' disabled' : ''}>${listed(i) ? 'On the shopping list' : 'Add to the shopping list'}</button>`;
+
 function render() {
   const focus = document.activeElement?.id;
   try { localStorage.setItem(KEY + '.view', JSON.stringify(view)); } catch { /* only a convenience */ }
@@ -76,11 +91,11 @@ function render() {
   $('tabs').hidden = false;
   if (!person(view.who)) view.who = S.people[0].id;
   const todo = live().filter(i => short(i) && !i.o);
-  $('tabs').innerHTML = [['count', 'Count'], ['buy', 'Buy'], ['sizes', 'Sizes'], ['guide', 'Guide'], ['share', 'Share']].map(([k, n]) =>
+  $('tabs').innerHTML = [['count', 'Count'], ['buy', 'Buy'], ['sizes', 'Sizes'], ['guide', 'Guide'], ['share', 'Share']].filter(t => !LOOK || t[0] !== 'share').map(([k, n]) =>
     `<button id="tab-${k}" data-do="tab" data-v="${k}" ${view.tab === k ? 'aria-current="page"' : ''}>${n}${k === 'buy' && todo.length ? `<i>${todo.length}</i>` : ''}</button>`).join('');
   const perPerson = view.tab === 'count' || view.tab === 'sizes';
   $('who').hidden = !perPerson;
-  $('who').innerHTML = S.people.filter(p => view.tab === 'count' || p.kind !== 'home').map(p => `<button id="who-${p.id}" data-do="who" data-v="${p.id}" aria-pressed="${p.id === view.who}">${esc(p.name)}</button>`).join('');
+  $('who').innerHTML = S.people.filter(p => view.tab === 'count' || p.kind !== 'home' && (!LOOK || p.id === HOST.me.wear)).map(p => `<button id="who-${p.id}" data-do="who" data-v="${p.id}" aria-pressed="${p.id === view.who}">${esc(p.name)}</button>`).join('');
   const views = { count, buy, sizes, guide, share };
   views[Object.hasOwn(views, view.tab) ? view.tab : 'count']();
   if (saveFailed) $('main').insertAdjacentHTML('afterbegin', '<p class="card warn">This phone is not saving your changes. Turn off Private Browsing, or copy your code from Share before you close this.</p>');
@@ -102,11 +117,12 @@ function loadCode() {
   } catch (e) { if ($('err')) say(`The code is fine, but the app hit a problem: ${e.message}. Please send a screenshot of this.`); }
 }
 function welcome() {
+  if (LOOK) { head('Wardrobe', 'Nothing here yet.'); $('who').hidden = true; $('tabs').hidden = true; $('main').innerHTML = '<p class="card">Mum or Dad will set this up.</p>'; return; }
   head('Wardrobe', 'Count it, see what is missing, buy only that.', ['shirtstack', 'kurti', 'floraldress', 'navyprint', 'bluejeans', 'runners', 'cardigan', 'stripedress']);
   $('who').hidden = true; $('tabs').hidden = true;
   $('main').innerHTML = `<h2>Set up this phone</h2><div class="card"><label for="code">Paste your family code</label>${codeBox('Load my family')}</div>
   <div class="card"><p>No code? Start with a standard list for two adults and two children, then change the names and numbers.</p><button id="standard" data-do="standard">Use the standard list</button></div>
-  <p class="soft">Your list stays on this phone. Nothing is sent to a website.</p>`;
+  <p class="soft">${HOST ? 'The list is kept in your family store.' : 'Your list stays on this phone. Nothing is sent to a website.'}</p>`;
 }
 function status(i) {
   if (i.have == null) return '<span class="state no">Not counted</span>';
@@ -119,26 +135,28 @@ function count() {
   $('main').innerHTML = GROUPS.map(g => {
     const list = mine.filter(i => i.g === g);
     return list.length ? `<h2>${g}</h2>` + list.map(i => `<div class="card item"><button class="art" id="art-${i.id}" data-do="edit" data-v="${i.id}" aria-label="Details for ${esc(i.n)}">${art(i)}</button><div><b>${esc(i.n)}</b><small>Need ${i.need}${i.size ? `, size ${esc(i.size)}` : ''}</small>${status(i)}</div>
-    <div class="step"><button id="less-${i.id}" data-do="less" data-v="${i.id}" aria-label="One fewer ${esc(i.n)}">−</button><output aria-label="Have">${i.have ?? '–'}</output><button id="more-${i.id}" data-do="more" data-v="${i.id}" aria-label="One more ${esc(i.n)}">+</button></div></div>`).join('') : '';
-  }).join('') + `<div class="row"><button class="main" id="add" data-do="add">Add an item</button></div><p class="soft" style="margin-top:14px">Count only clothes that fit and are in good condition. If there are none, tap − once to record 0. Tap a picture to change the number needed, size or shop.</p>`;
+    ${LOOK ? `<div class="step"><output aria-label="Have">${i.have ?? '–'}</output></div>` : `<div class="step"><button id="less-${i.id}" data-do="less" data-v="${i.id}" aria-label="One fewer ${esc(i.n)}">−</button><output aria-label="Have">${i.have ?? '–'}</output><button id="more-${i.id}" data-do="more" data-v="${i.id}" aria-label="One more ${esc(i.n)}">+</button></div>`}${toShop(i)}</div>`).join('') : '';
+  }).join('') + (LOOK ? `<p class="soft" style="margin-top:14px">${p.id === HOST.me.wear ? 'Only you and your parents see your sizes and underwear.' : 'Sizes and underwear are private, so they are not shown here.'}</p>` : `<div class="row"><button class="main" id="add" data-do="add">Add an item</button></div><p class="soft" style="margin-top:14px">Count only clothes that fit and are in good condition. If there are none, tap − once to record 0. Tap a picture to change the number needed, size or shop.</p>`);
 }
 function buy() {
   const need = live().filter(short), open = need.filter(i => !i.o), sent = need.filter(i => i.o);
   const n = open.reduce((a, i) => a + short(i), 0), cost = open.reduce((a, i) => a + short(i) * i.price, 0), left = live().filter(i => i.have == null).length;
   head('To buy', 'Only what is missing after counting.');
-  const row = i => `<div class="card item"><button class="art" id="art-${i.id}" data-do="edit" data-v="${i.id}" aria-label="Details for ${esc(i.n)}">${art(i)}</button><div><b>${short(i)} × ${esc(i.n)}</b><small>${esc([view.by === 'who' ? i.shop : person(i.p).name, i.size && 'size ' + i.size, view.by === 'when' ? i.shop : WHEN[i.w]].filter(Boolean).join(', '))}${i.price ? `, about $${(short(i) * i.price).toFixed(2)}` : ''}</small></div><button class="tick" id="got-${i.id}" data-do="got" data-v="${i.id}" aria-label="Bought ${esc(i.n)}">Got</button></div>`;
+  const row = i => `<div class="card item"><button class="art" id="art-${i.id}" data-do="edit" data-v="${i.id}" aria-label="Details for ${esc(i.n)}">${art(i)}</button><div><b>${short(i)} × ${esc(i.n)}</b><small>${esc([view.by === 'who' ? i.shop : person(i.p).name, i.size && 'size ' + i.size, view.by === 'when' ? i.shop : WHEN[i.w]].filter(Boolean).join(', '))}${i.price ? `, about $${(short(i) * i.price).toFixed(2)}` : ''}</small></div>${LOOK ? '' : `<button class="tick" id="got-${i.id}" data-do="got" data-v="${i.id}" aria-label="Bought ${esc(i.n)}">Got</button>`}${toShop(i)}</div>`;
   const keyOf = { shop: i => i.shop || 'Any shop', who: i => person(i.p).name, when: i => WHEN[i.w] }[view.by] || (i => i.shop || 'Any shop');
   const keys = view.by === 'when' ? WHEN : view.by === 'who' ? S.people.map(p => p.name) : [...new Set(open.map(keyOf))].sort();
   $('main').innerHTML = `<p class="big">${n} ${n === 1 ? 'thing' : 'things'} to buy</p><p class="soft">${cost ? `About $${cost.toFixed(2)} for items with a price. ` : ''}${left ? `${left} item types are not counted yet, so they are not here.` : 'Everything is counted.'}</p>
   <div class="seg">${[['shop', 'By shop'], ['who', 'By person'], ['when', 'By time']].map(([k, t]) => `<button id="by-${k}" data-do="by" data-v="${k}" aria-pressed="${view.by === k}">${t}</button>`).join('')}</div>`
     + [...new Set(keys)].map(k => { const l = open.filter(i => keyOf(i) === k); return l.length ? `<h2>${esc(k)}</h2>${l.map(row).join('')}` : ''; }).join('')
     + (sent.length ? `<h2>Ordered, on its way</h2>${sent.map(row).join('')}` : '')
-    + (need.length ? `<div class="row"><button id="copybuy" data-do="copybuy">Send this list as a message</button></div>` : '');
+    + (need.length && !LOOK ? `<div class="row"><button id="copybuy" data-do="copybuy">Send this list as a message</button></div>` : '');
 }
 function sizes() {
-  if (person(view.who).kind === 'home') view.who = S.people[0].id;
+  if (LOOK) view.who = HOST.me.wear;
+  if (!person(view.who) || person(view.who).kind === 'home') view.who = S.people[0].id;
   const p = person(view.who);
   head(`${p.name}'s sizes`, 'Check these before you buy.');
+  if (LOOK) { $('main').innerHTML = `<div class="card">${p.z.map(r => `<p><b>${esc(r[0])}:</b> ${esc(r[1] || 'not set')}</p>`).join('') || '<p class="soft">No sizes yet.</p>'}</div><p class="soft">Only you and your parents see your sizes.</p>`; return; }
   $('main').innerHTML = `<h2>Sizes and measurements</h2><div class="card">${p.z.map((r, k) => `<div class="size"><input id="z${k}-0" data-z="${k}" data-c="0" value="${esc(r[0])}" aria-label="What"><input id="z${k}-1" data-z="${k}" data-c="1" value="${esc(r[1])}" placeholder="Not set" aria-label="Size for ${esc(r[0])}"><button id="zx${k}" data-do="zdel" data-v="${k}" aria-label="Remove ${esc(r[0])}">×</button></div>`).join('') || '<p class="soft">No sizes yet.</p>'}<div class="row"><button id="zadd" data-do="zadd">Add a size</button></div></div>
   <h2>Name</h2><div class="card"><input id="pname" maxlength="30" value="${esc(p.name)}" aria-label="Name"></div>`;
   $('who').querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -149,7 +167,7 @@ function guide() {
   $('main').innerHTML = GUIDE.map(([title, what, when, pics]) => `<section class="card type"><div class="pics">${pics.map(k => `<figure>${picture(k, '', DRAWINGS[pics[0]].back)}<figcaption>${esc(DRAWINGS[k].n)}</figcaption></figure>`).join('')}</div><h2>${title}</h2><p>${what}</p><p class="when">${when}</p></section>`).join('');
 }
 function share() {
-  head('Share', 'Keep two phones the same.');
+  head('Share', HOST ? 'Bring in a list, or keep a backup.' : 'Keep two phones the same.');
   $('main').innerHTML = `<h2>Send my list</h2><div class="card"><p>Sends a code with everyone's counts, names and sizes. Send it only to family. It is also your backup. Your own photos stay on this phone and are not in the code.</p><div class="row"><button class="main" id="send" data-do="send">Send my code</button></div><textarea id="out" readonly hidden aria-label="Your code"></textarea></div>
   <h2>Add a code from another phone</h2><div class="card"><p>Your own counts are kept. Where both phones changed the same item, the newest change wins.</p>${codeBox('Combine the lists')}</div>
   <h2>Start a new count</h2><div class="card"><p>Clears every count and keeps the numbers needed, sizes and shops. Use it at each wardrobe clear-out.</p><button id="reset" data-do="reset">Clear all counts</button></div>`;
@@ -207,7 +225,8 @@ const actions = {
   less: v => { const i = S.items.find(x => x.id === v); change(v, { have: Math.max(0, (i.have ?? 0) - 1) }); },
   more: v => { const i = S.items.find(x => x.id === v); change(v, { have: whole((i.have ?? 0) + 1) }); },
   got: v => { const i = S.items.find(x => x.id === v); change(v, { have: i.need, o: false }, `Bought ${short(i)} × ${i.n}`); },
-  edit: v => edit(S.items.find(x => x.id === v)),
+  toshop: v => { const i = S.items.find(x => x.id === v), n = short(i), who = HOST.people.find(p => p.wear === i.p); if (!listed(i)) HOST.addShop({ n: `${n} × ${i.n}`, g: i.g === 'School' ? 'School' : i.p === 'home' ? 'Home' : 'Clothes and shoes', f: who?.id || '', from: i.id, d: 0 }); toast('Added to the shopping list'); },
+  edit: v => LOOK || edit(S.items.find(x => x.id === v)),
   add: () => edit({ id: `${view.who}.x${Date.now().toString(36)}`, p: view.who, n: '', g: 'Casual', need: 1, have: null, pic: '', w: 0, shop: '', size: '', price: 0, note: '', o: false, x: false }, true),
   pic: v => { draft.pic = v; draft.own = ''; $('e-art').innerHTML = picture(v); $('dlg').querySelectorAll('[data-do=pic]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); },
   close: () => $('dlg').close(),
@@ -240,6 +259,7 @@ document.addEventListener('change', e => {
 });
 // iPhone can leave the page pushed up after the keyboard closes.
 document.addEventListener('focusout', () => scrollTo(0, 0));
+if (HOST) { document.documentElement.classList.add('in-app'); HOST.on(changed); }
 render();
 if (S && view.tab === 'share') toCode(S).then(c => { code = c; });
 navigator.storage?.persist?.().catch(() => {});

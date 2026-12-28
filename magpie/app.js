@@ -9,17 +9,33 @@ const daysBetween = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
 const nice = k => parse(k).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/* ---------- saved progress, on this device only ---------- */
+/* ---------- saved progress ---------- */
+// On its own, Magpie keeps progress on this device. Inside the family app, the family store keeps it.
+const HOST = (() => { try { return parent !== window && parent.Family?.ready ? parent.Family : null; } catch { return null; } })(), DOC = HOST && `words/${HOST.me.id}`;
 const STORE = 'magpie-v1';
 let state = { days: {}, tricky: {} }, saveFailed = false;
-try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch { saveFailed = true; }
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { saveFailed = true; } };
+try { state = { ...state, ...(HOST ? HOST.get(DOC) : JSON.parse(localStorage.getItem(STORE) || '{}')) }; } catch { saveFailed = true; }
+const save = () => { if (HOST) return HOST.set(DOC, state, changed); try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { saveFailed = true; } };
 const day = k => state.days[k] ||= { heard: [], read: [], quiz: null, own: '' };
 
 let today = key(new Date()), shown = today, tab = 'words';
 // The same three words for everyone on a date. After the last word the list starts again.
 const wordsFor = k => { const n = Math.max(0, daysBetween(START, k)) * 3; return [0, 1, 2].map(i => WORDS[(n + i) % WORDS.length]); };
 const collected = () => Object.keys(state.days).sort().reverse().flatMap(k => wordsFor(k).filter(w => state.days[k].heard.includes(w.w)));
+
+// Progress made on this person's other device. The page waits if they are writing or in the quiz.
+function changed(names) {
+  if (!names.includes(DOC)) return;
+  state = { days: {}, tricky: {}, ...HOST.get(DOC) };
+  if (tab === 'quiz' && quiz || document.activeElement?.matches('textarea,input')) frame(); else draw();
+}
+// Moving progress from the old Magpie icon into the family app: a code made there is pasted here.
+const toCode = () => 'MAGPIE:' + btoa(encodeURIComponent(JSON.stringify(state)));
+function addCode(text) {
+  const got = JSON.parse(decodeURIComponent(atob(/MAGPIE:([\w+/=]+)/i.exec(text.replace(/\s/g, ''))[1]))), list = a => Array.isArray(a) ? a.filter(x => typeof x === 'string') : [], both = (a, b) => [...new Set([...a, ...list(b)])];
+  for (const [k, d] of Object.entries(got.days)) if (/^\d{4}-\d\d-\d\d$/.test(k) && d) { const o = day(k), q = d.quiz; o.heard = both(o.heard, d.heard); o.read = both(o.read, d.read); if (!o.quiz && q) o.quiz = { score: Number(q.score) || 0, of: Number(q.of) || 0 }; o.own ||= String(d.own || '').slice(0, 300); if (d.news) o.news = true; }
+  for (const w of Object.keys(got.tricky || {})) if (WORDS.some(x => x.w === w)) state.tricky[w] ||= 2;
+}
 
 /* ---------- speaking ---------- */
 const canSpeak = 'speechSynthesis' in window;
@@ -173,9 +189,11 @@ function quizView() {
 /* ---------- my words ---------- */
 function nestView() {
   const ws = [...new Set(collected())], full = Object.values(state.days).filter(d => d.quiz).length;
-  if (!ws.length) return '<h2>Your nest is empty</h2><p>Tap "Hear it" on a word and it will be kept here.</p><p class="next"><button class="main" data-tab="words">Go to today\'s words</button></p>';
+  const move = HOST ? '<details class="move"><summary>Bring in my words from the old Magpie</summary><p>In the old Magpie, open My words and copy the code. Then paste it here.</p><form id="bring"><textarea id="mcode" aria-label="Code from the old Magpie" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="merr" role="alert"></p><button class="main">Add them</button></form></details>'
+    : '<details class="move"><summary>Moving to the family app?</summary><p>Copy this code, then paste it under Learn, My words in the family app.</p><p class="next"><button data-copy>Copy my code</button></p><textarea id="mout" readonly hidden aria-label="Your code"></textarea></details>';
+  if (!ws.length) return '<h2>Your nest is empty</h2><p>Tap "Hear it" on a word and it will be kept here.</p><p class="next"><button class="main" data-tab="words">Go to today\'s words</button></p>' + (HOST ? move : '');
   return `<div class="head"><h2>${ws.length} ${ws.length === 1 ? 'word' : 'words'} collected</h2><p>${full} ${full === 1 ? 'quiz' : 'quizzes'} finished</p></div>
-  <ul class="list">${ws.map(w => `<li><div><b>${esc(w.w)}</b>${state.tricky[w.w] ? '<span class="tag">Tricky</span>' : ''}<br>${esc(w.m)}</div>${canSpeak ? `<button data-listen="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">Hear</button>` : ''}</li>`).join('')}</ul>`;
+  <ul class="list">${ws.map(w => `<li><div><b>${esc(w.w)}</b>${state.tricky[w.w] ? '<span class="tag">Tricky</span>' : ''}<br>${esc(w.m)}</div>${canSpeak ? `<button data-listen="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">Hear</button>` : ''}</li>`).join('')}</ul>${move}`;
 }
 
 /* ---------- drawing and taps ---------- */
@@ -203,12 +221,15 @@ document.addEventListener('click', e => {
   else if (d.open) { opened.has(d.open) ? opened.delete(d.open) : opened.add(d.open); draw(); $(`[data-open="${d.open}"]`)?.focus({ preventScroll: true }); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
   else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body, `Why it matters: ${s.why}`].join('. '), 0.95); }
+  else if ('copy' in d) { const o = $('#mout'), show = () => { o.hidden = false; o.value = toCode(); o.select(); }; navigator.clipboard ? navigator.clipboard.writeText(toCode()).then(() => { b.textContent = 'Copied'; }, show) : show(); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }
   else if ('start' in d) { quiz = makeQuiz(); draw(); }
   else if (d.opt) answer(quiz.qs[quiz.i].opts[d.opt]);
   else if ('next' in d) { quiz.i++; quiz.answered = null; draw(); if (quiz.qs[quiz.i]?.kind === 'spell') $('#spelling').focus(); else $('#main').focus({ preventScroll: true }); }
 });
-document.addEventListener('submit', e => { e.preventDefault(); const v = $('#spelling').value; if (clean(v)) answer(v); });
+document.addEventListener('submit', e => { e.preventDefault();
+  if (e.target.id === 'bring') { try { addCode($('#mcode').value); save(); draw(); } catch { $('#merr').textContent = 'That is not a full Magpie code. Copy it again.'; } return; }
+  const v = $('#spelling').value; if (clean(v)) answer(v); });
 document.addEventListener('input', e => { if (e.target.id === 'own') { day(shown).own = e.target.value; save(); } });
 // The app stays open in the background overnight, so check the date and the news on return.
 document.addEventListener('visibilitychange', () => {
@@ -217,6 +238,7 @@ document.addEventListener('visibilitychange', () => {
   if (k !== today) { today = shown = k; quiz = null; edition = 0; tab = 'words'; draw(); }
   loadNews();
 });
+if (HOST) { document.documentElement.classList.add('in-app'); HOST.on(changed); }
 draw(); loadNews();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
