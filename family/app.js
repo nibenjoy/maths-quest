@@ -7,7 +7,7 @@ const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); retur
 const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], dayOf = d => D[(d.getDay() + 6) % 7];
 const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${h % 12 || 12}:${pad(a)}`;
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
-const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=2', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
+const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=3', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
 const INSIDE = { growth: ['Growth', '#1b6a63', '#fff'], devices: ['Devices', '#23275a', '#fff'], journal: ['Journal', '#ffb199', '#1d1927', 'learn'], ideas: ['Ideas', '#8fd0ea', '#12253a'] };
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snack', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
@@ -22,11 +22,22 @@ let toastT; const toast = t => { clearTimeout(toastT); $('#toast').textContent =
 /* ---------- Today ---------- */
 const sun = f => { const a = Math.PI * (1 - f), x = 190 + 150 * Math.cos(a), y = 106 - 72 * Math.sin(a); return `<svg viewBox="0 0 380 118" aria-hidden="true"><path d="M40 106A150 72 0 0 1 340 106" fill="none" stroke="#1f2347" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="24" fill="#fff"/><circle cx="${x}" cy="${y}" r="17" fill="#e8502f"/></svg><svg class="hill" viewBox="0 0 380 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V20Q60 0 130 16T270 14T380 18V34Z" fill="#23275a"/></svg>`; };
 const when = e => { const n = Math.round((parse(e.d) - parse(key(new Date()))) / 864e5); return `${n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : nice(parse(e.d), n < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' })}${e.t ? `, ${hr(+e.t.slice(0, 2), +e.t.slice(3))} ${+e.t.slice(0, 2) < 12 ? 'am' : 'pm'}` : ''}`; };
+// One hour in the order the Week page shows it. Keep this the same as inCell in week/week.js.
+function hourOrder(cards) {
+  const ids = F.people.map(p => p.id), rank = c => (c.w.length > 1 ? 10 : 0) + ids.indexOf(c.w[0]), out = cards.filter(c => c.p != null).sort((a, b) => a.p - b.p);
+  for (const c of cards.filter(c => c.p == null).sort((a, b) => rank(a) - rank(b) || a.o - b.o)) {
+    let k = out.length;
+    while (k && rank(out[k - 1]) > rank(c)) k--;
+    out.splice(k, 0, c);
+  }
+  return out;
+}
 // One person's day in order. A task without an exact time follows the one planned before it. Work, school or sleep over several hours shows once.
 function routine(cards, id) {
-  let at = -1, h = -1;
-  return cards.filter(c => c.w.includes(id)).sort((a, b) => a.h - b.h || (a.w.length > 1) - (b.w.length > 1) || a.o - b.o)
-    .map(c => { if (c.h !== h) { h = c.h; at = -1; } at = c.a ?? at; return { c, at }; }).sort((x, y) => x.c.h - y.c.h || x.at - y.at).map(x => x.c)
+  return [...new Set(cards.map(c => c.h))].sort((a, b) => a - b).flatMap(h => {
+    let at = -1;
+    return hourOrder(cards.filter(c => c.h === h)).filter(c => c.w.includes(id)).map(c => ({ c, at: at = c.a ?? at })).sort((x, y) => x.at - y.at).map(x => x.c);
+  })
     .filter((c, i, l) => !(c.k === 'rest' && l[i - 1]?.k === 'rest' && l[i - 1].t === c.t));
 }
 function today() {
@@ -275,7 +286,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=2'), load('server/Code.js?v=2')]).then(async () => {
+  Promise.all([load('demo.js?v=3'), load('server/Code.js?v=3')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
