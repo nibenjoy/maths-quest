@@ -1,0 +1,195 @@
+{
+ "editions": [
+  {
+   "date": "2026-12-28",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Big yachts are racing down the Tasmanian coast towards Hobart, and 89 of the 91 boats that started were still sailing this morning.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/sydney-hobart-day-three/107538978",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "hard",
+     "title": "Parts of Victoria and South Australia face catastrophic fire danger tomorrow, so people there are being told to leave early and stay safe.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/wild-weather-australia-last-week-of-year/107539940",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "AAP",
+      "url": "https://michaelwest.com.au/doesnt-get-worse-fire-threat-fuels-evacuation-plea-aap",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Australia plans to team up with more countries as the United States and China put their own interests first.",
+     "place": "Canberra, where the national government sits",
+     "body": [
+      "Foreign Minister Penny Wong says Australia will work more closely with other middle-sized countries on trade, security and rules for artificial intelligence.",
+      "Senator Wong says the United States and China are putting their own interests first more often. In her view, Australia should not \"curl up into a ball\" but look for more partners. She says the United States is still Australia's most important ally.",
+      "Australia has been building ties with Japan, South Korea, India, Europe and its Pacific neighbours. This is the government's view. The report did not say what other parties think."
+     ],
+     "why": "Agreements between countries affect what we buy and sell, how safe we are and how new technology is used.",
+     "words": [
+      {
+       "w": "ally",
+       "m": "a country that has agreed to support another"
+      },
+      {
+       "w": "foreign minister",
+       "m": "the person in government who deals with other countries"
+      }
+     ],
+     "ask": "When two powerful people disagree, how can others in the group help?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/foreign-minister-penny-wong-australia-us-china-global-rules/107539158",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "ABC Politics Now interview",
+      "url": "https://www.abc.net.au/listen/programs/politics-now/penny-wong-on-australia-s-middle-power-push/107516392",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "A Stanwell Park man has spent 54 years helping a rare rainforest grow back.",
+     "place": "Stanwell Park, on the New South Wales coast",
+     "body": [
+      "A rare rainforest at Stanwell Park, north of Wollongong, is growing back after decades of care. Kieran Tapsell, a retired lawyer, has looked after the headland for 54 years.",
+      "When he arrived, weeds such as lantana had smothered the trees. Once the weeds were pulled out, dozens of kinds of native plants came back by themselves. Volunteers have planted more local trees.",
+      "It is a littoral rainforest, a type that grows close to the sea and is critically endangered. Walkers there can also find giant nests made from forest scraps, holding ceramic dinosaur eggs."
+     ],
+     "words": [
+      {
+       "w": "littoral",
+       "m": "on or near the shore"
+      },
+      {
+       "w": "headland",
+       "m": "a piece of high land that sticks out into the sea"
+      }
+     ],
+     "ask": "What is one place near you that you would look after for 50 years?",
+     "source": {
+      "name": "ABC Illawarra",
+      "url": "https://www.abc.net.au/news/2026-12-26/rare-littoral-rainforest-restored-at-stanwell-park/106812742",
+      "date": "2026-12-26"
+     },
+     "why": "Littoral rainforest is rare, and this shows a damaged place can recover if people keep helping it.",
+     "also": {
+      "name": "The Illawarra Flame",
+      "url": "https://theillawarraflame.com.au/stanwell-parks-banksia-bushcare-wins-award-for-fostering-community-spirit",
+      "date": "2024-12-16"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "Archaeologists in Greece have uncovered a huge floor picture made of tiny pebbles about 2,400 years ago.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-23/alexander-the-great-aristotle-ancient-greek-mosaic-discovery/107530780",
+      "date": "2026-12-23"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Israel has carried out air strikes on Lebanon, despite a ceasefire agreed in June.",
+     "place": "Lebanon, in the Middle East, just north of Israel",
+     "body": [
+      "Israel carried out air strikes in eastern Lebanon on Sunday. A day earlier it killed a military commander of Hezbollah, an armed group based in Lebanon. A ceasefire to stop fighting between Israel and Hezbollah was agreed in June.",
+      "Israel says it is acting against threats to its people. Lebanon's president, Joseph Aoun, called the strikes a \"dangerous escalation\" and says his country will respond through diplomacy.",
+      "Lebanon's government is also pressing Hezbollah to give up its weapons. Hezbollah has been protesting against that for weeks."
+     ],
+     "why": "If the ceasefire breaks down, more families on both sides of the border could be in danger.",
+     "words": [
+      {
+       "w": "ceasefire",
+       "m": "an agreement to stop fighting"
+      },
+      {
+       "w": "escalation",
+       "m": "when a problem or conflict becomes more serious"
+      },
+      {
+       "w": "diplomacy",
+       "m": "solving problems between countries by talking"
+      }
+     ],
+     "ask": "What helps people trust each other again after a promise is broken?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/israel-launches-fresh-wave-of-strikes-on-lebanon/107539456",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "Reuters",
+      "url": "https://www.spokesman.com/stories/2026/dec/27/israel-launches-wave-of-strikes-on-eastern-lebanon/",
+      "date": "2026-12-27"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Sei whales, which were nearly hunted out of existence, are recovering after decades of protection.",
+     "source": {
+      "name": "IUCN",
+      "url": "https://iucn.org/press-release/202612/sei-whale-and-arabian-oryx-recoveries-highlight-conservation-wins-iucn-red",
+      "date": "2026-12-03"
+     },
+     "also": {
+      "name": "Whale and Dolphin Conservation",
+      "url": "https://uk.whales.org/2026/12/22/years-of-protection-help-whale-species-come-back-from-brink/",
+      "date": "2026-12-22"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Bhutan has wiped out malaria inside its borders after about 60 years of work.",
+     "place": "Bhutan, a small country in the Himalayas between India and China",
+     "body": [
+      "Bhutan has been declared free of malaria, a serious disease spread by mosquitoes. The World Health Organization made the announcement earlier this month.",
+      "In 1994 the country had nearly 40,000 cases. Since November 2021, nobody has caught malaria inside Bhutan. To be declared free, a country must stop the disease spreading for at least three years in a row.",
+      "Health workers gave free treatment on the day someone was found to be sick, then checked nearby homes within two days. Bhutan also worked with its neighbour India, because mosquitoes do not stop at borders."
+     ],
+     "why": "Malaria still kills hundreds of thousands of people a year, mostly in Africa. Bhutan shows that it can be beaten.",
+     "words": [
+      {
+       "w": "malaria",
+       "m": "a disease with fever, passed on by some mosquitoes"
+      },
+      {
+       "w": "declared",
+       "m": "announced officially"
+      }
+     ],
+     "ask": "What is something worth working on for 60 years?",
+     "source": {
+      "name": "World Health Organization",
+      "url": "https://www.who.int/news/item/16-12-2026-bhutan-certified-malaria-free-by-who",
+      "date": "2026-12-16"
+     },
+     "also": {
+      "name": "AFP",
+      "url": "https://www.thedailystar.net/news/world/south-asia/news/bhutan-certified-malaria-free-who-4362886",
+      "date": "2026-12-17"
+     }
+    }
+   ]
+  }
+ ]
+}
