@@ -55,7 +55,10 @@ async function loadNews() {
 }
 
 /* ---------- what is finished ---------- */
-const newsDone = () => { const e = editions?.[0]; return day(today).read.length >= Math.min(2, e ? e.stories.length : 2); };
+// The news is done after at least one story from Australia and one from the world.
+const newsDone = () => { const d = day(today), e = editions?.[0]; if (!e) return !!d.news;
+  if (!d.news && ['Australia', 'World'].every(n => e.stories.some((s, i) => s.section === n && d.read.includes(`${e.date}/${i}`)))) { d.news = true; save(); }
+  return !!d.news; };
 const done = () => { const d = day(today); return [wordsFor(today).every(w => d.heard.includes(w.w)), newsDone(), !!d.quiz]; };
 
 function frame() {
@@ -87,6 +90,7 @@ function wordsView() {
 }
 
 /* ---------- news ---------- */
+const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(nice(s.date))})`; };
 function newsView() {
   if (!editions) return newsError ? '<h2>The news could not load</h2><p>Check the internet and try again. Your words and quiz still work.</p><p class="next"><button class="main" data-reload>Try again</button></p>' : '<p>Loading the news...</p>';
   const e = editions[edition];
@@ -95,14 +99,15 @@ function newsView() {
   return `<div class="head"><h2>News for ${esc(nice(e.date))}</h2><div class="row">
     ${editions[edition + 1] ? '<button data-ed="1">Older</button>' : ''}${edition ? '<button data-ed="-1">Newer</button>' : ''}</div></div>
   ${edition === 0 && e.date !== today ? '<p class="note">Today\'s news has not arrived yet, so this is the latest we have.</p>' : ''}
-  <div class="stories">${e.stories.map((s, i) => { const id = `${e.date}/${i}`, url = safeUrl(s.source.url); return `<article class="story">
-    <p class="topic">${esc(s.topic)}</p><h3>${esc(s.title)}</h3>
+  ${['Australia', 'World', 'Good news'].filter(n => e.stories.some(s => s.section === n)).map(n => `<section class="part"><h2>${n}</h2><div class="stories">${e.stories.map((s, i) => { if (s.section !== n) return ''; const id = `${e.date}/${i}`; return `<article class="story">
+    <h3>${esc(s.title)}</h3><p class="place">Where: ${esc(s.place)}</p>
     <div class="body">${s.body.map(p => `<p>${esc(p)}</p>`).join('')}</div>
+    <p class="why"><b>Why it matters:</b> ${esc(s.why)}</p>
     <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
     <p class="ask">Talk about it: ${esc(s.ask)}</p>
     <div class="row">${read.includes(id) ? '<button disabled>Read<span class="soft"> (done)</span></button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div>
-    <p class="src soft">Facts from ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s.source.name)}</a>` : esc(s.source.name)}, ${esc(nice(s.source.date))}. The link may be blocked on your device.</p>
-  </article>`; }).join('')}</div>
+    <p class="src soft">Facts from ${sourceLink(s.source)}${s.also ? `, checked with ${sourceLink(s.also)}` : ''}. Links may be blocked on your device.</p>
+  </article>`; }).join('')}</div></section>`).join('')}
   <p class="next"><button class="main" data-tab="quiz">Next: the quiz</button></p>`;
 }
 
@@ -185,7 +190,7 @@ document.addEventListener('click', e => {
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
   else if (d.ed) { edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
-  else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body].join('. '), 0.95); }
+  else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body, `Why it matters: ${s.why}`].join('. '), 0.95); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }
   else if ('start' in d) { quiz = makeQuiz(); draw(); }
   else if (d.opt) answer(quiz.qs[quiz.i].opts[d.opt]);
