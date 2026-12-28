@@ -25,10 +25,14 @@ const DEMO = (() => {
     return { dob: `${now.getFullYear() - years}-01-15`, sex, rows };
   };
   const shop = [['Milk', 'Groceries'], ['Bananas', 'Groceries'], ['Exercise books', 'School', 'E'], ['Light bulbs', 'Home']].map(([n, g, f = ''], i) => ({ id: 's' + i, n, g, f, by: 'G', at: 1, d: 0 }));
+ const learnt = l => ({ items: l.map(([n, s, t], i) => ({ id: 'l' + i, day: day(n), s, t })) }), ideas = l => ({ items: l.map(([n, k], i) => ({ id: 'i' + i, n, k, at: i, d: 0 })) });
   const FAMILY = {
     people: [{ id: 'T', name: 'Tom', owner: true, wear: 'p1' }, { id: 'G', name: 'Grace', wear: 'p2' }, { id: 'E', name: 'Ella', kid: true, wear: 'p3' }, { id: 'M', name: 'Max', kid: true, wear: 'p4' }],
     docs: { ...Object.fromEntries(DAYS.flatMap(d => [['days/' + d, days[d]], ['start/' + d, days[d]]])), shop: { items: shop }, wardrobe,
       info: { sections: [{ id: 'call', title: 'Who to call', text: 'Emergency: 000\nTom: 0491 570 006\nGrace: 0491 570 156' }, { id: 'bus', title: 'School bus', text: 'Morning: 7:52 from the corner stop\nAfternoon: 3:20 from the school gate' }, { id: 'rules', title: 'House rules', text: 'Screens stop at 6 pm.\nPhones charge in the kitchen.' }] },
+      'learnt/E': learnt([[-1, 'Maths', 'Adding fractions with different denominators'], [-1, 'Science', 'How a food web works'], [-3, 'English', 'Using commas in lists']]), 'learnt/M': learnt([[-1, 'Maths', 'Long division with remainders']]), 'practice/E': { l2: Date.now() },
+      'ideas/E': ideas([['Build a bird feeder', 'Make or build'], ['See the snow', 'Place to go']]), 'ideas/T': ideas([['Fix the old bike', 'Make or build']]), 'diary/M': { days: { [day(-1)]: 'Private to Max.' } },
+      later: { items: [{ id: 'w0', n: 'Skateboard', g: 'Home', f: 'M', by: 'M', at: 1, price: 60 }, { id: 'w1', n: 'New dining table', g: 'Home', f: '', by: 'G', at: 2, price: 0 }] },
       'growth/T': grow('m', 45, 176, 176, 80, 77.5), 'growth/G': grow('f', 43, 163, 163, 61, 60.8), 'growth/E': grow('f', 12, 110, 151, 18.5, 40), 'growth/M': grow('m', 12, 109, 148, 18.8, 38) },
   };
   function store() {

@@ -16,7 +16,7 @@ button:disabled{cursor:default;opacity:.55}.go{background:var(--go);color:var(--
 .c0{--c:var(--p0);--b:var(--b0)}.c1{--c:var(--p1);--b:var(--b1)}.c2{--c:var(--p2);--b:var(--b2)}.c3{--c:var(--p3);--b:var(--b3)}
 
 #page,#frames{flex:1;min-height:0}#page{overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
-#frames iframe{display:block;width:100%;height:100%;border:0}
+#frames{display:flex;flex-direction:column}#frames iframe{display:block;width:100%;flex:1;min-height:0;border:0}#sub{padding:8px 12px;background:var(--bg);flex:none}
 .in,#main{width:100%;max-width:1080px;margin-inline:auto;padding-inline:max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-right))}
 #top{background:var(--h);color:var(--hi);flex:none;overflow:hidden}#top .in{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:16px;display:flex;flex-wrap:wrap;column-gap:32px}
 #top h1{font-size:36px}#top .words{flex:1 1 200px}#top{position:relative}#top .hill{position:absolute;left:0;bottom:0;width:100%;height:30px;max-width:none;margin:0}#top svg:not(.hill){display:block;flex:1 1 300px;max-width:440px;margin:-6px auto -16px;height:auto}
@@ -57,6 +57,8 @@ dialog{border:0;border-radius:20px;padding:20px;width:min(480px,calc(100vw - 24p
  #toast{bottom:28px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.short+.cols{margin-top:22px}.short{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row+.short{margin-top:12px}.short button{text-align:left;padding:10px 14px;line-height:1.3}.short b{display:block}.short .soft{font-weight:400}@media(min-width:760px){.short{grid-template-columns:repeat(4,1fr)}}
+form>textarea{margin:8px 0}.chips+.list,.chips+h2{margin-top:14px}
 /* On an iPhone Home Screen app the status bar can sit over the page, so leave room for it. */
 #frames{padding-top:env(safe-area-inset-top);background:var(--fh,#23275a)}
 @media(display-mode:standalone) and (max-width:500px){#top .in{padding-top:max(70px,calc(16px + env(safe-area-inset-top)))}#frames{padding-top:max(54px,env(safe-area-inset-top))}}

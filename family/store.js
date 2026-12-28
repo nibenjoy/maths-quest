@@ -55,7 +55,7 @@ const Family = (() => {
     const sent = Object.entries(D.docs).filter(([, d]) => d.dirty).map(([doc, d]) => ({ doc, v: d.v, data: copy(d.data) }));
     const have = Object.fromEntries(Object.entries(D.docs).map(([n, d]) => [n, d.v]));
     const r = await call('sync', { put: sent, have }), changed = [];
-    D.me = r.me; D.people = r.people;
+    D.me = r.me; D.people = r.people; D.store = r.store || 1;
     for (const w of sent) {
       const d = D.docs[w.doc], v = r.saved[w.doc];
       if (v) { d.v = v; d.dirty = !same(d.data, w.data); d.base = d.dirty ? w.data : undefined; }
@@ -93,7 +93,9 @@ const Family = (() => {
   const soon = () => { clearTimeout(timer); timer = setTimeout(quiet, 1200); };
   function forget() { link = null; D = { me: null, people: [], docs: {} }; if (keep) for (const k of [KEY, LINK]) localStorage.removeItem(k); }
 
+  const NEW = ['learnt', 'practice', 'diary', 'ideas', 'later']; // kept only by store version 2 and up
   const F = {
+    get old() { return !!D.me && !(D.store >= 2); },
     get me() { return D.me; }, get people() { return D.people; }, get status() { return status; }, get waiting() { return waiting(); }, get link() { return link; },
     get ready() { return !!D.me; },
     person: id => D.people.find(p => p.id === id),
@@ -102,7 +104,10 @@ const Family = (() => {
     can(name) {
       if (!D.me) return false;
       const [kind, id] = name.split('/');
-      return kind === 'shop' || (kind === 'ticks' || kind === 'words' ? id === D.me.id : !D.me.kid);
+      if (F.old && NEW.includes(kind)) return false;
+      if (kind === 'shop' || kind === 'later') return true;
+      if (['ticks', 'words', 'diary', 'ideas'].includes(kind)) return id === D.me.id;
+      return kind === 'learnt' ? id === D.me.id && D.me.kid : !D.me.kid;
     },
     set(name, data, from) {
       if (!F.can(name)) return;
@@ -112,8 +117,9 @@ const Family = (() => {
       d.data = next; persist(); soon();
       watchers.forEach(f => { if (f !== from) try { f([name]); } catch (e) { console.error(e); } });
     },
-    edit(name, empty, change) { const d = F.get(name) || empty; change(d); F.set(name, d); },
-    addShop(item) { F.edit('shop', { items: [] }, s => s.items.push({ id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), by: D.me.id, at: Date.now(), ...item })); },
+    edit(name, empty, change, from) { const d = F.get(name) || empty; change(d); F.set(name, d, from); },
+    newId: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    addShop(item) { F.edit('shop', { items: [] }, s => s.items.push({ id: 's' + F.newId(), by: D.me.id, at: Date.now(), ...item })); },
     on(f) { watchers.add(f); }, off(f) { watchers.delete(f); },
     sync, call, forget, merge,
     connect(l) { // { id, key }: replaces whatever this device had
