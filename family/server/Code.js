@@ -4,7 +4,7 @@
  * There is no family data in this file. See README.md.
  * @OnlyCurrentDoc
  */
-var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000;
+var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 2; // STORE: the app checks it, so an older store never gets pages it cannot keep
 
 /* ---------- the rules: plain code, so the tests and the demo run exactly this ---------- */
 
@@ -13,18 +13,20 @@ var PRIVATE_ITEM = /underwear|undies|underpants|briefs|boxer|singlet|\bbras?\b|\
 function isPrivateItem(i) { return PRIVATE_ITEM.test(i.id + ' ' + i.n); }
 
 function parse(name) {
-  var m = /^(days|start|ticks|words|growth)\/([A-Za-z0-9]{1,8})$/.exec(name);
+  var m = /^(days|start|ticks|words|growth|learnt|practice|diary|ideas)\/([A-Za-z0-9]{1,8})$/.exec(name);
   if (m) return (m[1] === 'days' || m[1] === 'start') && DAYS.indexOf(m[2]) < 0 ? null : { kind: m[1], id: m[2] };
-  return name === 'shop' || name === 'wardrobe' || name === 'info' ? { kind: name, id: '' } : null;
+  return name === 'shop' || name === 'later' || name === 'wardrobe' || name === 'info' ? { kind: name, id: '' } : null;
 }
 function isKid(all, id) { return all.some(function (p) { return p.id === id && p.kid; }); }
 
 function mayWrite(me, name, all) {
   var n = parse(name);
   if (!n) return false;
-  if (n.kind === 'shop') return true;
-  if (n.kind === 'ticks' || n.kind === 'words') return n.id === me.id;
+  if (n.kind === 'shop' || n.kind === 'later') return true;
+  if (n.kind === 'ticks' || n.kind === 'words' || n.kind === 'diary' || n.kind === 'ideas') return n.id === me.id;
+  if (n.kind === 'learnt') return n.id === me.id && !!me.kid; // each child writes their own
   if (me.kid) return false;
+  if (n.kind === 'practice') return isKid(all, n.id); // parents tick what has been practised
   return n.kind !== 'growth' || n.id === me.id || isKid(all, n.id);
 }
 
@@ -32,7 +34,7 @@ function mayWrite(me, name, all) {
 function view(me, name, data, all) {
   var n = parse(name);
   if (!n) return null;
-  if (n.kind === 'words') return n.id === me.id ? data : null;
+  if (n.kind === 'words' || n.kind === 'diary') return n.id === me.id ? data : null;
   if (n.kind === 'growth') {
     if (!me.kid) return n.id === me.id || isKid(all, n.id) ? data : null;
     // Children see their own height, never a weight.
@@ -56,14 +58,17 @@ function wellFormed(name, d) {
   var kind = parse(name).kind, list = function (a, key) { return Array.isArray(a) && a.every(function (x) { return x && typeof x === 'object' && typeof x[key] === 'string'; }); };
   if (!d || typeof d !== 'object' || Array.isArray(d) || JSON.stringify(d).length > MAX_DOC) return false;
   if (kind === 'days' || kind === 'start') return list(d.cards, 'i') && d.cards.every(function (c) { return typeof c.w === 'string' && typeof c.t === 'string' && typeof c.h === 'number'; });
-  if (kind === 'shop') return list(d.items, 'id') && d.items.every(function (x) { return typeof x.n === 'string' && x.n.length <= 120; });
+  if (kind === 'shop' || kind === 'later' || kind === 'ideas') return list(d.items, 'id') && d.items.every(function (x) { return typeof x.n === 'string' && x.n.length <= 300; });
+  if (kind === 'learnt') return list(d.items, 'id') && d.items.every(function (x) { return typeof x.t === 'string' && typeof x.s === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.day); });
+  if (kind === 'practice') return Object.keys(d).every(function (k) { return typeof d[k] === 'number'; });
+  if (kind === 'diary') return !!d.days && typeof d.days === 'object' && Object.keys(d.days).every(function (k) { return typeof d.days[k] === 'string'; });
   if (kind === 'wardrobe') return list(d.items, 'id') && list(d.people, 'id');
   if (kind === 'info') return list(d.sections, 'id');
   if (kind === 'growth') return list(d.rows, 'date');
   if (kind === 'words') return !!d.days && typeof d.days === 'object';
   return Object.keys(d).every(function (k) { return d[k] && typeof d[k] === 'object'; });
 }
-function publicPerson(p) { return { id: p.id, name: p.name, kid: !!p.kid, wear: p.wear || '' }; }
+function publicPerson(p) { return { id: p.id, name: p.name, kid: !!p.kid, wear: p.wear || '', owner: !!p.owner }; }
 
 function handle(req, store) {
   var people = store.get('people'), all = people ? people.data : [], h = store.hash(String(req.k || '')), me = null, device = null;
@@ -90,8 +95,7 @@ function handle(req, store) {
     var cal = store.calendar();
     if (cal) { var cv = store.hash(JSON.stringify(cal)).slice(0, 12); if (cv !== have.cal) docs.cal = { v: cv, data: cal }; }
     if (store.now() - (device.seen || 0) > 36e5) { device.seen = store.now(); savePeople(); }
-    var mine = publicPerson(me); mine.owner = !!me.owner;
-    return { me: mine, people: all.map(publicPerson), docs: docs, saved: saved, refused: refused };
+    return { store: STORE, me: publicPerson(me), people: all.map(publicPerson), docs: docs, saved: saved, refused: refused };
   }
 
   // Everything below changes who has access, so it is for the owner alone.

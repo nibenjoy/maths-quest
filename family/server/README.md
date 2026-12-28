@@ -19,7 +19,7 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 
 ## Later
 
-- New version of `Code.js`: paste it in, then Deploy, Manage deployments, Edit, New version. The address stays the same.
+- New version of `Code.js` (its `STORE` number goes up when the app needs it): paste it over `Code.gs`, save, then Deploy, Manage deployments, Edit, New version. The address stays the same.
 - Lost device: Info, Devices, Remove.
 - Every owner device lost: run `newOwnerCode` in the editor.
 - App release: raise `?v=` in `index.html`, `app.js` and `week/index.html`, and `CACHE` in `sw.js`.
@@ -32,6 +32,10 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 | Shopping list | Reads and changes | |
 | Clothes | Reads | Parents change it. Children do not receive others' sizes or underwear counts. |
 | Words and quiz | Own only | |
+| What I learnt | Reads | Each child writes their own. Parents tick what has been practised. |
+| My day | Own only | Not even parents receive a child's in the app. The Google Sheet's owner could read it in the sheet, and the page says so. |
+| Ideas | Reads | Each person writes their own. |
+| Later list | Reads and adds | The app offers "Buy now" and "Delete" to parents and to whoever added the item. |
 | Growth | Own only | Children receive height only. Parents also see the children's, not each other's. |
 
 `week/` includes jsPDF 2.5.1 (MIT) and the Fredoka font (SIL Open Font License), used for the A3 PDF.
