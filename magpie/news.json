@@ -1,6 +1,188 @@
 {
  "editions": [
   {
+   "date": "2026-12-29",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Tribeca Loyal was first across the line in the Sydney to Hobart yacht race, after a little under two days and six hours at sea.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/blog-sydney-hobart-yacht-race-finish-2026/107540926",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "hard",
+     "title": "Today is a catastrophic fire danger day near the border of Victoria and South Australia, so parks are closed and people were asked to leave early.",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/vic-bushfire-survivors-decision-evacuate-catastrophic-fires/107540492",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "AAP",
+      "url": "https://michaelwest.com.au/doesnt-get-worse-fire-threat-fuels-evacuation-plea-aap",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Darwin's giant banyan trees work like natural air conditioners.",
+     "place": "Darwin, in the Northern Territory",
+     "body": [
+      "Banyans are huge, spreading fig trees that grow in Darwin, one of Australia's hottest cities. A CSIRO scientist used a heat camera under one famous banyan. The shaded ground was about 20 degrees cooler than the road nearby.",
+      "Standing in the shade can make a person feel up to 5 degrees cooler. Trees also cool the air by letting water out through their leaves.",
+      "The Larrakia people, the Traditional Owners of the Darwin area, call the banyan galamarrma and hold it sacred. Its roots were used to make fishing nets and baskets. When a cyclone knocked over more than 2,500 trees last year, only two banyans were completely destroyed."
+     ],
+     "why": "Cities are getting hotter, and planting shady trees is a simple way to keep people safe.",
+     "words": [
+      {
+       "w": "sacred",
+       "m": "deeply respected for spiritual reasons"
+      },
+      {
+       "w": "cyclone",
+       "m": "a powerful storm with strong spinning winds"
+      }
+     ],
+     "ask": "Where near you would you plant a big shady tree?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-27/saving-banyan-trees-in-darwin-after-cyclones/107532238",
+      "date": "2026-12-27"
+     },
+     "also": {
+      "name": "CSIRO",
+      "url": "https://www.csiro.au/en/news/all/news/2025/february/darwin-living-lab-scientists-help-darwinites-beat-the-heat",
+      "date": "2025-02-26"
+     }
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "An Australian invention could help clear old landmines faster and more safely.",
+     "place": "Made in Sydney and tested in Angola, in southern Africa",
+     "body": [
+      "Landmines are bombs hidden in the ground during wars. They can stay dangerous for many years after the fighting ends, and they are still found in about 60 countries.",
+      "Workers who clear them often use metal detectors, but these also beep at harmless scraps, so a lot of time goes into digging up rubbish. A new device called the MineReader looks for the explosive itself, using science similar to a hospital MRI scanner.",
+      "The idea began at CSIRO, Australia's national science agency. In tests in Angola, the device cut false alarms by about half. The charity testing it says the results are promising, but more work is needed."
+     ],
+     "why": "When land is cleared of mines, families can farm, walk and play there safely again.",
+     "words": [
+      {
+       "w": "explosive",
+       "m": "a material that can blow up"
+      },
+      {
+       "w": "false alarms",
+       "m": "warnings about a danger that is not really there"
+      }
+     ],
+     "ask": "What problem would you like to invent something for?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-26/new-sydney-made-device-to-change-how-landmines-cleared-globally/107524484",
+      "date": "2026-12-26"
+     },
+     "also": {
+      "name": "CSIRO",
+      "url": "https://www.csiro.au/en/news/all/articles/2025/september/lucas-heights-sensing-sorting",
+      "date": "2025-09-12"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "Two astronauts spent six hours outside the International Space Station fitting a spare pump to its cooling system.",
+     "source": {
+      "name": "NASA",
+      "url": "https://www.nasa.gov/blogs/spacestation/2026/12/27/spacewalkers-successfully-install-spare-pump-module/",
+      "date": "2026-12-27"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "The United States has bombed military sites in Cuba, and the United Nations is asking both countries to stop.",
+     "place": "Havana, the capital of Cuba, an island south of the United States",
+     "body": [
+      "The United States bombed military sites in Havana on Monday. President Donald Trump says Cuba was building drones, missiles and other weapons that threatened his country. He has not said where the weapons came from.",
+      "Cuba says it had no plans to attack the United States and has a right to defend itself. Its president says one person was hurt. Cuba has cut official ties with the United States and asked for urgent meetings at the United Nations.",
+      "The head of the United Nations, António Guterres, says the attack broke international law. He asked both sides to hold back. President Trump says he will talk to Cuba, but has warned it not to strike back. Cuba says no talks are planned."
+     ],
+     "why": "A fight between two countries can grow and affect many others, so leaders are trying to calm things down.",
+     "words": [
+      {
+       "w": "international law",
+       "m": "rules that countries agree to follow"
+      },
+      {
+       "w": "united nations",
+       "m": "a group of nearly all countries that works for peace"
+      }
+     ],
+     "ask": "What could help two countries start talking instead of fighting?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/follow-live-us-strikes-on-cuba/107541794",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169081",
+      "date": "2026-12-28"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "The Arabian oryx, a white antelope once extinct in the wild, now has more than 1,200 adults living free.",
+     "source": {
+      "name": "IUCN",
+      "url": "https://iucn.org/press-release/202612/sei-whale-and-arabian-oryx-recoveries-highlight-conservation-wins-iucn-red",
+      "date": "2026-12-03"
+     }
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Millions of children who missed out on vaccines during the pandemic have now caught up.",
+     "place": "36 countries in Africa and Asia",
+     "body": [
+      "During the COVID-19 pandemic, many children missed their usual vaccines. In 2023, health groups started a project called the Big Catch-Up to find them.",
+      "Health workers in 36 countries were trained to spot children who had missed out and vaccinate them. The United Nations says the project has reached more than 21 million children.",
+      "The job is not finished. Health groups say millions of babies still miss their first vaccines each year, so regular clinics matter as much as special projects."
+     ],
+     "why": "Vaccines protect children from serious diseases such as measles and polio.",
+     "words": [
+      {
+       "w": "vaccine",
+       "m": "medicine that teaches the body to fight a disease"
+      },
+      {
+       "w": "pandemic",
+       "m": "a disease that spreads across the whole world"
+      }
+     ],
+     "ask": "How would you find children who had missed out in a place with few roads?",
+     "source": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169075",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "World Health Organization",
+      "url": "https://www.who.int/news/item/24-04-2026-largest-catch-up-initiative-delivers-over-100-million-childhood-vaccinations",
+      "date": "2026-04-24"
+     }
+    }
+   ]
+  },
+  {
    "date": "2026-12-28",
    "stories": [
     {
