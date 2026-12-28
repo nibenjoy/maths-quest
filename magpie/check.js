@@ -1,0 +1,43 @@
+// Run before publishing: node magpie/check.js [YYYY-MM-DD]
+// With a date, the newest edition must be for that date.
+const fs = require('fs'), path = require('path');
+const { START, WORDS } = require('./words.js');
+const bad = [], need = (ok, msg) => { if (!ok) bad.push(msg); };
+const SOURCES = ['abc.net.au', 'csiro.au', 'nasa.gov', 'australian.museum', 'bom.gov.au', 'sbs.com.au', 'bbc.com', 'bbc.co.uk', 'theconversation.com'];
+const isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(new Date(d));
+const text = (s, max, where) => need(typeof s === 'string' && s.trim() && s.length <= max && !/[\u2013\u2014<>]/.test(s), `${where}: missing, too long, or has a dash or bracket that is not allowed`);
+
+const seen = new Set();
+WORDS.forEach((w, i) => {
+  need(!seen.has(w.w), `word ${w.w}: repeated`); seen.add(w.w);
+  need(/^[a-z]+$/.test(w.w), `word ${w.w}: letters only`);
+  need(['noun', 'verb', 'adjective'].includes(w.type), `word ${w.w}: type`);
+  need(new RegExp(`\\b${w.w}\\b`, 'i').test(w.ex), `word ${w.w}: the example must use the exact word`);
+  need(w.go.length === 2, `word ${w.w}: two common uses`);
+  text(w.m, 100, `word ${w.w} meaning`); text(w.ex, 120, `word ${w.w} example`); text(w.say, 40, `word ${w.w} say`);
+});
+need(WORDS.length % 3 === 0, 'words: the total must divide by three');
+
+const { editions } = JSON.parse(fs.readFileSync(path.join(__dirname, 'news.json'), 'utf8'));
+need(editions.length >= 1 && editions.length <= 7, 'news: keep 1 to 7 editions');
+editions.forEach((e, i) => {
+  need(isDate(e.date), `edition ${e.date}: date`);
+  need(!i || e.date < editions[i - 1].date, `edition ${e.date}: newest first, one a day`);
+  need(e.stories.length >= 2 && e.stories.length <= 5, `edition ${e.date}: 2 to 5 stories`);
+  e.stories.forEach(s => {
+    const at = `${e.date} "${s.title}"`;
+    text(s.topic, 20, `${at} topic`); text(s.title, 70, `${at} title`); text(s.ask, 140, `${at} question`);
+    need(s.body.length >= 2 && s.body.length <= 4, `${at}: 2 to 4 paragraphs`);
+    s.body.forEach(p => text(p, 420, `${at} paragraph`));
+    need(s.words.length >= 1 && s.words.length <= 3, `${at}: 1 to 3 explained words`);
+    s.words.forEach(g => { text(g.w, 30, `${at} word`); text(g.m, 100, `${at} meaning`); need(s.body.join(' ').toLowerCase().includes(g.w), `${at}: "${g.w}" is not in the story`); });
+    text(s.source.name, 40, `${at} source`); need(isDate(s.source.date) && s.source.date <= e.date, `${at}: source date`);
+    let host = ''; try { const u = new URL(s.source.url); host = u.protocol === 'https:' ? u.hostname : ''; } catch {}
+    need(SOURCES.some(h => host === h || host.endsWith('.' + h)), `${at}: source ${host || 'link'} is not on the list`);
+  });
+});
+const want = process.argv[2];
+if (want) need(editions[0].date === want, `news: newest edition is ${editions[0].date}, not ${want}`);
+if (bad.length) { console.error(bad.join('\n')); process.exit(1); }
+const left = Math.floor(WORDS.length / 3) - Math.floor((new Date(want || editions[0].date) - new Date(START)) / 864e5) - 1;
+console.log(`OK. ${editions.length} editions, ${WORDS.length} words, ${left} days of new words left after this one.`);
