@@ -1,5 +1,5 @@
 // Newest files when online, the last saved copy when offline.
-const CACHE = 'magpie-v1', FILES = ['./', 'style.css?v=1', 'words.js?v=1', 'scene.js?v=1', 'app.js?v=1', 'news.json', 'manifest.webmanifest', 'icon-180.png',
+const CACHE = 'magpie-v2', FILES = ['./', 'style.css?v=2', 'words.js?v=2', 'scene.js?v=2', 'app.js?v=2', 'news.json', 'manifest.webmanifest', 'icon-180.png',
   'fonts/gabarito-latin-700-normal.woff2', 'fonts/gabarito-latin-800-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('magpie-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

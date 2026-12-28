@@ -1,0 +1,37 @@
+# Family app and its private store
+
+The app is public code with no family data in it. Names, plans, sizes and measurements live only in a Google Sheet in the family's own Google account. `Code.js` runs beside that sheet, checks each device's secret link and sends only what that person may see.
+
+- Try it with a made-up family: add `#demo` to the app's address. Nothing is saved.
+- Test it: `node family/server/test.js`.
+
+## Set up
+
+1. Make a blank Google Sheet, then open Extensions, Apps Script.
+2. Replace everything in `Code.gs` with `Code.js`. Add a second script file named `Family` and paste in your own `var FAMILY = {...}` (the shape is in `demo.js`). Never put that one in this repository.
+3. In Project Settings, turn on "Show appsscript.json manifest file in editor". Paste `appsscript.json` over it.
+4. Run `setup`, approve the access, and copy the owner code from the log. Then delete the `Family` file.
+5. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Copy the address ending in `/exec`.
+6. Open the app, choose "Setting up the family for the first time", and enter the address and the owner code.
+7. In Info, Devices, make one link for each phone and iPad.
+
+"Anyone" lets the address be reached without a Google sign-in, which the children do not have. Without a valid device link it answers nothing.
+
+## Later
+
+- New version of `Code.js`: paste it in, then Deploy, Manage deployments, Edit, New version. The address stays the same.
+- Lost device: Info, Devices, Remove.
+- Every owner device lost: run `newOwnerCode` in the editor.
+- App release: raise `?v=` in `index.html`, `app.js` and `week/index.html`, and `CACHE` in `sw.js`.
+
+## Who sees what
+
+| | Everyone | Notes |
+|---|---|---|
+| Plan, menu, info, ticks | Reads | Parents change the plan, menu and info. Each person ticks only their own tasks. |
+| Shopping list | Reads and changes | |
+| Clothes | Reads | Parents change it. Children do not receive others' sizes or underwear counts. |
+| Words and quiz | Own only | |
+| Growth | Own only | Children receive height only. Parents also see the children's, not each other's. |
+
+`week/` includes jsPDF 2.5.1 (MIT) and the Fredoka font (SIL Open Font License), used for the A3 PDF.

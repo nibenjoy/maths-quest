@@ -1,0 +1,60 @@
+// node family/server/test.js : checks who can read and change what, saving, and combining edits from two devices.
+const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const { handle, fill, sheetStore } = require('./Code.js'), DEMO = require('../demo.js');
+let n = 0; const ok = (name, f) => { f(); n++; console.log('ok  ', name); };
+const st = DEMO.store(), owner = fill(st, DEMO.FAMILY), call = (k, op, more = {}) => JSON.parse(JSON.stringify(handle({ k, op, ...more }, st)));
+const key = Object.fromEntries(['G', 'E', 'M'].map(id => [id, call(owner, 'invite', { id }).key])); key.T = owner;
+const see = id => call(key[id], 'sync').docs, put = (id, doc, data, v) => call(key[id], 'sync', { put: [{ doc, data, v: v ?? st.docs[doc]?.v ?? 0 }] });
+
+ok('no key, wrong key', () => { assert.equal(call('', 'sync').error, 'no-access'); assert.equal(call('x', 'sync').error, 'no-access'); });
+ok('everyone reads week, shopping, info, clothes, everyone\'s ticks', () => { put('E', 'ticks/E', { '2027-01-01': { a: 1 } }); for (const id of 'TGEM') { const d = see(id); for (const k of ['days/mon', 'shop', 'info', 'wardrobe', 'ticks/E', 'cal']) assert(d[k], id + k); } });
+ok('the list of people and keys never leaves the store', () => { for (const id of 'TGEM') { const t = JSON.stringify(call(key[id], 'sync')); assert(!/devices|"h":"h/.test(t)); } });
+ok('child sees own height only', () => { const d = see('E'); assert.deepEqual(Object.keys(d).filter(k => k.startsWith('growth')), ['growth/E']); assert(d['growth/E'].data.rows.every(r => r.h && !('w' in r))); });
+ok('parents see children and self, not each other', () => { assert.deepEqual(Object.keys(see('T')).filter(k => k.startsWith('growth')).sort(), ['growth/E', 'growth/M', 'growth/T']); assert(!see('G')['growth/T']); });
+ok('others\' sizes and underwear hidden from children', () => { const w = see('E').wardrobe.data; assert(w.items.some(i => i.id === 'p3.underwear')); assert(!w.items.some(i => i.id === 'p4.underwear')); assert(w.items.every(i => i.p === 'p3' || !('size' in i) && !('note' in i))); assert(w.people.every(p => p.id === 'p3' || !p.z.length)); assert(see('G').wardrobe.data.items.some(i => i.id === 'p4.underwear')); });
+ok('words are private', () => { put('E', 'words/E', { days: {}, tricky: {} }); assert(see('E')['words/E']); assert(!see('T')['words/E'] && !see('M')['words/E']); });
+ok('children cannot change the plan, clothes, info or growth, or tick for others', () => { for (const doc of ['days/mon', 'start/mon', 'wardrobe', 'info', 'growth/E', 'ticks/M', 'words/M', 'people', 'cal', 'junk']) { const was = JSON.stringify(st.docs[doc]); assert.deepEqual(put('E', doc, st.docs[doc]?.data || { a: {} }).refused, [doc]); assert.equal(JSON.stringify(st.docs[doc]), was); } });
+ok('a parent cannot write the other parent\'s growth or the people list', () => { for (const doc of ['growth/T', 'people', 'ticks/T']) assert.deepEqual(put('G', doc, { rows: [] }).refused, [doc]); });
+ok('children add to the shopping list', () => { const s = st.docs.shop.data; s.items.push({ id: 'new', n: 'Pencils', g: 'School' }); assert(put('M', 'shop', s).saved.shop); });
+ok('malformed saves refused', () => { for (const d of [null, [], { items: 5 }, { items: [{ id: 1, n: 'x' }] }, { items: [{ id: 'a' }] }]) assert.deepEqual(put('M', 'shop', d).refused, ['shop']); assert.deepEqual(put('T', 'days/mon', { cards: [{ i: 'x' }] }).refused, ['days/mon']); });
+ok('an old version does not overwrite', () => { const v = st.docs.info.v; assert(put('T', 'info', { sections: [] }, v).saved.info); const r = put('G', 'info', { sections: [{ id: 'z' }] }, v); assert(!r.saved.info && r.docs.info.data.sections.length === 0); });
+ok('only the owner manages devices', () => { for (const id of 'GEM') for (const op of ['access', 'invite', 'remove']) assert.equal(call(key[id], op, { id: 'E' }).error, 'not-allowed'); });
+ok('removing a device ends its access; the owner cannot remove the one in use', () => {
+  const a = call(owner, 'access').access, e = a.find(p => p.id === 'M').devices[0]; call(owner, 'remove', { id: 'M', device: e.id }); assert.equal(call(key.M, 'sync').error, 'no-access');
+  assert.equal(call(owner, 'remove', { id: 'T', device: a.find(p => p.id === 'T').devices[0].id }).error, 'this-device');
+});
+ok('setting up twice changes nothing', () => assert.throws(() => fill(st, DEMO.FAMILY)));
+
+// The sheet: a small stand-in for Google's, to check long documents survive being cut into cells.
+ok('sheet saves and reads long text', () => {
+  let grid = [], cols = 26; const pad = r => { while (r.length < cols) r.push(''); return r; };
+  const sheet = { getLastRow: () => grid.length, getMaxColumns: () => cols, insertColumnsAfter: (_, k) => { cols += k; grid.forEach(pad); }, getDataRange: () => ({ getValues: () => grid.map(r => [...r]) }),
+    getRange: (r, c, _h, w) => ({ clearContent: () => { for (let i = 0; i < w; i++) grid[r - 1][c - 1 + i] = ''; }, setValues: ([v]) => { grid[r - 1] ||= pad([]); v.forEach((x, i) => { assert(String(x).length <= 50000); grid[r - 1][c - 1 + i] = x; }); } }) };
+  global.SpreadsheetApp = { getActive: () => ({ getSheetByName: () => sheet }) };
+  const big = { a: '=1+1 "é" '.repeat(20000) }; let s = sheetStore(); s.put('a', big); s.put('b', { x: 1 }); s.put('a', { x: 2 }); s.put('b', big);
+  s = sheetStore(); assert.deepEqual(s.get('a'), { v: 2, data: { x: 2 } }); assert.deepEqual(s.get('b'), { v: 2, data: big });
+});
+
+// Two devices, running the app's own store.js.
+(async () => {
+  const device = k => {
+    const cx = { console, setTimeout, clearTimeout, setInterval() {}, document: { addEventListener() {}, hidden: false }, addEventListener() {}, localStorage: { setItem() {}, getItem: () => null, removeItem() {} } }; cx.window = cx;
+    const F = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../store.js'), 'utf8') + ';Family', cx), net = { down: false, during: null };
+    F.demo(async r => { const out = JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))); net.during?.(); net.during = null; if (net.down) throw new Error('unreachable'); return out; }, k); return [F, net];
+  };
+  const J = x => JSON.parse(JSON.stringify(x)), both = async (...l) => { for (const F of l) await F.sync(); for (const F of l) await F.sync(); };
+  const [T] = device(key.T), [G, gnet] = device(key.G), [E] = device(key.E); await both(T, G, E);
+  T.edit('days/tue', 0, d => { d.cards[0].t = 'Changed by Tom'; }); G.edit('days/tue', 0, d => { d.cards[1].t = 'Changed by Grace'; d.menu.d = 'Soup'; d.cards.splice(3, 1); });
+  T.addShop({ n: 'Rice', g: 'Groceries' }); E.addShop({ n: 'Glue', g: 'School' }); await both(T, G, E);
+  ok('edits on two devices are combined', () => { const d = J(T.get('days/tue')); assert.deepEqual(J(G.get('days/tue')), d); assert.equal(d.cards[0].t, 'Changed by Tom'); assert.equal(d.cards[1].t, 'Changed by Grace'); assert.equal(d.menu.d, 'Soup'); assert(!d.cards.some(c => c.i === 'tue3')); const s = J(G.get('shop')).items.map(x => x.n); assert(s.includes('Rice') && s.includes('Glue')); });
+  // The store saved it, but the answer never arrived.
+  gnet.down = true; G.addShop({ n: 'Once', g: 'Home' }); await G.sync().catch(() => {}); gnet.down = false; await both(G, T);
+  ok('a lost answer does not double or lose a change', () => assert.equal(J(T.get('shop')).items.filter(x => x.n === 'Once').length, 1));
+  gnet.during = () => G.addShop({ n: 'Meanwhile', g: 'Home' }); G.addShop({ n: 'First', g: 'Home' }); await both(G, T);
+  ok('a change made while saving is kept', () => { const s = J(T.get('shop')).items.map(x => x.n); assert(s.includes('First') && s.includes('Meanwhile')); });
+  E.set('days/mon', { cards: [] });
+  ok('a child\'s device does not even try to change the plan', () => assert(J(E.get('days/mon')).cards.length > 5));
+  const id = call(owner, 'access').access.find(p => p.id === 'E').devices[0].id; await T.call('remove', { id: 'E', device: id }); await E.sync().catch(() => {});
+  ok('a removed device is emptied', () => { assert.equal(E.status, 'no-access'); assert.equal(E.get('shop'), undefined); });
+  console.log(`${n} checks passed`); process.exit(0);
+})().catch(e => { console.error(e); process.exit(1); });

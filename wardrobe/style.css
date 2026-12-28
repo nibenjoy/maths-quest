@@ -48,3 +48,6 @@ dialog h2{margin-top:0;font-size:23px}
 .row .file{flex:1 1 130px;text-align:center;font-weight:600;min-height:44px;padding:10px 14px}#err:empty{display:none}#err{margin:10px 0 0;font-weight:600}
 /* From the Home Screen, iPhone also blurs a strip below its status bar, so start the title lower. */
 @media(display-mode:standalone) and (max-width:500px){header{padding-top:max(78px,calc(20px + env(safe-area-inset-top)))}}
+/* Inside the family app: its own sections sit at the bottom, so these go to the top. */
+.in-app #tabs{order:1;border-top:0;border-bottom:1px solid var(--line);padding-bottom:6px}.in-app #who{order:2}.in-app #main{order:3}.in-app header{padding-top:14px}
+.toshop{grid-column:1/-1;flex:1 0 100%;width:100%;background:var(--tile);min-height:44px}.toshop:disabled{opacity:.6}

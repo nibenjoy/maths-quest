@@ -1,0 +1,230 @@
+// The family app: Today, Meals, Info, Growth and Devices. Week, Learn and Clothes are their own pages, shown in frames.
+{
+const $ = s => document.querySelector(s), F = window.Family;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), pad = n => String(n).padStart(2, '0');
+const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, parse = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], dayOf = d => D[(d.getDay() + 6) % 7];
+const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${h % 12 || 12}:${pad(a)}`;
+const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
+const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=1', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
+const INSIDE = { growth: ['Growth', '#1b6a63', '#fff'], devices: ['Devices', '#23275a', '#fff'] };
+const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snack', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
+
+let V = { tab: 'today', who: null, form: { n: '', g: 'Groceries', f: '' }, access: null, link: null }, pending = false;
+const parentMe = () => !F.me.kid, kids = () => F.people.filter(p => p.kid), color = id => `c${Math.max(0, F.people.findIndex(p => p.id === id)) % 4}`;
+const names = w => F.people.length === w.length ? 'Everyone' : F.people.filter(p => w.includes(p.id)).map(p => p.name).join(' and ');
+const tick = (on, act, label, off) => `<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="${esc(label)}" id="${esc(act.replace(/\W/g, '-'))}" data-do="${esc(act)}"${off ? ' disabled' : ''}></button>`;
+const chips = (list, on) => `<div class="row chips">${list.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === on}">${p.id === F.me.id ? 'Me' : esc(p.name)}</button>`).join('')}</div>`;
+let toastT; const toast = t => { clearTimeout(toastT); $('#toast').textContent = t; $('#toast').className = 'on'; toastT = setTimeout(() => { $('#toast').className = ''; }, 5000); };
+
+/* ---------- Today ---------- */
+const sun = f => { const a = Math.PI * (1 - f), x = 190 + 150 * Math.cos(a), y = 106 - 72 * Math.sin(a); return `<svg viewBox="0 0 380 118" aria-hidden="true"><path d="M40 106A150 72 0 0 1 340 106" fill="none" stroke="#1f2347" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="24" fill="#fff"/><circle cx="${x}" cy="${y}" r="17" fill="#e8502f"/></svg><svg class="hill" viewBox="0 0 380 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V20Q60 0 130 16T270 14T380 18V34Z" fill="#23275a"/></svg>`; };
+const when = e => { const n = Math.round((parse(e.d) - parse(key(new Date()))) / 864e5); return `${n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : nice(parse(e.d), n < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' })}${e.t ? `, ${hr(+e.t.slice(0, 2), +e.t.slice(3))} ${+e.t.slice(0, 2) < 12 ? 'am' : 'pm'}` : ''}`; };
+// One person's day in order. A task without an exact time follows the one planned before it. Work, school or sleep over several hours shows once.
+function routine(cards, id) {
+  let at = -1, h = -1;
+  return cards.filter(c => c.w.includes(id)).sort((a, b) => a.h - b.h || (a.w.length > 1) - (b.w.length > 1) || a.o - b.o)
+    .map(c => { if (c.h !== h) { h = c.h; at = -1; } at = c.a ?? at; return { c, at }; }).sort((x, y) => x.c.h - y.c.h || x.at - y.at).map(x => x.c)
+    .filter((c, i, l) => !(c.k === 'rest' && l[i - 1]?.k === 'rest' && l[i - 1].t === c.t));
+}
+function today() {
+  const now = new Date(), p = F.person(V.who) || F.me, me = p.id === F.me.id, day = F.get('days/' + dayOf(now)) || { cards: [], menu: {} }, next = F.get('days/' + dayOf(add(now, 1)))?.menu || {}, menu = day.menu || {};
+  const done = F.get('ticks/' + p.id)?.[key(now)] || {}, list = routine(day.cards, p.id);
+  const jobs = list.filter(c => c.k !== 'rest'), n = jobs.filter(c => done[c.i]).length, hours = [...new Set(list.map(c => c.h))], nowH = hours.filter(h => h <= now.getHours()).pop();
+  const soon = (F.get('cal')?.events || []).filter(e => e.d >= key(now) && (e.d > key(now) || !e.t || e.t >= `${pad(now.getHours())}:${pad(now.getMinutes())}`)), pack = [['Lunchbox', next['box_' + p.id]], ['Pack', next['pack_' + p.id]]].filter(x => x[1]);
+  let last;
+  return { t: me ? `Hi ${p.name}` : `${p.name}'s day`, s: `${nice(now)}. ${!jobs.length ? 'Nothing planned.' : n === jobs.length ? 'All done, well done!' : `${n} of ${jobs.length} done.`}`, x: sun(jobs.length ? n / jobs.length : 0), b:
+    `${chips(F.people, p.id)}<div class="cols"><section><h2>${me ? 'My routine' : 'Routine'}</h2>${me ? '' : `<p class="soft">Only ${esc(p.name)} can tick these.</p>`}
+    <ul class="list">${list.map(c => { const at = c.a != null || c.h !== last ? hr(c.h, c.a) : ''; last = c.h; return `<li${c.h === nowH ? ' class="now"' : ''}><span class="at">${at}</span><div class="${done[c.i] ? 'done' : ''}">${esc(c.t)}${c.f > 1 ? ` <span class="soft">(${OFTEN[c.f]})</span>` : ''}${c.w.length > 1 && c.k !== 'rest' ? `<div class="soft">Together: ${esc(names(c.w))}</div>` : ''}</div>${c.k === 'rest' ? '' : tick(done[c.i], 'task:' + c.i, c.t, !me)}</li>`; }).join('') || '<li>Nothing in the plan for today.</li>'}</ul></section>
+    <section><h2>Tonight</h2><div class="duo"><div><span class="soft">Dinner</span><b>${esc(menu.d) || 'Not chosen yet'}</b></div></div>
+    ${pack.length ? `<h2>For tomorrow</h2><dl class="facts">${pack.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
+    <h2>Coming up</h2>${soon.length ? `<ul class="list">${soon.slice(0, 5).map(e => `<li><div><b>${esc(e.n)}</b><div class="soft">${esc(when(e))}</div></div></li>`).join('')}</ul>` : '<p class="soft">Nothing in the Family calendar for the next three weeks.</p>'}</section></div>` };
+}
+
+/* ---------- Meals and the shopping list ---------- */
+function meals() {
+  const now = dayOf(new Date()), all = F.get('shop')?.items || [], f = V.form, get = d => F.get('days/' + d)?.menu || {}, left = all.filter(x => !x.d).length, tonight = get(now).d;
+  const row = x => `<li>${tick(x.d, 'shop:' + x.id, x.n)}<div class="${x.d ? 'done' : ''}">${esc(x.n)}</div>${F.person(x.f) ? `<span class="tag ${color(x.f)}">${esc(F.person(x.f).name)}</span>` : ''}</li>`;
+  return { t: 'Meals', s: `${tonight ? `Tonight: ${tonight}. ` : ''}${left} ${left === 1 ? 'thing' : 'things'} to buy.`, b: `<div class="cols even"><section><h2>Our shopping list</h2>
+    <form data-form="shop" class="add"><div class="wide"><input id="f-n" name="n" maxlength="80" autocomplete="off" placeholder="Add something" aria-label="Add to the shopping list" value="${esc(f.n)}"><button class="go">Add</button></div>
+    <select id="f-g" name="g" aria-label="Kind">${GROUPS.map(g => `<option${g === f.g ? ' selected' : ''}>${g}</option>`).join('')}</select><select id="f-f" name="f" aria-label="Who it is for"><option value="">For everyone</option>${F.people.map(p => `<option value="${p.id}"${p.id === f.f ? ' selected' : ''}>For ${esc(p.name)}</option>`).join('')}</select></form>
+    ${GROUPS.map(g => { const l = all.filter(x => (GROUPS.includes(x.g) ? x.g : 'Home') === g).sort((a, b) => !!a.d - !!b.d || b.at - a.at); return l.length ? `<h3>${g}</h3><ul class="list">${l.map(row).join('')}</ul>` : ''; }).join('') || '<p class="note">The list is empty.</p>'}
+    <div class="row" style="margin-top:14px">${all.some(x => x.d) ? '<button data-do="clear">Clear what is bought</button>' : ''}${left ? '<button data-do="sendlist">Send the list</button>' : ''}</div></section>
+    <section><h2>This week's menu</h2>${D.map(d => { const m = get(d), o = ['b', 'l', 's'].filter(k => m[k]).map(k => `${MENU[k]}: ${m[k]}`).join('. '), boxes = kids().filter(k => m['box_' + k.id]).map(k => `${k.name}'s lunchbox: ${m['box_' + k.id]}`).join('. ');
+      return `<div class="meal${d === now ? ' today' : ''}"><b>${d[0].toUpperCase() + d.slice(1)}</b><div>${esc(m.d) || '<span class="soft">No dinner chosen</span>'}${[o, boxes].filter(Boolean).map(t => `<div class="soft">${esc(t)}</div>`).join('')}</div>${parentMe() ? `<button id="menu-${d}" data-do="menu:${d}" aria-label="Change ${d} menu">Change</button>` : ''}</div>`; }).join('')}</section></div>` };
+}
+function menuForm(d) {
+  const m = F.get('days/' + d)?.menu || {}, f = (k, t) => `<label>${t}<input name="${k}" maxlength="100" value="${esc(m[k])}"></label>`;
+  dialog(`<form data-form="menu" data-day="${d}"><h2>${nice(add(new Date(2027, 0, 4), D.indexOf(d)), { weekday: 'long' })}</h2>${Object.entries(MENU).map(([k, t]) => f(k, t)).join('')}${kids().map(k => f('box_' + k.id, `${esc(k.name)}'s lunchbox`) + f('pack_' + k.id, `${esc(k.name)} needs to pack`)).join('')}<div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button></div></form>`);
+}
+
+/* ---------- Info ---------- */
+const linked = t => esc(t).replace(/(^|\s)(\+?\d[\d ]{6,}\d|000)(?=\s|$|\.)/g, (_, a, n) => `${a}<a href="tel:${n.replace(/ /g, '')}">${n}</a>`);
+// Lines such as "Morning: 7:52" become a small table. Anything else stays as written.
+const prose = t => { const l = t.split('\n').filter(x => x.trim()), kv = l.map(x => /^([^:]{1,30}): (.+)$/.exec(x)); return l.length && kv.every(Boolean) ? `<dl class="facts">${kv.map(m => `<dt>${esc(m[1])}</dt><dd>${linked(m[2])}</dd>`).join('')}</dl>` : `<p class="free">${linked(t)}</p>`; };
+function info() {
+  const s = F.get('info')?.sections || [];
+  return { t: 'Family info', s: 'The things we all look up.', b: `<div class="row"><button class="go" data-do="tab:growth">Growth</button>${F.me.owner ? '<button data-do="tab:devices">Devices</button>' : ''}${parentMe() ? '<button data-do="section:">Add a section</button>' : ''}</div>
+    ${s.map(x => `<h2>${esc(x.title)}</h2>${prose(x.text)}${parentMe() ? `<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>` : ''}`).join('') || '<p class="note">Nothing here yet.</p>'}` };
+}
+function sectionForm(id) {
+  const s = F.get('info')?.sections.find(x => x.id === id) || { title: '', text: '' };
+  dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this section' : 'New section'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Everyone in the family can read this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
+}
+
+/* ---------- Growth ---------- */
+const bmi = (w, h) => Math.round(w / (h / 100) ** 2 * 10) / 10, age = (dob, d) => (parse(d) - parse(dob)) / 315576e5;
+const bandAt = (t, a) => { const i = Math.min(31, Math.max(0, Math.floor((a - 2) * 2))), f = Math.min(1, Math.max(0, (a - 2) * 2 - i)); return t[i].map((v, k) => v + (t[i + 1][k] - v) * f); };
+// pts: [[x, y]], band: x => [low, high], marks: [[x, label]]
+function chart(pts, { band, marks, unit, label }) {
+  const x0 = pts[0][0], x1 = pts.at(-1)[0], xs = [...Array(41)].map((_, i) => x0 + (x1 - x0) * i / 40), b = band && xs.map(band), all = [...pts.map(p => p[1]), ...(b || []).flat()], lo = Math.floor(Math.min(...all) - 1), hi = Math.ceil(Math.max(...all) + 1);
+  const X = x => 36 + (x1 > x0 ? (x - x0) / (x1 - x0) : 1) * 276, Y = v => 152 - (v - lo) / (hi - lo) * 122, at = (x, y) => `${X(x).toFixed(1)} ${Y(y).toFixed(1)}`, [ex, ey] = pts.at(-1), up = pts.length < 2 || ey >= pts.at(-2)[1];
+  return `<svg viewBox="0 0 340 178" class="ch" role="img" aria-label="${esc(label)}. Latest ${ey}${unit}">${b ? `<path d="M${xs.map((x, i) => at(x, b[i][1])).join('L')}L${xs.map((x, i) => at(x, b[i][0])).reverse().join('L')}Z" fill="var(--band)"/>` : ''}
+  ${[lo, Math.round((lo + hi) / 2), hi].map(v => `<path d="M32 ${Y(v)}H320" stroke="var(--line)"/><text x="28" y="${Y(v) + 4}" text-anchor="end">${v}</text>`).join('')}<path d="M${pts.map(p => at(...p)).join('L')}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(ex)}" cy="${Y(ey)}" r="6" fill="var(--teal)"/>
+  <text class="v" x="${X(ex) + 8}" y="${Y(ey) + (up ? -13 : 25)}" text-anchor="end">${ey}${unit}</text>${marks.map(([x, t]) => `<text x="${X(x)}" y="172" text-anchor="middle">${t}</text>`).join('')}</svg>`;
+}
+function growth() {
+  const can = parentMe() ? [F.person(F.me.id), ...kids()] : [F.person(F.me.id)], p = can.find(x => x.id === V.who) || can[0], kid = p.kid, me = p.id === F.me.id, g = F.get('growth/' + p.id);
+  const month = d => nice(parse(d), { month: 'short', year: 'numeric' }), top = (parentMe() ? chips(can, p.id) : ''), foot = `<p class="soft" style="margin-top:14px">${kid ? (me ? 'You and your parents see this page.' : `Only ${esc(p.name)}'s parents see this. ${esc(p.name)} sees height only.`) : 'Only you see this page.'}</p><div class="row" style="margin-top:14px">${F.can('growth/' + p.id) && (!kid || g?.dob) ? '<button class="go" data-do="measure">Add a measurement</button>' : ''}<button data-do="tab:info">Back to Info</button></div>`;
+  let H = null;
+  const rows = (g?.rows || []).slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => ({ ...r, h: r.h || (kid ? null : H), x: age(kid && g.dob ? g.dob : '1970-01-01', r.date) })).filter(r => { H = r.h || H; return (r.h || r.w) && (!kid || r.x >= 2); });
+  if (!rows.length) return { t: me ? 'My growth' : `${p.name}'s growth`, s: 'Nothing recorded yet.', b: top + '<p class="note">Measurements will show here.</p>' + foot };
+  const h = rows.filter(r => r.h), w = rows.filter(r => r.w), both = rows.filter(r => r.h && r.w), lastH = h.at(-1), lastW = w.at(-1), lastB = both.at(-1), sex = p.kid && CDC[g.sex], recent = l => kid ? l : l.slice(-25);
+  const marks = l => { const a = l[0].x, b = l.at(-1).x; if (kid) { const s = Math.max(1, Math.ceil((b - a) / 7)), o = []; for (let y = Math.ceil(a); y <= b; y += s) o.push([y, y]); return o; } return (l.length < 3 ? [l.at(-1)] : [l[0], l[l.length >> 1], l.at(-1)]).map(r => [r.x, nice(parse(r.date), { month: 'short', year: '2-digit' })]); };
+  const draw = (l, f, band, unit, label) => { l = recent(l); return l.length > 1 ? chart(l.map(r => [r.x, f(r)]), { band, marks: marks(l), unit, label }) : '<p class="note">The chart starts with the second measurement.</p>'; };
+  const girl = g.sex === 'f' ? ['girl', 'girls'] : ['boy', 'boys'], back = kid && lastH && h.filter(r => r.x <= lastH.x - .95).at(-1), up = back ? +(lastH.h - back.h).toFixed(1) : 0;
+  const cols = kid && me ? [['Height', r => r.h && r.h + ' cm']] : [['Height', r => r.h && r.h + ' cm'], ['Weight', r => r.w && r.w + ' kg'], ['BMI', r => r.h && r.w && bmi(r.w, r.h)]];
+  const all = `<details><summary>All measurements</summary><table><tr><th>Month</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>${rows.slice().reverse().map(r => `<tr><td>${month(r.date)}</td>${cols.map(c => `<td>${c[1](r) || ''}</td>`).join('')}</tr>`).join('')}</table></details>`;
+  const hChart = lastH ? `<h2>${kid && me ? 'My height' : 'Height'}, by age</h2>${draw(h, r => r.h, sex && !me ? x => bandAt(sex.h, x) : null, ' cm', 'Height by age')}` : '';
+  const body = kid && me ? `${hChart}<p class="note">Everyone grows at their own pace.</p>`
+    : `<div class="duo"><div><span class="soft">Height</span><b>${lastH ? lastH.h + ' cm' : 'None yet'}</b></div><div><span class="soft">Weight</span><b>${lastW ? lastW.w + ' kg' : 'None yet'}</b></div><div><span class="soft">BMI</span><b>${lastB ? bmi(lastB.w, lastB.h) : 'None yet'}</b></div></div>
+    ${kid ? `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section>${lastB ? `<h2>BMI, by age</h2>${draw(both, r => bmi(r.w, r.h), sex ? x => bandAt(sex.b, x) : null, '', 'BMI by age, with the usual range')}<p class="soft">Shaded: usual range for a ${girl[0]} of the same age.</p>` : ''}</section><section>${hChart}<p class="soft">Shaded: most ${girl[1]} of the same age.</p></section></div><p class="note">The pattern over time matters more than one reading. A GP can answer any questions.</p>`
+      : `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section><h2>Weight, last two years</h2>${draw(w, r => r.w, null, ' kg', 'Weight by month')}</section><section>${lastB ? `<h2>BMI, last two years</h2>${draw(both, r => bmi(r.w, r.h), null, '', 'BMI by month')}` : ''}</section></div>`}`;
+  return { t: me ? 'My growth' : `${p.name}'s growth`, s: kid && me && up > 0 ? `${up} cm taller than a year ago.` : `Last measured ${month(rows.at(-1).date)}.`, b: top + body + all + foot, p };
+}
+function measureForm() {
+  const p = growth().p || (parentMe() && kids().find(k => k.id === V.who)) || F.me, d = new Date();
+  dialog(`<form data-form="measure" data-id="${p.id}"><h2>${p.id === F.me.id ? 'My measurement' : esc(p.name)}</h2><label>Month<input name="date" type="month" required value="${d.getFullYear()}-${pad(d.getMonth() + 1)}" max="${d.getFullYear()}-${pad(d.getMonth() + 1)}"></label><label>Height (cm)<input name="h" type="number" inputmode="decimal" step="0.1" min="30" max="230"></label><label>Weight (kg)<input name="w" type="number" inputmode="decimal" step="0.1" min="2" max="250"></label><p class="soft">Leave a box empty to keep what is there. Add it to the Health Data workbook too: that stays the main record.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button></div></form>`);
+}
+
+/* ---------- Devices: the owner gives each phone and iPad its own link ---------- */
+const appAddress = () => location.href.split('#')[0], linkFor = k => `${appAddress()}#j=${F.link.id}.${k}`;
+function devices() {
+  const when = t => t ? new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : 'not yet';
+  return { t: 'Devices', s: 'Each phone and iPad has its own private link.', b: `${V.link ? `<div class="note" style="margin-top:0"><b>${esc(V.link.name)}'s new link</b><p>Send it only to ${esc(V.link.name)}. Anyone holding it can open the app as ${esc(V.link.name)}.</p><textarea id="newlink" readonly rows="3" aria-label="The new link">${esc(V.link.url)}</textarea><div class="row" style="margin-top:10px"><button class="go" data-do="sharelink">Send the link</button><button data-do="hidelink">Done</button></div></div>` : ''}
+    ${!V.access ? '<p>Loading the list...</p>' : V.access.map(p => `<h2>${esc(p.name)}</h2><ul class="list">${p.devices.map((d, i) => `<li><div>Device ${i + 1}${d.here ? ' (this one)' : ''}<div class="soft">Link made ${when(d.made)}, last used ${when(d.seen)}</div></div>${d.here ? '' : `<button class="bad" data-do="revoke:${p.id}.${d.id}" aria-label="Remove ${esc(p.name)}'s device ${i + 1}">Remove</button>`}</li>`).join('') || '<li class="soft">No device yet.</li>'}</ul><div class="row"><button id="inv-${p.id}" data-do="invite:${p.id}">Make a link for ${esc(p.name)}</button></div>`).join('')}
+    <p class="note">If a phone or iPad is lost, remove it here. It loses access the next time it connects.</p><div class="row" style="margin-top:14px"><button data-do="tab:info">Back to Info</button></div>` };
+}
+const owner = async (op, more) => { try { const r = await F.call(op, more); V.access = r.access; return r; } catch (e) { toast(SAY[e.message] || 'That did not work. Try again.'); } finally { if (V.tab === 'devices') draw(); } };
+
+/* ---------- opening the app on a device ---------- */
+const SAY = {
+  unreachable: 'This device cannot reach the family store. Check the internet. On a child\'s iPad, also allow script.google.com and script.googleusercontent.com in Screen Time, under approved websites.',
+  'wrong-answer': 'The address opened, but it is not answering as the family store. In Apps Script, check that the web app runs as Me and that access is Anyone.',
+  'no-access': 'This link does not work any more. Ask for a new one.', busy: 'The family store is busy. Trying again shortly.', full: 'This device is out of space, or in private browsing, so changes may not be kept here.', 'this-device': 'This is the device you are using.',
+};
+const readLink = t => { const m = /#j=([\w-]{10,})\.(\w{16,})/.exec(t); return m && { id: m[1], key: m[2] }; };
+function welcome(msg = '') {
+  document.body.classList.remove('app'); $('#nav').hidden = true; $('#frames').hidden = true; $('#page').hidden = false;
+  top_({ t: 'Our family', s: 'One place for the day, the week, meals and clothes.', x: sun(.3) }, TABS.today);
+  $('#main').innerHTML = `<div class="welcome">${msg ? `<p class="note" role="alert" style="margin-top:0">${esc(msg)}</p>` : ''}<form data-form="join"><label>Paste the link you were given<textarea name="link" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" required></textarea></label><div class="row" style="margin-top:12px"><button class="go">Open</button></div></form>
+  <details><summary>Setting up the family for the first time</summary><form data-form="first"><label>Web app address<input name="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/..." required></label><label>Owner code<input name="code" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required></label><div class="row" style="margin-top:12px"><button class="go">Connect</button></div></form></details></div>`;
+}
+async function join(l) {
+  $('#main').innerHTML = '<p>Opening your family app...</p>';
+  F.connect(l);
+  // The address keeps the link, so a Home Screen icon made from this page opens signed in.
+  history.replaceState(null, '', linkFor(l.key));
+  try { await F.sync(); start(); } catch (e) { const gone = e.message === 'no-access'; if (!F.ready) { if (gone) history.replaceState(null, '', appAddress()); welcome(SAY[e.message] || SAY.unreachable); if (!gone) $('[name=link]').value = linkFor(l.key); } }
+}
+
+/* ---------- drawing ---------- */
+const VIEWS = { today, meals, info, growth, devices };
+const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
+function notice() {
+  const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
+  n.hidden = !t; if (n.textContent !== t) n.textContent = t;
+}
+function draw() {
+  if (!F.ready) return;
+  pending = false; document.body.classList.add('app');
+  const id = document.activeElement?.id, inPage = id && $('#page').contains(document.activeElement), sel = inPage && document.activeElement.selectionStart, tab = V.tab, frame = TABS[tab]?.[1].includes('/');
+  $('#nav').hidden = false;
+  $('#nav').innerHTML = Object.entries(TABS).map(([k, [n]]) => `<button id="nav-${k}" data-do="tab:${k}"${k === (INSIDE[tab] ? 'info' : tab) ? ' aria-current="page"' : ''}>${n}</button>`).join('');
+  if (id?.startsWith('nav-')) document.getElementById(id)?.focus({ preventScroll: true });
+  $('#page').hidden = !!frame; $('#frames').hidden = !frame; notice();
+  if (frame) {
+    $('#frames').style.setProperty('--fh', TABS[tab][2]);
+    let f = $(`#frames [data-tab=${tab}]`);
+    if (!f) { f = document.createElement('iframe'); f.dataset.tab = tab; f.title = TABS[tab][0]; f.src = TABS[tab][1]; $('#frames').append(f); }
+    document.querySelectorAll('#frames iframe').forEach(x => { x.hidden = x !== f; });
+    return;
+  }
+  const open = !!$('#main details[open]'), o = VIEWS[tab]();
+  top_(o, TABS[tab] || INSIDE[tab]); $('#main').innerHTML = o.b; if (open && $('#main details')) $('#main details').open = true;
+  if (inPage) { const e = document.getElementById(id); e?.focus({ preventScroll: true }); if (e && sel != null && e.setSelectionRange) try { e.setSelectionRange(sel, sel); } catch { /* not a text box */ } }
+}
+const dialog = html => { $('#dlg').innerHTML = html; $('#dlg').showModal(); $('#dlg').scrollTop = 0; };
+// News from another device waits while someone is typing or choosing.
+const typing = () => $('#page').contains(document.activeElement) && document.activeElement.matches('textarea,select,input');
+let started = false, lastDay = key(new Date());
+function start() { if (!started) { started = true; F.on(names => { if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || TABS[V.tab]?.[1].includes('/')) notice(); else if (typing()) pending = true; else draw(); }); } draw(); }
+document.addEventListener('focusout', () => setTimeout(() => { if (pending && !typing()) draw(); }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && F.ready && key(new Date()) !== lastDay) { lastDay = key(new Date()); V.tab = 'today'; V.who = null; draw(); } });
+setInterval(() => { if (F.ready && V.tab === 'today' && !typing() && !document.hidden) draw(); }, 300000);
+
+const act = {
+  tab: t => { V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (t === 'devices') { V.access = null; draw(); owner('access'); } },
+  who: id => { V.who = id; draw(); },
+  task: id => F.edit('ticks/' + F.me.id, {}, t => { const now = key(new Date()), old = key(add(new Date(), -14)); for (const k of Object.keys(t)) if (k < old) delete t[k]; const d = t[now] ||= {}; if (d[id]) delete d[id]; else d[id] = Date.now(); }),
+  shop: id => F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
+  clear: () => F.edit('shop', { items: [] }, s => { s.items = s.items.filter(x => !x.d); }),
+  sendlist: () => { const l = F.get('shop').items.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => x.g === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.f) ? ` (${F.person(x.f).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
+  menu: menuForm, section: sectionForm, measure: measureForm, close: () => $('#dlg').close(),
+  delsection: id => { F.edit('info', { sections: [] }, s => { s.sections = s.sections.filter(x => x.id !== id); }); $('#dlg').close(); draw(); },
+  invite: async id => { const r = await owner('invite', { id }); if (r?.key) { V.link = { name: F.person(id).name, url: linkFor(r.key) }; draw(); $('#page').scrollTop = 0; } },
+  revoke: x => { const [id] = x.split('.'); dialog(`<h2>Remove this device?</h2><p>${esc(F.person(id).name)}'s device loses access. You can make a new link later.</p><div class="row"><button class="go" data-do="revoked:${esc(x)}">Remove it</button><button data-do="close">Cancel</button></div>`); },
+  revoked: x => { const [id, device] = x.split('.'); $('#dlg').close(); owner('remove', { id, device }); },
+  sharelink: () => share(V.link.url), hidelink: () => { V.link = null; draw(); },
+  demo: async id => { await F.sync(); F.connect({ id: 'demo', key: DEMO.keys[id] }); document.querySelectorAll('#frames iframe').forEach(f => f.remove()); V.who = null; V.link = null; F.sync().then(() => { demoBar(); draw(); }); },
+};
+async function share(text) {
+  if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('Copied. Paste it into a message.'); } catch { $('#newlink')?.select(); toast('Select the text and copy it.'); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const s = b.dataset.do, i = s.indexOf(':'); act[i < 0 ? s : s.slice(0, i)](i < 0 ? undefined : s.slice(i + 1)); if (pending) draw(); });
+document.addEventListener('input', e => { if (e.target.form?.dataset.form === 'shop') V.form[e.target.name] = e.target.value; });
+const forms = {
+  shop: () => { const f = V.form, n = f.n.trim(); if (!n) return; f.n = ''; F.addShop({ n, g: f.g, f: f.f, d: 0 }); },
+  menu: (f, v) => { F.edit('days/' + f.dataset.day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, ...v }; }); $('#dlg').close(); },
+  section: (f, v) => { F.edit('info', { sections: [] }, s => { const x = s.sections.find(x => x.id === f.dataset.id); if (x) Object.assign(x, v); else s.sections.push({ id: 'i' + Date.now().toString(36), ...v }); }); $('#dlg').close(); },
+  measure: (f, v) => { if (!v.h && !v.w) return toast('Type a height, a weight or both.'); F.edit('growth/' + f.dataset.id, { dob: '', sex: '', rows: [] }, g => { const date = v.date + '-01', r = g.rows.find(r => r.date === date) || (g.rows.push({ date }), g.rows.at(-1)); for (const k of ['h', 'w']) if (v[k]) r[k] = Number(v[k]); }); $('#dlg').close(); },
+  join: (f, v) => { const l = readLink(v.link); if (l) join(l); else welcome('That is not a full link. Copy all of it, up to the last letter.'); },
+  first: (f, v) => { const m = /\/s\/([\w-]{10,})\/exec/.exec(v.url), c = v.code.trim(); if (!m) return toast('The address should end in /exec.'); if (!/^\w{16,}$/.test(c)) return toast('That code does not look complete.'); join({ id: m[1], key: c }); },
+};
+document.addEventListener('submit', e => { e.preventDefault(); const f = e.target, v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, x.trim()])); forms[f.dataset.form](f, v); if (pending) draw(); });
+
+const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
+function demo() {
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
+  Promise.all([load('demo.js?v=1'), load('server/Code.js?v=1')]).then(async () => {
+    const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
+    for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
+    F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
+    await F.sync(); demoBar(); start();
+  });
+}
+addEventListener('hashchange', () => { const l = readLink(location.hash); if (l && l.key !== F.link?.key) location.reload(); });
+if (location.hash === '#demo') demo();
+else {
+  F.load();
+  const l = readLink(location.hash);
+  if (l && l.key !== F.link?.key) join(l);
+  else if (F.ready) { history.replaceState(null, '', linkFor(F.link.key)); start(); F.sync().catch(() => {}); }
+  else if (F.link) join(F.link);
+  else welcome();
+}
+navigator.storage?.persist?.().catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
