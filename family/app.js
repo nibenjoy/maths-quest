@@ -9,11 +9,11 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=10', '#2b2f77'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], meals: ['Meals', '#b8321f', '#fff'],
-  learn: ['News', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=11', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
+  learn: ['News', '../magpie/', '#ff8a66'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
   health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
-const OWNER = ['week', 'info'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner), framed = t => TABS[t][1].includes('/');
+const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'BF', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
 
@@ -53,40 +53,45 @@ function today() {
 function shortcuts() {
   const id = F.me.id, w = F.get('words/' + id)?.days?.[key(new Date())] || {}, n = Math.min(3, w.heard?.length || 0), logged = (F.get('learnt/' + id)?.items || []).filter(x => x.day === key(new Date())).length, wrote = F.get('diary/' + id)?.days?.[key(new Date())], left = kids().flatMap(toPractise).length;
   const card = (tab, t, s) => `<button data-do="tab:${tab}"><b>${t}</b><span class="soft">${s}</span></button>`;
-  return `<div class="short">${card('learn', 'News', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'And three new words')}${F.me.kid ? card('journal', 'What I learnt', logged ? `${logged} added today` : 'Add today\'s lessons') : card('journal', 'Practice list', left ? `${left} to practise` : 'All practised')}${card('diary', 'My day', wrote ? 'Written today' : 'Write about today')}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
+  return `<div class="short">${card('learn', 'News', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'And three new words')}${card('diary', 'My day', wrote ? 'Written today' : 'Write about today')}${F.me.kid ? card('journal', 'What I learnt', logged ? `${logged} added today` : 'Add today\'s lessons') : F.me.owner ? card('journal', 'Practice list', left ? `${left} to practise` : 'All practised') : ''}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
 }
 
-/* ---------- Journal: what the children learnt, and each person's own day ---------- */
+/* ---------- Journal: each person's own day, then what the children learnt. The owner sees everyone's ---------- */
 const learntBy = p => (F.get('learnt/' + p.id)?.items || []).map(x => ({ ...x, p, done: F.get('practice/' + p.id)?.[x.id] })).sort((a, b) => b.day.localeCompare(a.day) || b.id.localeCompare(a.id));
 const toPractise = p => learntBy(p).filter(x => !x.done);
 const byDay = (l, row) => [...new Set(l.map(x => x.day))].map(d => `<h3>${d === key(new Date()) ? 'Today' : esc(nice(parse(d)))}</h3><ul class="list">${l.filter(x => x.day === d).map(row).join('')}</ul>`).join('');
 const oldStore = () => F.old ? `<p class="note">${F.me.owner ? 'This page needs the newer store script. Follow "Already set up?" in the setup guide.' : 'This page opens once the family store is updated.'}</p>` : '';
+// Parents read each other's days and the children's, if the day was started with this line on the page. Older days stay with their writer.
+const readers = () => F.me.kid ? 'Mum and Dad' : F.people.filter(p => !p.kid && p.id !== F.me.id).map(p => esc(p.name)).join(' and ');
+const dayNote = (d, k) => d?.days?.[k] && !d.open?.[k] ? '<b>Nobody else sees this day in the app.</b> You wrote it before the others could read this page.' : `<b>${readers() || 'Only you'} can read this.</b> It saves as you write.`;
 function journal() {
-  const me = F.me, now = key(new Date()), f = V.learnt, who = kids().filter(k => !V.who || k.id === V.who), pick = me.kid ? F.person(V.who)?.kid ? F.person(V.who) : F.person(me.id) : null;
-  const text = x => `<div><b>${esc(x.s)}</b>${!pick && kids().length > 1 ? ` <span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}<div class="free">${esc(x.t)}</div>${pick && x.done ? '<div class="soft">Practised</div>' : ''}</div>`;
-  let left;
-  if (pick) {
-    const own = pick.id === me.id, l = learntBy(pick);
-    left = `<h2>${own ? 'What I learnt' : `What ${esc(pick.name)} learnt`}</h2>${own && F.can('learnt/' + me.id) ? `<form data-form="learnt"><div class="add"><select id="l-s" name="s" aria-label="Subject">${SUBJECTS.map(s => `<option${s === f.s ? ' selected' : ''}>${s}</option>`).join('')}</select><input id="l-d" name="day" type="date" aria-label="Day" required max="${now}" value="${f.day && f.day <= now ? f.day : now}"></div><textarea id="l-t" name="t" maxlength="1000" rows="3" required aria-label="What was taught" placeholder="What was taught? Write one thing at a time.">${esc(f.t)}</textarea><button class="go">Add</button></form>` : ''}
-      ${byDay(l, x => `<li>${text(x)}${own ? `<button id="ld-${esc(x.id)}" data-do="dellearnt:${esc(x.id)}" aria-label="Delete ${esc(x.s)}">Delete</button>` : ''}</li>`) || '<p class="note">Nothing added yet.</p>'}`;
+  const me = F.me, now = key(new Date()), f = V.learnt;
+  const text = x => `<div><b>${esc(x.s)}</b>${me.owner && kids().length > 1 ? ` <span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}<div class="free">${esc(x.t)}</div>${me.kid && x.done ? '<div class="soft">Practised</div>' : ''}</div>`;
+  let school = '', theirs = '';
+  if (me.kid) {
+    school = `<h2>What I learnt</h2>${F.can('learnt/' + me.id) ? `<form data-form="learnt"><div class="add"><select id="l-s" name="s" aria-label="Subject">${SUBJECTS.map(s => `<option${s === f.s ? ' selected' : ''}>${s}</option>`).join('')}</select><input id="l-d" name="day" type="date" aria-label="Day" required max="${now}" value="${f.day && f.day <= now ? f.day : now}"></div><textarea id="l-t" name="t" maxlength="1000" rows="3" required aria-label="What was taught" placeholder="What was taught? Write one thing at a time.">${esc(f.t)}</textarea><button class="go">Add</button></form>` : ''}
+      ${byDay(learntBy(me), x => `<li>${text(x)}<button id="ld-${esc(x.id)}" data-do="dellearnt:${esc(x.id)}" aria-label="Delete ${esc(x.s)}">Delete</button></li>`) || '<p class="note">Nothing added yet.</p>'}`;
   } else {
-    const l = who.flatMap(learntBy).sort((a, b) => b.day.localeCompare(a.day)), todo = l.filter(x => !x.done), done = l.filter(x => x.done), row = x => `<li>${tick(x.done, `practised:${x.p.id}.${x.id}`, `Practised ${x.s}: ${x.t}`)}${text(x)}</li>`;
-    left = `<h2>To practise</h2><p class="soft">Everything the children logged from school. Tick each one once they have practised it.</p>${byDay(todo, row) || '<p class="note">Nothing waiting.</p>'}${todo.length ? '<div class="row" style="margin-top:14px"><button data-do="sendpractice">Send this list</button></div>' : ''}${done.length ? `<details><summary>Practised (${done.length})</summary>${byDay(done, row)}</details>` : ''}`;
+    const others = F.people.filter(p => p.id !== me.id), who = others.filter(p => !V.who || p.id === V.who), l = who.filter(p => p.kid).flatMap(learntBy).sort((a, b) => b.day.localeCompare(a.day)), todo = l.filter(x => !x.done), done = l.filter(x => x.done), row = x => `<li>${tick(x.done, `practised:${x.p.id}.${x.id}`, `Practised ${x.s}: ${x.t}`)}${text(x)}</li>`;
+    const wrote = who.flatMap(p => Object.entries(F.get('diary/' + p.id)?.days || {}).map(([day, t]) => ({ day, t, p }))).sort((a, b) => b.day.localeCompare(a.day)), week = key(add(new Date(), -7)), entry = x => `<li><div><span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span><div class="free" style="margin-top:6px">${esc(x.t)}</div></div></li>`, old = wrote.filter(x => x.day < week).slice(0, 90);
+    theirs = `<h2>Their day</h2><div class="row chips"><button id="who-" data-do="who:" aria-pressed="${!V.who}">Everyone</button>${others.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${esc(p.name)}</button>`).join('')}</div>
+      ${byDay(wrote.filter(x => x.day >= week), entry) || '<p class="note">Nothing written this week.</p>'}${old.length ? `<details id="older"><summary>Older (${old.length})</summary>${byDay(old, entry)}</details>` : ''}`;
+    if (me.owner && who.some(p => p.kid)) school = `<h2>To practise</h2>
+      <p class="soft">Everything the children logged from school. Tick each one once they have practised it.</p>${byDay(todo, row) || '<p class="note">Nothing waiting.</p>'}${todo.length ? '<div class="row" style="margin-top:14px"><button data-do="sendpractice">Send this list</button></div>' : ''}${done.length ? `<details id="practised"><summary>Practised (${done.length})</summary>${byDay(done, row)}</details>` : ''}`;
   }
-  const chooser = pick ? (kids().length > 1 ? chips(kids(), pick.id) : '') : `<div class="row chips"><button id="who-" data-do="who:" aria-pressed="${!V.who}">${kids().length > 1 ? 'All' : 'Everyone'}</button>${kids().map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${esc(p.name)}</button>`).join('')}</div>`;
-  const days = F.get('diary/' + me.id)?.days || {}, d = V.day && V.day <= now ? V.day : now, keeper = F.people.find(p => p.owner), past = Object.keys(days).filter(k => k !== d).sort().reverse();
-  return { t: 'Journal', s: me.kid ? 'What I learnt, and my day.' : 'What the children learnt, and my day.', b: `${oldStore()}<div class="cols even"><section id="learnt">${chooser}${left}</section>
-    <section id="myday"><h2>My day</h2>${F.can('diary/' + me.id) ? `<label for="day-t">${d === now ? 'Today' : esc(nice(parse(d)))}</label><textarea id="day-t" data-date="${d}" maxlength="5000" rows="7" placeholder="What happened? How did it feel?">${esc(days[d])}</textarea>${d === now ? '' : '<div class="row" style="margin-top:8px"><button data-do="day:">Back to today</button></div>'}
-    <p class="soft" style="margin-top:8px">It saves as you write. In this app, only you can open it. ${me.owner ? 'It is also in your Google Sheet.' : `It is kept in ${esc(keeper?.name || 'a parent')}'s Google Sheet, so ${esc(keeper?.name || 'that parent')} could read it there.`}</p>` : ''}
-    ${past.length ? `<h2>Earlier days</h2><ul class="list">${past.slice(0, 60).map(k => `<li><div><b>${esc(nice(parse(k)))}</b><div class="soft">${esc(days[k].slice(0, 80))}${days[k].length > 80 ? '...' : ''}</div></div><button id="dy-${k}" data-do="day:${k}" aria-label="Open ${esc(nice(parse(k)))}">Open</button></li>`).join('')}</ul>` : ''}</section></div>` };
+  const mine = F.get('diary/' + me.id), days = mine?.days || {}, d = V.day && V.day <= now ? V.day : now, past = Object.keys(days).filter(k => k !== d).sort().reverse();
+  return { t: 'Journal', s: me.kid ? 'My day, and what I learnt.' : me.owner ? 'My day, their day, and what the children learnt.' : 'My day, and their day.', b: `${oldStore()}<div class="${school || theirs ? 'cols even' : ''}">
+    <section id="myday"><h2>My day</h2>${F.can('diary/' + me.id) ? `<label for="day-t">${d === now ? 'Today' : esc(nice(parse(d)))}</label><p class="soft" id="day-who" style="margin:4px 0 8px">${dayNote(mine, d)}</p><textarea id="day-t" aria-describedby="day-who" data-date="${d}" maxlength="5000" rows="7" placeholder="What happened? How did it feel?">${esc(days[d])}</textarea>${d === now ? '' : '<div class="row" style="margin-top:8px"><button data-do="day:">Back to today</button></div>'}` : ''}
+    ${past.length ? `<details id="earlier"><summary>Earlier days (${past.length})</summary><ul class="list">${past.slice(0, 60).map(k => `<li><div><b>${esc(nice(parse(k)))}</b><div class="soft">${esc(days[k].slice(0, 80))}${days[k].length > 80 ? '...' : ''}</div></div><button id="dy-${k}" data-do="day:${k}" aria-label="Open ${esc(nice(parse(k)))}">Open</button></li>`).join('')}</ul></details>` : ''}</section>
+    ${school || theirs ? `<section id="learnt">${theirs}${school}</section>` : ''}</div>` };
 }
 
-/* ---------- Ideas ---------- */
+/* ---------- Ideas: your own. The owner sees everyone's ---------- */
 function ideas() {
-  const f = V.idea, l = F.people.filter(p => !V.who || p.id === V.who).flatMap(p => (F.get('ideas/' + p.id)?.items || []).map(x => ({ ...x, p }))).sort((a, b) => !!a.d - !!b.d || b.at - a.at);
-  return { t: 'Ideas', s: 'Things we wish to do, make, learn or see.', b: `${oldStore()}${F.can('ideas/' + F.me.id) ? `<form data-form="idea" class="add"><div class="wide"><input id="i-n" name="n" maxlength="200" autocomplete="off" placeholder="I would like to..." aria-label="My idea" value="${esc(f.n)}"><button class="go">Add</button></div><select id="i-k" name="k" aria-label="Kind of idea">${IDEAS.map(k => `<option${k === f.k ? ' selected' : ''}>${k}</option>`).join('')}</select></form>` : ''}
-    <div class="row chips" style="margin-top:14px"><button id="who-" data-do="who:" aria-pressed="${!V.who}">Everyone</button>${F.people.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${p.id === F.me.id ? 'Me' : esc(p.name)}</button>`).join('')}</div>
-    ${l.length ? `<ul class="list">${l.map(x => { const own = x.p.id === F.me.id; return `<li>${own ? tick(x.d, 'idea:' + x.id, `Done: ${x.n}`) : ''}<div><span class="${x.d ? 'done' : ''}">${esc(x.n)}</span><div class="soft">${esc(x.k)}${x.d ? ', done' : ''}</div></div><span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>${own ? `<button id="xi-${esc(x.id)}" data-do="delidea:${esc(x.id)}" aria-label="Delete ${esc(x.n)}">Delete</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note">No ideas here yet. Add the first one.</p>'}` };
+  const f = V.idea, all = F.me.owner, l = F.people.filter(p => all ? !V.who || p.id === V.who : p.id === F.me.id).flatMap(p => (F.get('ideas/' + p.id)?.items || []).map(x => ({ ...x, p }))).sort((a, b) => !!a.d - !!b.d || b.at - a.at);
+  return { t: 'Ideas', s: `Things ${all ? 'we' : 'I'} wish to do, make, learn or see.`, b: `${oldStore()}${F.can('ideas/' + F.me.id) ? `<form data-form="idea" class="add"><div class="wide"><input id="i-n" name="n" maxlength="200" autocomplete="off" placeholder="I would like to..." aria-label="My idea" value="${esc(f.n)}"><button class="go">Add</button></div><select id="i-k" name="k" aria-label="Kind of idea">${IDEAS.map(k => `<option${k === f.k ? ' selected' : ''}>${k}</option>`).join('')}</select></form>` : ''}
+    ${all ? `<div class="row chips" style="margin-top:14px"><button id="who-" data-do="who:" aria-pressed="${!V.who}">Everyone</button>${F.people.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${p.id === F.me.id ? 'Me' : esc(p.name)}</button>`).join('')}</div>` : ''}
+    ${l.length ? `<ul class="list">${l.map(x => { const own = x.p.id === F.me.id; return `<li>${own ? tick(x.d, 'idea:' + x.id, `Done: ${x.n}`) : ''}<div><span class="${x.d ? 'done' : ''}">${esc(x.n)}</span><div class="soft">${esc(x.k)}${x.d ? ', done' : ''}</div></div>${all ? `<span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}${own ? `<button id="xi-${esc(x.id)}" data-do="delidea:${esc(x.id)}" aria-label="Delete ${esc(x.n)}">Delete</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note">No ideas here yet. Add the first one.</p>'}` };
 }
 
 /* ---------- Shopping: everything to buy now, and things for later ---------- */
@@ -140,10 +145,10 @@ const linked = t => esc(t).replace(/(^|\s)(\+?\d[\d ]{6,}\d|000)(?=\s|$|\.)/g, (
 const prose = t => { const l = t.split('\n').filter(x => x.trim()), kv = l.map(x => /^([^:]{1,30}): (.+)$/.exec(x)); return l.length && kv.every(Boolean) ? `<dl class="facts">${kv.map(m => `<dt>${esc(m[1])}</dt><dd>${linked(m[2])}</dd>`).join('')}</dl>` : `<p class="free">${linked(t)}</p>`; };
 function info() {
   const s = (F.get('info')?.sections || []).filter(x => x.id !== 'rules');
-  return { t: 'Info', s: 'Settings and notes. Only you have this page.', b: `<div class="cols even"><section><h2>Devices</h2>${devices()}</section><section><h2>Notes</h2>${s.map(x => `<h3>${esc(x.title)}</h3>${prose(x.text)}<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>`).join('') || '<p class="note">Nothing here yet.</p>'}<div class="row" style="margin-top:20px"><button data-do="section:">Add a note</button></div>${F.store >= 4 ? '' : `<p class="note">${OPEN}</p>`}</section></div>` };
+  return { t: 'Info', s: 'Settings and notes. Only you have this page.', b: `<div class="cols even"><section><h2>Devices</h2>${devices()}</section><section><h2>Notes</h2>${s.map(x => `<h3>${esc(x.title)}</h3>${prose(x.text)}<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>`).join('') || '<p class="note">Nothing here yet.</p>'}<div class="row" style="margin-top:20px"><button data-do="section:">Add a note</button></div>${F.store >= 5 ? '' : `<p class="note">${OPEN}</p>`}</section></div>` };
 }
-// Before store version 4 the script still sends the notes to every device, though the app shows them to the owner alone.
-const OPEN = 'Keep anything private out of these notes until the store script is updated. Until then a copy also sits, unseen, on the other phones.';
+// Before store version 5 the script still sends pages that the app now shows to fewer people.
+const OPEN = 'Until the store script is updated, nobody receives anyone else\'s My day, and the other phones still hold a few things they no longer show, such as other people\'s ideas.';
 function sectionForm(id) {
   const s = F.get('info')?.sections.find(x => x.id === id) || { title: '', text: '' };
   dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this note' : 'New note'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Only you see this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
@@ -161,8 +166,8 @@ function chart(pts, { band, marks, unit, label }) {
   <text class="v" x="${X(ex) + 8}" y="${Y(ey) + (up ? -13 : 25)}" text-anchor="end">${ey}${unit}</text>${marks.map(([x, t]) => `<text x="${X(x)}" y="172" text-anchor="middle">${t}</text>`).join('')}</svg>`;
 }
 function health() {
-  const can = parentMe() ? [F.person(F.me.id), ...kids()] : [F.person(F.me.id)], p = can.find(x => x.id === V.who) || can[0], kid = p.kid, me = p.id === F.me.id, g = F.get('growth/' + p.id);
-  const month = d => nice(parse(d), { month: 'short', year: 'numeric' }), top = (parentMe() ? chips(can, p.id) : ''), foot = `<p class="soft" style="margin-top:14px">${kid ? (me ? 'You and your parents see this page.' : `Only ${esc(p.name)}'s parents see this. ${esc(p.name)} sees height only.`) : 'Only you see this page.'}</p><div class="row" style="margin-top:14px">${F.can('growth/' + p.id) && (!kid || g?.dob) ? '<button class="go" data-do="measure">Add a measurement</button>' : ''}</div>`;
+  const can = [F.person(F.me.id), ...kids()], p = can.find(x => x.id === V.who) || can[0], kid = p.kid, me = p.id === F.me.id, g = F.get('growth/' + p.id);
+  const month = d => nice(parse(d), { month: 'short', year: 'numeric' }), top = chips(can, p.id), foot = `<p class="soft" style="margin-top:14px">${kid ? `Only ${esc(p.name)}'s parents see this.` : 'Only you see this page.'}</p><div class="row" style="margin-top:14px">${F.can('growth/' + p.id) && (!kid || g?.dob) ? '<button class="go" data-do="measure">Add a measurement</button>' : ''}</div>`;
   let H = null;
   const rows = (g?.rows || []).slice().sort((a, b) => a.date.localeCompare(b.date)).map(r => ({ ...r, h: r.h || (kid ? null : H), x: age(kid && g.dob ? g.dob : '1970-01-01', r.date) })).filter(r => { H = r.h || H; return (r.h || r.w) && (!kid || r.x >= 2); });
   if (!rows.length) return { t: me ? 'My health' : `${p.name}'s health`, s: 'Nothing recorded yet.', b: top + '<p class="note">Measurements will show here.</p>' + foot };
@@ -170,14 +175,13 @@ function health() {
   const marks = l => { const a = l[0].x, b = l.at(-1).x; if (kid) { const s = Math.max(1, Math.ceil((b - a) / 7)), o = []; for (let y = Math.ceil(a); y <= b; y += s) o.push([y, y]); return o; } return (l.length < 3 ? [l.at(-1)] : [l[0], l[l.length >> 1], l.at(-1)]).map(r => [r.x, nice(parse(r.date), { month: 'short', year: '2-digit' })]); };
   const draw = (l, f, band, unit, label) => { l = recent(l); return l.length > 1 ? chart(l.map(r => [r.x, f(r)]), { band, marks: marks(l), unit, label }) : '<p class="note">The chart starts with the second measurement.</p>'; };
   const girl = g.sex === 'f' ? ['girl', 'girls'] : ['boy', 'boys'], back = kid && lastH && h.filter(r => r.x <= lastH.x - .95).at(-1), up = back ? +(lastH.h - back.h).toFixed(1) : 0;
-  const cols = kid && me ? [['Height', r => r.h && r.h + ' cm']] : [['Height', r => r.h && r.h + ' cm'], ['Weight', r => r.w && r.w + ' kg'], ['BMI', r => r.h && r.w && bmi(r.w, r.h)]];
-  const all = `<details><summary>All measurements</summary><table><tr><th>Month</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>${rows.slice().reverse().map(r => `<tr><td>${month(r.date)}</td>${cols.map(c => `<td>${c[1](r) || ''}</td>`).join('')}</tr>`).join('')}</table></details>`;
-  const hChart = lastH ? `<h2>${kid && me ? 'My height' : 'Height'}, by age</h2>${draw(h, r => r.h, sex && !me ? x => bandAt(sex.h, x) : null, ' cm', 'Height by age')}` : '';
-  const body = kid && me ? `${hChart}<p class="note">Everyone grows at their own pace.</p>`
-    : `<div class="duo"><div><span class="soft">Height</span><b>${lastH ? lastH.h + ' cm' : 'None yet'}</b></div><div><span class="soft">Weight</span><b>${lastW ? lastW.w + ' kg' : 'None yet'}</b></div><div><span class="soft">BMI</span><b>${lastB ? bmi(lastB.w, lastB.h) : 'None yet'}</b></div></div>
+  const cols = [['Height', r => r.h && r.h + ' cm'], ['Weight', r => r.w && r.w + ' kg'], ['BMI', r => r.h && r.w && bmi(r.w, r.h)]];
+  const all = `<details id="rows"><summary>All measurements</summary><table><tr><th>Month</th>${cols.map(c => `<th>${c[0]}</th>`).join('')}</tr>${rows.slice().reverse().map(r => `<tr><td>${month(r.date)}</td>${cols.map(c => `<td>${c[1](r) || ''}</td>`).join('')}</tr>`).join('')}</table></details>`;
+  const hChart = lastH ? `<h2>Height, by age</h2>${draw(h, r => r.h, sex ? x => bandAt(sex.h, x) : null, ' cm', 'Height by age')}` : '';
+  const body = `<div class="duo"><div><span class="soft">Height</span><b>${lastH ? lastH.h + ' cm' : 'None yet'}</b></div><div><span class="soft">Weight</span><b>${lastW ? lastW.w + ' kg' : 'None yet'}</b></div><div><span class="soft">BMI</span><b>${lastB ? bmi(lastB.w, lastB.h) : 'None yet'}</b></div></div>
     ${kid ? `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section>${lastB ? `<h2>BMI, by age</h2>${draw(both, r => bmi(r.w, r.h), sex ? x => bandAt(sex.b, x) : null, '', 'BMI by age, with the usual range')}<p class="soft">Shaded: usual range for a ${girl[0]} of the same age.</p>` : ''}</section><section>${hChart}<p class="soft">Shaded: most ${girl[1]} of the same age.</p></section></div><p class="note">The pattern over time matters more than one reading. A GP can answer any questions.</p>`
       : `<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))"><section><h2>Weight, last two years</h2>${draw(w, r => r.w, null, ' kg', 'Weight by month')}</section><section>${lastB ? `<h2>BMI, last two years</h2>${draw(both, r => bmi(r.w, r.h), null, '', 'BMI by month')}` : ''}</section></div>`}`;
-  return { t: me ? 'My health' : `${p.name}'s health`, s: kid && me && up > 0 ? `${up} cm taller than a year ago.` : `Last measured ${month(rows.at(-1).date)}.`, b: top + body + all + foot, p };
+  return { t: me ? 'My health' : `${p.name}'s health`, s: `Last measured ${month(rows.at(-1).date)}.`, b: top + body + all + foot, p };
 }
 function measureForm() {
   const p = health().p || (parentMe() && kids().find(k => k.id === V.who)) || F.me, d = new Date();
@@ -203,7 +207,7 @@ const SAY = {
 const readLink = t => { const m = /#j=([\w-]{10,})\.(\w{16,})/.exec(t); return m && { id: m[1], key: m[2] }; };
 function welcome(msg = '') {
   document.body.classList.remove('app'); panel(false); $('#nav').hidden = $('#bar').hidden = true; $('#frames').hidden = true; $('#page').hidden = false;
-  top_({ t: 'Our family', s: 'One place for the day, the week, meals and clothes.', x: sun(.3) }, TABS.today);
+  top_({ t: 'Our family', s: 'One place for our day at home.', x: sun(.3) }, TABS.today);
   $('#main').innerHTML = `<div class="welcome">${msg ? `<p class="note" role="alert" style="margin-top:0">${esc(msg)}</p>` : ''}<form data-form="join"><label>Paste the link you were given<textarea name="link" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" required></textarea></label><div class="row" style="margin-top:12px"><button class="go">Open</button></div></form>
   <details><summary>Setting up the family for the first time</summary><form data-form="first"><label>Web app address<input name="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/..." required></label><label>Owner code<input name="code" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required></label><div class="row" style="margin-top:12px"><button class="go">Connect</button></div></form></details></div>`;
 }
@@ -245,8 +249,8 @@ function draw() {
     document.querySelectorAll('#frames iframe').forEach(x => { x.hidden = x !== f; });
     return;
   }
-  const open = !!$('#main details[open]'), o = VIEWS[tab]();
-  top_(o, look); $('#top').classList.toggle('same', o.t === look[0]); $('#main').innerHTML = o.b; growAll(); if (open && $('#main details')) $('#main details').open = true;
+  const open = [...document.querySelectorAll('#main details[open]')].map(d => d.id), o = VIEWS[tab]();
+  top_(o, look); $('#top').classList.toggle('same', o.t === look[0]); $('#main').innerHTML = o.b; growAll(); for (const d of document.querySelectorAll('#main details')) d.open = open.includes(d.id);
   if (inPage) { const e = document.getElementById(id); e?.focus({ preventScroll: true }); if (e && sel != null && e.setSelectionRange) try { e.setSelectionRange(sel, sel); } catch { /* not a text box */ } }
 }
 const dialog = html => { $('#dlg').innerHTML = html; $('#dlg').showModal(); $('#dlg').scrollTop = 0; };
@@ -311,7 +315,15 @@ document.addEventListener('input', e => {
   if (keep) keep[t.name] = t.value;
   if (t.dataset.rule) grow(t);
   if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.replace(/\s+/g, ' ').trim() }; }, changed); grow(t); }
-  if (t.id === 'day-t') F.edit('diary/' + F.me.id, { days: {} }, d => { if (t.value.trim()) d.days[t.dataset.date] = t.value; else delete d.days[t.dataset.date]; }, changed); // no redraw: the words are already on the page
+  if (t.id === 'day-t') { // no redraw: the words are already on the page
+    const k = t.dataset.date;
+    F.edit('diary/' + F.me.id, { days: {} }, d => {
+      if (!t.value.trim()) { delete d.days[k]; delete d.open?.[k]; return; }
+      if (!d.days[k]) (d.open ||= {})[k] = 1; // started with the line that says who can read it
+      d.days[k] = t.value;
+    }, changed);
+    $('#day-who').innerHTML = dayNote(F.get('diary/' + F.me.id), k);
+  }
 });
 const forms = {
   rule: () => { const n = oneLine(V.rule.n); if (!n) return; V.rule.n = ''; setRules(l => [...l, n]); },
@@ -329,7 +341,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=10'), load('server/Code.js?v=10')]).then(async () => {
+  Promise.all([load('demo.js?v=11'), load('server/Code.js?v=11')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
