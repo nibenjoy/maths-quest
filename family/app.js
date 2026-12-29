@@ -7,7 +7,7 @@ const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); retur
 const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], dayOf = d => D[(d.getDay() + 6) % 7];
 const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${h % 12 || 12}:${pad(a)}`;
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
-const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=4', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
+const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=5', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
 const INSIDE = { growth: ['Growth', '#1b6a63', '#fff'], devices: ['Devices', '#23275a', '#fff'], journal: ['Journal', '#ffb199', '#1d1927', 'learn'], ideas: ['Ideas', '#8fd0ea', '#12253a'] };
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snack', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
@@ -178,11 +178,17 @@ function welcome(msg = '') {
   $('#main').innerHTML = `<div class="welcome">${msg ? `<p class="note" role="alert" style="margin-top:0">${esc(msg)}</p>` : ''}<form data-form="join"><label>Paste the link you were given<textarea name="link" rows="3" autocapitalize="off" autocorrect="off" spellcheck="false" required></textarea></label><div class="row" style="margin-top:12px"><button class="go">Open</button></div></form>
   <details><summary>Setting up the family for the first time</summary><form data-form="first"><label>Web app address<input name="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://script.google.com/macros/s/..." required></label><label>Owner code<input name="code" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" required></label><div class="row" style="margin-top:12px"><button class="go">Connect</button></div></form></details></div>`;
 }
+// On an iPhone or iPad the address keeps the link, so a Home Screen icon made from this page opens signed in.
+// Anywhere else the browser remembers the link, so the address does not show it to anyone who sees the screen.
+const APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function address(key) {
+  let kept = false; try { kept = JSON.parse(localStorage.getItem('family.link'))?.key === key; } catch { /* keep it in the address */ }
+  history.replaceState(null, '', APPLE || !kept ? linkFor(key) : appAddress());
+}
 async function join(l) {
   $('#main').innerHTML = '<p>Opening your family app...</p>';
   F.connect(l);
-  // The address keeps the link, so a Home Screen icon made from this page opens signed in.
-  history.replaceState(null, '', linkFor(l.key));
+  address(l.key);
   try { await F.sync(); start(); } catch (e) { const gone = e.message === 'no-access'; if (!F.ready) { if (gone) history.replaceState(null, '', appAddress()); welcome(SAY[e.message] || SAY.unreachable); if (!gone) $('[name=link]').value = linkFor(l.key); } }
 }
 
@@ -217,7 +223,10 @@ const dialog = html => { $('#dlg').innerHTML = html; $('#dlg').showModal(); $('#
 // News from another device waits while someone is typing or choosing.
 const typing = () => $('#page').contains(document.activeElement) && document.activeElement.matches('textarea,select,input');
 let started = false, lastDay = key(new Date());
-function start() { if (!started) { started = true; F.on(changed); } draw(); }
+function start() {
+  if (!started) { started = true; F.on(changed); try { const t = sessionStorage.getItem('family.tab'); sessionStorage.removeItem('family.tab'); if (TABS[t]) V.tab = t; } catch { /* stay on Today */ } }
+  draw();
+}
 function changed(names) { if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || TABS[V.tab]?.[1].includes('/')) notice(); else if (typing()) pending = true; else draw(); }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending && !typing()) draw(); }, 500)); // the wait lets a tap that ended the typing land first
 document.addEventListener('visibilitychange', () => { if (!document.hidden && F.ready && key(new Date()) !== lastDay) { lastDay = key(new Date()); V.tab = 'today'; V.who = null; draw(); } });
@@ -273,7 +282,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=4'), load('server/Code.js?v=4')]).then(async () => {
+  Promise.all([load('demo.js?v=5'), load('server/Code.js?v=5')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
@@ -286,10 +295,25 @@ else {
   F.load();
   const l = readLink(location.hash);
   if (l && l.key !== F.link?.key) join(l);
-  else if (F.ready) { history.replaceState(null, '', linkFor(F.link.key)); start(); F.sync().catch(() => {}); }
+  else if (F.ready) { address(F.link.key); start(); F.sync().catch(() => {}); }
   else if (F.link) join(F.link);
   else welcome();
 }
 navigator.storage?.persist?.().catch(() => {});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+/* ---------- new versions ---------- */
+// A page can stay open for days. It looks for a new version when someone comes back to it, and every half hour. It opens the
+// new version by itself when the page is out of sight and nothing is half done. Otherwise it offers a button.
+if ('serviceWorker' in navigator) {
+  const had = !!navigator.serviceWorker.controller; let reg, newer = false;
+  const HALF = 'dialog[open],textarea:focus,select:focus,input:focus:not([type=checkbox]),body.dragging,body.dragging2';
+  const busy = () => F.waiting || [document, ...[...document.querySelectorAll('#frames iframe')].map(f => f.contentDocument)].some(d => d?.querySelector(HALF));
+  const reopen = () => { try { sessionStorage.setItem('family.tab', V.tab); } catch { /* opens on Today */ } location.reload(); };
+  const settle = () => { if (!newer) return; if (document.hidden && !busy()) reopen(); else $('#newer').hidden = false; };
+  $('#update').onclick = async () => { await F.sync().catch(() => {}); reopen(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { newer = true; settle(); } });
+  navigator.serviceWorker.register('sw.js').then(r => { reg = r; }).catch(() => {});
+  const look = () => reg?.update().catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.hidden) settle(); else look(); });
+  setInterval(look, 1800000);
+}
 }
