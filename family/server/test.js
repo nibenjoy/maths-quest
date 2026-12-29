@@ -1,6 +1,6 @@
 // node family/server/test.js : checks who can read and change what, saving, and combining edits from two devices.
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
-const { handle, fill, sheetStore, routineEvents, startRoutines, followPlan } = require('./Code.js'), DEMO = require('../demo.js');
+const { handle, fill, sheetStore, routineEvents, startRoutines, followPlan, gently } = require('./Code.js'), DEMO = require('../demo.js');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok  ', name); };
 const st = DEMO.store(), owner = fill(st, DEMO.FAMILY), call = (k, op, more = {}) => JSON.parse(JSON.stringify(handle({ k, op, ...more }, st)));
 const key = Object.fromEntries(['G', 'E', 'M'].map(id => [id, call(owner, 'invite', { id }).key])); key.T = owner;
@@ -71,6 +71,10 @@ ok('a routine becomes seven days of events: own and shared tasks, waiting tasks,
   assert.deepEqual(of('Turn').slice(0, 3).map(x => x.s.slice(11, 16)), ['19:00', '19:15', '19:00']);
   assert.deepEqual(of('Sheets')[0], { s: '2027-01-28T17:00:00', e: '2027-01-28T17:05:00', t: 'Sheets (every 2nd week)' }); assert.equal(of('Late')[0].e, '2027-01-29T00:10:00');
   const one = routineEvents({ ...week([]), mon: { cards: [{ w: 'T', t: 'Bins', h: 7, a: 0, m: 5 }] } }, 'T', '2027-01-28'); assert.deepEqual(one.map(x => x.s.slice(0, 10)), ['2027-02-01']);
+});
+ok('a change Google refuses for going too fast is tried again, and any other fault is not', () => {
+  let n = 0, w = []; gently(() => { if (n++ < 2) throw new Error('Rate Limit Exceeded'); }, t => w.push(t)); assert.equal(n, 3); assert.deepEqual(w, [2000, 4000, 250]);
+  n = 0; assert.throws(() => gently(() => { n++; throw new Error('Not Found'); }, () => {})); assert.equal(n, 1); n = 0; assert.throws(() => gently(() => { n++; throw new Error('Rate Limit Exceeded'); }, () => {})); assert.equal(n, 6);
 });
 ok('the calendars follow the plan one way, only change when it does, and reach no device', () => {
   const s = DEMO.store(), k = fill(s, DEMO.FAMILY), cals = {}, locked = f => f(s); let n = 0, adds = 0, lists = 0, broken = '';

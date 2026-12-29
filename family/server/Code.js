@@ -252,6 +252,12 @@ function lockedStore(f) {
   lock.waitLock(20000);
   try { f(sheetStore()); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
 }
+// Google refuses many changes in a row, so each one is followed by a short rest, and a refused one is tried again after a longer one.
+function gently(change, rest) {
+  for (var wait = 2000; ; wait *= 2) {
+    try { change(); rest(250); return; } catch (err) { if (wait > 32000 || !/rate limit|quota|too many/i.test(String(err))) throw err; rest(wait); }
+  }
+}
 function googleCalendars() {
   var zone = Session.getScriptTimeZone();
   return {
@@ -269,8 +275,8 @@ function googleCalendars() {
           return out;
         },
         // No reminders, and the time still shows as free.
-        add: function (x) { Calendar.Events.insert({ summary: x.t, start: { dateTime: x.s, timeZone: zone }, end: { dateTime: x.e, timeZone: zone }, transparency: 'transparent', reminders: { useDefault: false, overrides: [] } }, cal); },
-        remove: function (id) { Calendar.Events.remove(cal, id); }
+        add: function (x) { gently(function () { Calendar.Events.insert({ summary: x.t, start: { dateTime: x.s, timeZone: zone }, end: { dateTime: x.e, timeZone: zone }, transparency: 'transparent', reminders: { useDefault: false, overrides: [] } }, cal); }, Utilities.sleep); },
+        remove: function (id) { gently(function () { Calendar.Events.remove(cal, id); }, Utilities.sleep); }
       };
     }
   };
@@ -310,4 +316,4 @@ function newOwnerCode() {
   console.log('Your new owner code: ' + key);
 }
 
-if (typeof module !== 'undefined') module.exports = { handle: handle, fill: fill, sheetStore: sheetStore, routineEvents: routineEvents, startRoutines: startRoutines, followPlan: followPlan };
+if (typeof module !== 'undefined') module.exports = { handle: handle, fill: fill, sheetStore: sheetStore, routineEvents: routineEvents, startRoutines: startRoutines, followPlan: followPlan, gently: gently };
