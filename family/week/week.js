@@ -1,9 +1,9 @@
 // The week planner: one-hour rows, seven days, every task a card. Parents move cards; children look.
 {
-const $=i=>document.getElementById(i),F=parent.Family,P=F.people.map(p=>p.id).join(''),NM=Object.fromEntries(F.people.map(p=>[p.id,p.name])),KIDS=F.people.filter(p=>p.kid).map(p=>p.id),PAIR=KIDS.length===2?KIDS.join(''):'',CAN=F.can('days/mon'),D=['mon','tue','wed','thu','fri','sat','sun'],DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const $=i=>document.getElementById(i),F=parent.Family,P=F.people.map(p=>p.id).join(''),NM=Object.fromEntries(F.people.map(p=>[p.id,p.name])),KIDS=F.people.filter(p=>p.kid).map(p=>p.id),PAIR=KIDS.length===2?KIDS.join(''):'',CAN=F.can('days/mon'),OWN=F.all?'':F.me.id,SHOW=OWN||P,D=['mon','tue','wed','thu','fri','sat','sun'],DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const H=[...Array(17)].map((_,i)=>i+5),MENU={7:['b','Breakfast'],12:['l','Lunch'],15:['s','Snack'],19:['d','Dinner']},FQ={2:'2nd week',4:'monthly'};
 const hn=h=>(h%12||12)+(h<12?' am':' pm'),tm=c=>c.a==null?'':(c.h%12||12)+':'+String(c.a).padStart(2,'0');
-let day={},start={},ready=false,sel=null,undo=[],redo=[],cur=(new Date().getDay()+6)%7,only='',dirty=new Set(),editing=null;
+let day={},start={},ready=false,sel=null,undo=[],redo=[],cur=(new Date().getDay()+6)%7,only=OWN,dirty=new Set(),editing=null;
 const all=()=>D.flatMap(d=>day[d]?.cards.map(c=>({d,c}))||[]),find=i=>all().find(x=>x.c.i===i);
 const inCell=(d,h)=>F.order(day[d].cards.filter(c=>c.h===h));
 const say=t=>$('state').textContent=t,nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -24,9 +24,9 @@ function paint(d){calSoon();H.forEach(h=>cell(d,h));for(const k in MENU){const i
 function showDay(){document.querySelectorAll('.cell,.mc').forEach(e=>e.classList.toggle('show',(e.dataset.d||e.dataset.md)===D[cur]));$('days').replaceChildren(...D.map((d,i)=>{const b=el('button',i>4?'we':'',DN[i].slice(0,3));b.dataset.tab=i;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;showDay();calSoon()};return b}))}
 const dur=m=>{m=Math.round(m);return (m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')||'0 min'};
 function totals(){const s={};for(const p of P){const j=all().filter(x=>x.c.k==='job'&&x.c.w.includes(p));s[p]={n:j.length,m:j.reduce((a,x)=>a+x.c.m/(x.c.f||1),0)}}
- const hid=$('hide')?.checked,t=$('tot');t.replaceChildren(...[...P].map(p=>{const b=el('button','n'+p);b.type='button';b.append(el('b','',NM[p]),s[p].n+' jobs, '+dur(s[p].m));b.title='Show only '+NM[p];b.setAttribute('aria-pressed',only===p);b.onclick=()=>{only=only===p?'':p;D.forEach(paint);totals()};return b}));
+ const hid=$('hide')?.checked,t=$('tot');t.replaceChildren(...[...SHOW].map(p=>{const b=el('button','n'+p);b.type='button';b.append(el('b','',NM[p]),s[p].n+' jobs, '+dur(s[p].m));if(OWN){b.disabled=true;return b}b.title='Show only '+NM[p];b.setAttribute('aria-pressed',only===p);b.onclick=()=>{only=only===p?'':p;D.forEach(paint);totals()};return b}));
  const [x,y]=KIDS,nx=NM[x],ny=NM[y],g=PAIR?Math.round(s[x].m-s[y].m):0,n=PAIR?s[x].n-s[y].n:0,e=el('span','',!PAIR?'':!g&&!n?nx+' and '+ny+' are even':g?(g>0?nx:ny)+' has '+dur(Math.abs(g))+' more':'Same minutes, '+(n>0?nx:ny)+' has '+Math.abs(n)+' more job'+(Math.abs(n)>1?'s':''));e.id='even';
- const l=el('label'),c=el('input');c.type='checkbox';c.id='hide';c.checked=!!hid;c.onchange=()=>D.forEach(paint);l.append(c,'Hide work, school and rest');t.append(e,l)}
+ const l=el('label'),c=el('input');c.type='checkbox';c.id='hide';c.checked=!!hid;c.onchange=()=>D.forEach(paint);l.append(c,'Hide work, school and rest');t.append(...OWN?[l]:[e,l])}
 function dock(){const k=$('dock'),x=sel&&find(sel),r=$('tot').getBoundingClientRect();k.style.top=innerWidth>760?r.top+'px':'';k.style.minHeight=innerWidth>760?r.height+'px':'';k.replaceChildren(el('p','',x?x.c.t+': press “Place here” in any hour, or give it to':'Drop on an hour below, or on a person:'));
  for(const w of [...P,...(PAIR?[PAIR]:[])]){const b=el('button',w.length>1?'':'n'+w,w.length>1?[...w].map(p=>NM[p]).join(' + '):NM[w]);if(w.length<2)b.dataset.w=w;b.dataset.give=w;b.onclick=()=>give(sel,w);k.append(b)}
  for(const [t,a,f] of [['Edit','',()=>edit(sel)],['Copy','copy',()=>copy(sel)],['Delete','del',()=>del(sel)],['Done','',()=>pick(null)]]){const b=el('button',a?'':'tapo'+(t==='Done'?' fin':''),t);if(a)b.dataset.act=a;b.onclick=f;k.append(b)}}
@@ -155,7 +155,7 @@ async function makePdf(){const doc=new jspdf.jsPDF({unit:'mm',format:'a3'}),ok=a
  const parts=(d,h)=>{const l=inCell(d,h),o=[];const f=c=>(tm(c)?tm(c)+' ':'')+c.t+(c.f>1?' ('+FQ[c.f]+')':'');for(const p of P){const q=l.filter(c=>c.w===p);if(q.length)o.push({w:p,t:q.map(f).join(' · '),q:q.every(c=>c.k==='rest')})}for(const c of l.filter(c=>c.w.length>1))o.push({w:c.w,t:f(c)});return o};
  for(;fs>5;fs-=.05){lh=fs*.3528*1.06;doc.setFont(fam,'normal');doc.setFontSize(fs);rows=H.map(h=>{const c=D.map(d=>parts(d,h).map(p=>({...p,l:doc.splitTextToSize(tx(p.t),W-4.7-(p.w.length-1)*2)})));return{h,c,H:Math.max(...c.map(x=>x.reduce((a,p)=>a+p.l.length,0)),1)*lh+1.1}});if(rows.reduce((a,r)=>a+r.H+.7,0)+4*(mh+.7)<=bot-top)break}
  const extra=Math.max(0,(bot-top-rows.reduce((a,r)=>a+r.H+.7,0)-4*(mh+.7))/rows.length);
- doc.setFillColor(43,47,119);doc.roundedRect(5,5,287,12,3,3,'F');doc.setTextColor(255);doc.setFont(fam,'bold');doc.setFontSize(20);doc.text('Our week',11,13.4);doc.setFillColor(255);doc.roundedRect(184,6.7,103,8.6,2.5,2.5,'F');doc.setFontSize(12);[...P].forEach((p,i)=>{doc.setFillColor(...col[p]);doc.circle(190+i*25,11,1.5,'F');doc.setTextColor(...col[p]);doc.text(NM[p],193+i*25,12.5)});
+ doc.setFillColor(43,47,119);doc.roundedRect(5,5,287,12,3,3,'F');doc.setTextColor(255);doc.setFont(fam,'bold');doc.setFontSize(20);doc.text(OWN?'My week':'Our week',11,13.4);doc.setFillColor(255);doc.roundedRect(184,6.7,103,8.6,2.5,2.5,'F');doc.setFontSize(12);[...P].forEach((p,i)=>{doc.setFillColor(...col[p]);doc.circle(190+i*25,11,1.5,'F');doc.setTextColor(...col[p]);doc.text(NM[p],193+i*25,12.5)});
  D.forEach((d,i)=>{doc.setFillColor(...(i>4?[247,220,174]:[227,230,245]));doc.rect(X+i*W,18.6,W-.8,7.3,'F');doc.setTextColor(34,38,74);doc.setFontSize(12.5);doc.text(DN[i],X+i*W+W/2,23.7,{align:'center'})});
  let y=top;for(const r of rows){const rh=r.H+extra;doc.setFont(fam,'bold');doc.setFontSize(11);doc.setTextColor(34,38,74);doc.text(hn(r.h),5,y+3.9);
   r.c.forEach((ps,i)=>{doc.setFillColor(...(i>4?[255,246,228]:[245,246,251]));doc.rect(X+i*W,y,W-.8,rh,'F');let ty=y+.5+lh*.78;for(const p of ps){[...p.w].forEach((w,k)=>{doc.setFillColor(...col[w]);doc.circle(X+i*W+1.8+k*2,ty-lh*.27,.85,'F')});doc.setFont(fam,'normal');doc.setFontSize(fs);const c=p.w.length>1?[34,38,74]:col[p.w];doc.setTextColor(...(p.q?c.map(v=>Math.round(v+(255-v)*.35)):c));for(const s of p.l){doc.text(s,X+i*W+3.4+(p.w.length-1)*2,ty);ty+=lh}}});y+=rh+.7;
@@ -169,11 +169,11 @@ let made=null;$('pdf').onclick=async()=>{if(!ready)return;const b=$('pdf');
  say('Making the PDF…');try{await loadPdf();const{doc}=await makePdf(),f=new File([doc.output('blob')],'Our week (A3).pdf',{type:'application/pdf'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){made=f;b.textContent='Save or print';say('Ready')}
   else{const a=el('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);say('PDF saved. Print it at A3')}}catch{say('The PDF could not be made. Check the internet and try again')}};
-const clone=o=>JSON.parse(JSON.stringify(o)),load=d=>{const n=F.get('days/'+d)||{};day[d]={...n,cards:n.cards||[],menu:n.menu||{}}};
+const clone=o=>JSON.parse(JSON.stringify(o)),load=d=>{const n=F.get('days/'+d)||{};day[d]={...n,cards:(n.cards||[]).filter(c=>CAN||!OWN||c.w.includes(OWN)),menu:n.menu||{}}};
 const loadStart=()=>{for(const d of D){const n=F.get('start/'+d);if(n)start[d]=clone(n)}};
 // Someone else changed the plan: show it, without touching a card being dragged.
 function changed(names){let any=false;for(const n of names){const [k,d]=n.split('/');if(k==='days'&&D.includes(d)){load(d);paint(d);any=true}if(k==='start')loadStart()}if(any){if(sel&&!find(sel))pick(null);totals()}}
 const css=el('style');css.textContent=[...P].map((p,i)=>`.n${p}{--c:var(--p${i%4});--b:var(--b${i%4})}`).join('');document.head.append(css);
-document.body.classList.toggle('view',!CAN);if(!CAN)$('state').textContent='Tap a name to see one person';
+document.body.classList.toggle('view',!CAN);if(!CAN)$('state').textContent=OWN?'':'Tap a name to see one person';if(OWN){$('reset').hidden=true;document.title='My week';document.querySelector('h1').textContent='My week'}
 if(view==='cal'&&phone()&&F.me)only=F.me.id;D.forEach(load);loadStart();ready=true;totals();build();if(CAN)say('');F.on(changed);addEventListener('pagehide',()=>F.off?.(changed));
 }

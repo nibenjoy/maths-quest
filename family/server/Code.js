@@ -4,7 +4,7 @@
  * There is no family data in this file. See README.md.
  * @OnlyCurrentDoc
  */
-var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 2; // STORE: the app checks it, so an older store never gets pages it cannot keep
+var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 3; // STORE: the app checks it, so an older store never gets pages it cannot keep
 
 /* ---------- the rules: plain code, so the tests and the demo run exactly this ---------- */
 
@@ -18,6 +18,19 @@ function parse(name) {
   return name === 'shop' || name === 'later' || name === 'wardrobe' || name === 'info' ? { kind: name, id: '' } : null;
 }
 function isKid(all, id) { return all.some(function (p) { return p.id === id && p.kid; }); }
+
+// Whose routine each person receives: the owner gets everyone's, and anyone else their own, with the tasks they share.
+function seesAll(p) { return !!p.owner; }
+function ownCards(me, cards) { return cards.filter(function (c) { return c.w.indexOf(me.id) >= 0; }); }
+// Someone who receives only their own tasks sends back only those. Everyone else's stay as the store has them.
+function keepOthers(me, name, data, now) {
+  var n = parse(name);
+  if (seesAll(me) || !now || n.kind !== 'days' && n.kind !== 'start') return data;
+  var out = {}, hidden = now.data.cards.filter(function (c) { return c.w.indexOf(me.id) < 0; }), ids = hidden.map(function (c) { return c.i; });
+  for (var k in data) out[k] = data[k];
+  out.cards = hidden.concat(data.cards.filter(function (c) { return ids.indexOf(c.i) < 0; }));
+  return out;
+}
 
 function mayWrite(me, name, all) {
   var n = parse(name);
@@ -35,6 +48,12 @@ function view(me, name, data, all) {
   var n = parse(name);
   if (!n) return null;
   if (n.kind === 'words' || n.kind === 'diary') return n.id === me.id ? data : null;
+  if (n.kind === 'ticks') return seesAll(me) || n.id === me.id ? data : null;
+  if ((n.kind === 'days' || n.kind === 'start') && !seesAll(me)) {
+    var mine = {}; for (var f in data) mine[f] = data[f];
+    mine.cards = ownCards(me, data.cards);
+    return mine;
+  }
   if (n.kind === 'growth') {
     if (!me.kid) return n.id === me.id || isKid(all, n.id) ? data : null;
     // Children see their own height, never a weight.
@@ -83,7 +102,7 @@ function handle(req, store) {
       var now = store.get(w.doc);
       // Someone else saved first: leave theirs. The newer copy goes back below for the device to combine and send again.
       if ((now ? now.v : 0) !== (w.v || 0)) return;
-      saved[w.doc] = store.put(w.doc, w.data);
+      saved[w.doc] = store.put(w.doc, keepOthers(me, w.doc, w.data, now));
     });
     store.names().forEach(function (n) {
       if (!parse(n)) return;
@@ -95,7 +114,8 @@ function handle(req, store) {
     var cal = store.calendar();
     if (cal) { var cv = store.hash(JSON.stringify(cal)).slice(0, 12); if (cv !== have.cal) docs.cal = { v: cv, data: cal }; }
     if (store.now() - (device.seen || 0) > 36e5) { device.seen = store.now(); savePeople(); }
-    return { store: STORE, me: publicPerson(me), people: all.map(publicPerson), docs: docs, saved: saved, refused: refused };
+    var self = publicPerson(me); self.all = seesAll(me);
+    return { store: STORE, me: self, people: all.map(publicPerson), docs: docs, saved: saved, refused: refused };
   }
 
   // Everything below changes who has access, so it is for the owner alone.

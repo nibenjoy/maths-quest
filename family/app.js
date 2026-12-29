@@ -7,7 +7,7 @@ const add = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); retur
 const D = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], dayOf = d => D[(d.getDay() + 6) % 7];
 const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${h % 12 || 12}:${pad(a)}`;
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
-const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=5', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
+const TABS = { today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=6', '#2b2f77'], learn: ['Learn', '../magpie/', '#ff8a66'], meals: ['Meals', '#b8321f', '#fff'], clothes: ['Clothes', '../wardrobe/', '#54204a'], info: ['Info', '#8fd0ea', '#12253a'] };
 const INSIDE = { growth: ['Growth', '#1b6a63', '#fff'], devices: ['Devices', '#23275a', '#fff'], journal: ['Journal', '#ffb199', '#1d1927', 'learn'], ideas: ['Ideas', '#8fd0ea', '#12253a'] };
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snack', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
@@ -28,13 +28,13 @@ function routine(cards, id) {
     .filter((c, i, l) => !(c.k === 'rest' && l[i - 1]?.k === 'rest' && l[i - 1].t === c.t));
 }
 function today() {
-  const now = new Date(), p = F.person(V.who) || F.me, me = p.id === F.me.id, day = F.get('days/' + dayOf(now)) || { cards: [], menu: {} }, next = F.get('days/' + dayOf(add(now, 1)))?.menu || {}, menu = day.menu || {};
+  const now = new Date(), p = F.all && F.person(V.who) || F.me, me = p.id === F.me.id, day = F.get('days/' + dayOf(now)) || { cards: [], menu: {} }, next = F.get('days/' + dayOf(add(now, 1)))?.menu || {}, menu = day.menu || {};
   const done = F.get('ticks/' + p.id)?.[key(now)] || {}, list = routine(day.cards, p.id);
   const jobs = list.filter(c => c.k !== 'rest'), n = jobs.filter(c => done[c.i]).length, hours = [...new Set(list.map(c => c.h))], nowH = hours.filter(h => h <= now.getHours()).pop();
   const soon = (F.get('cal')?.events || []).filter(e => e.d >= key(now) && (e.d > key(now) || !e.t || e.t >= `${pad(now.getHours())}:${pad(now.getMinutes())}`)), pack = [['Lunchbox', next['box_' + p.id]], ['Pack', next['pack_' + p.id]]].filter(x => x[1]);
   let last;
   return { t: me ? `Hi ${p.name}` : `${p.name}'s day`, s: `${nice(now)}. ${!jobs.length ? 'Nothing planned.' : n === jobs.length ? 'All done, well done!' : `${n} of ${jobs.length} done.`}`, x: sun(jobs.length ? n / jobs.length : 0), b:
-    `${chips(F.people, p.id)}${me ? shortcuts() : ''}<div class="cols"><section><h2>${me ? 'My routine' : 'Routine'}</h2>${me ? '' : `<p class="soft">Only ${esc(p.name)} can tick these.</p>`}
+    `${F.all ? chips(F.people, p.id) : ''}${me ? shortcuts() : ''}<div class="cols"><section><h2>${me ? 'My routine' : 'Routine'}</h2>${me ? '' : `<p class="soft">Only ${esc(p.name)} can tick these.</p>`}
     <ul class="list">${list.map(c => { const at = c.a != null || c.h !== last ? hr(c.h, c.a) : ''; last = c.h; return `<li${c.h === nowH ? ' class="now"' : ''}><span class="at">${at}</span><div class="${done[c.i] ? 'done' : ''}">${esc(c.t)}${c.f > 1 ? ` <span class="soft">(${OFTEN[c.f]})</span>` : ''}${c.w.length > 1 && c.k !== 'rest' ? `<div class="soft">Together: ${esc(names(c.w))}</div>` : ''}</div>${c.k === 'rest' ? '' : tick(done[c.i], 'task:' + c.i, c.t, !me)}</li>`; }).join('') || '<li>Nothing in the plan for today.</li>'}</ul></section>
     <section><h2>Tonight</h2><div class="duo"><div><span class="soft">Dinner</span><b>${esc(menu.d) || 'Not chosen yet'}</b></div></div>
     ${pack.length ? `<h2>For tomorrow</h2><dl class="facts">${pack.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
@@ -225,9 +225,10 @@ const typing = () => $('#page').contains(document.activeElement) && document.act
 let started = false, lastDay = key(new Date());
 function start() {
   if (!started) { started = true; F.on(changed); try { const t = sessionStorage.getItem('family.tab'); sessionStorage.removeItem('family.tab'); if (TABS[t]) V.tab = t; } catch { /* stay on Today */ } }
-  draw();
+  sawAll = F.all; draw();
 }
-function changed(names) { if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || TABS[V.tab]?.[1].includes('/')) notice(); else if (typing()) pending = true; else draw(); }
+let sawAll;
+function changed(names) { if (F.ready && sawAll !== F.all) { if (sawAll != null) { $('#frames [data-tab=week]')?.remove(); V.who = null; draw(); } sawAll = F.all; } if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || TABS[V.tab]?.[1].includes('/')) notice(); else if (typing()) pending = true; else draw(); }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending && !typing()) draw(); }, 500)); // the wait lets a tap that ended the typing land first
 document.addEventListener('visibilitychange', () => { if (!document.hidden && F.ready && key(new Date()) !== lastDay) { lastDay = key(new Date()); V.tab = 'today'; V.who = null; draw(); } });
 setInterval(() => { if (F.ready && V.tab === 'today' && !typing() && !document.hidden) draw(); }, 300000);
@@ -282,7 +283,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=5'), load('server/Code.js?v=5')]).then(async () => {
+  Promise.all([load('demo.js?v=6'), load('server/Code.js?v=6')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
