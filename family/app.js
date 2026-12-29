@@ -9,7 +9,7 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=12', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=13', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
   learn: ['News', '../magpie/', '#ff8a66'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
   health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
@@ -17,9 +17,9 @@ const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpe
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'BF', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
 
-let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, wish: { n: '', g: 'Groceries', price: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, rule: { n: '' }, day: null, access: null, link: null }, pending = false;
+let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, rule: { n: '' }, day: null, access: null, link: null }, pending = false;
 const parentMe = () => !F.me.kid, kids = () => F.people.filter(p => p.kid), color = id => `c${Math.max(0, F.people.findIndex(p => p.id === id)) % 4}`;
-const names = w => F.people.length === w.length ? 'Everyone' : F.people.filter(p => w.includes(p.id)).map(p => p.name).join(' and ');
+const names = w => F.people.length === w.length ? 'everyone' : F.people.filter(p => w.includes(p.id)).map(p => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1');
 const tick = (on, act, label, off) => `<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="${esc(label)}" id="${esc(act.replace(/\W/g, '-'))}" data-do="${esc(act)}"${off ? ' disabled' : ''}></button>`;
 const chips = (list, on) => `<div class="row chips">${list.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === on}">${p.id === F.me.id ? 'Me' : esc(p.name)}</button>`).join('')}</div>`;
 let toastT; const toast = t => { clearTimeout(toastT); $('#toast').textContent = t; $('#toast').className = 'on'; toastT = setTimeout(() => { $('#toast').className = ''; }, 5000); };
@@ -94,24 +94,23 @@ function ideas() {
     ${l.length ? `<ul class="list">${l.map(x => { const own = x.p.id === F.me.id; return `<li>${own ? tick(x.d, 'idea:' + x.id, `Done: ${x.n}`) : ''}<div><span class="${x.d ? 'done' : ''}">${esc(x.n)}</span><div class="soft">${esc(x.k)}${x.d ? ', done' : ''}</div></div>${all ? `<span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}${own ? `<button id="xi-${esc(x.id)}" data-do="delidea:${esc(x.id)}" aria-label="Delete ${esc(x.n)}">Delete</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note">No ideas here yet. Add the first one.</p>'}` };
 }
 
-/* ---------- Shopping: everything to buy now, and things for later ---------- */
+/* ---------- Shopping: one list for everything ---------- */
 const kinds = (id, on) => `<select id="${id}" name="g" aria-label="Kind">${GROUPS.map(g => `<option${g === on ? ' selected' : ''}>${g}</option>`).join('')}</select>`;
-// Things to buy one day. "Buy now" moves one to the main list.
-function laterList() {
-  const f = V.wish, l = (F.get('later')?.items || []).sort((a, b) => b.at - a.at), mine = x => parentMe() || x.by === F.me.id;
-  return `${oldStore()}<p class="soft">Things we plan or hope to buy one day.</p>${F.can('later') ? `<form data-form="later" class="add"><div class="wide"><input id="w-n" name="n" maxlength="80" autocomplete="off" placeholder="Something for later" aria-label="Add to the Later list" value="${esc(f.n)}"><button class="go">Add</button></div>${kinds('w-g', f.g)}<input id="w-p" name="price" type="number" inputmode="decimal" min="0" max="99999" step="0.01" placeholder="About $" aria-label="About how much, in dollars" value="${esc(f.price)}"></form>` : ''}
-    ${l.length ? `<ul class="list">${l.map(x => `<li style="flex-wrap:wrap"><div>${esc(x.n)}<div class="soft">${esc(x.g)}${x.price ? `, about $${esc(Number(x.price).toFixed(Number(x.price) % 1 ? 2 : 0))}` : ''}</div></div><span class="tag ${color(x.by)}">${esc(F.person(x.by)?.name)}</span>${mine(x) ? `<span class="row"><button id="bn-${esc(x.id)}" data-do="buynow:${esc(x.id)}" aria-label="Move ${esc(x.n)} to the shopping list">Buy now</button><button id="xl-${esc(x.id)}" data-do="dellater:${esc(x.id)}" aria-label="Delete ${esc(x.n)}">Delete</button></span>` : ''}</li>`).join('')}</ul>` : '<p class="note">Nothing here yet.</p>'}`;
-}
 const groupOf = x => GROUPS.includes(x.g) ? x.g : 'Other';
 function shopping() {
   const all = F.get('shop')?.items || [], f = V.form, left = all.filter(x => !x.d).length;
   const row = x => `<li>${tick(x.d, 'shop:' + x.id, x.n)}<div class="${x.d ? 'done' : ''}">${esc(x.n)}</div>${F.person(x.f) ? `<span class="tag ${color(x.f)}">${esc(F.person(x.f).name)}</span>` : ''}</li>`;
-  return { t: 'Shopping', s: `${left || 'Nothing'}${left ? left === 1 ? ' thing' : ' things' : ''} to buy.`, b: `<div class="cols even"><section><h2>To buy</h2>
-    <form data-form="shop" class="add"><div class="wide"><input id="f-n" name="n" maxlength="80" autocomplete="off" placeholder="Add something" aria-label="Add to the shopping list" value="${esc(f.n)}"><button class="go">Add</button></div>
+  return { t: 'Shopping', s: `${left || 'Nothing'}${left ? left === 1 ? ' thing' : ' things' : ''} to buy.`, b: `<form data-form="shop" class="add"><div class="wide"><input id="f-n" name="n" maxlength="80" autocomplete="off" placeholder="Add something" aria-label="Add to the shopping list" value="${esc(f.n)}"><button class="go">Add</button></div>
     ${kinds('f-g', f.g)}<select id="f-f" name="f" aria-label="Who it is for"><option value="">For everyone</option>${F.people.map(p => `<option value="${p.id}"${p.id === f.f ? ' selected' : ''}>For ${esc(p.name)}</option>`).join('')}</select></form>
     ${GROUPS.map(g => { const l = all.filter(x => groupOf(x) === g).sort((a, b) => !!a.d - !!b.d || b.at - a.at); return l.length ? `<h3>${g}</h3><ul class="list">${l.map(row).join('')}</ul>` : ''; }).join('') || '<p class="note">The list is empty.</p>'}
-    <div class="row" style="margin-top:14px">${all.some(x => x.d) ? '<button data-do="clear">Clear what is bought</button>' : ''}${left ? '<button data-do="sendlist">Send the list</button>' : ''}</div></section>
-    <section><h2>Later</h2>${laterList()}</section></div>` };
+    <div class="row" style="margin-top:14px">${all.some(x => x.d) ? '<button data-do="clear">Clear what is bought</button>' : ''}${left ? '<button data-do="sendlist">Send the list</button>' : ''}</div>` };
+}
+// Until version 13 Shopping also had a Later list. The owner's device moves whatever a phone put there to the shopping list.
+function moveLater() {
+  const old = F.me?.owner && F.get('later')?.items || [];
+  if (!old.length) return;
+  F.edit('shop', { items: [] }, s => { for (const { price, ...x } of old) if (!s.items.some(y => y.id === x.id)) s.items.push({ ...x, n: price ? `${x.n} (about $${price})` : x.n, d: 0 }); });
+  F.set('later', { items: [] });
 }
 
 /* ---------- Meals: one week's menu that stays until the owner changes it on the page ---------- */
@@ -262,7 +261,7 @@ function start() {
   sawAll = F.all; draw();
 }
 let sawAll;
-function changed(names) { if (F.ready && sawAll !== F.all) { if (sawAll != null) { $('#frames [data-tab=week]')?.remove(); V.who = null; draw(); } sawAll = F.all; } if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || framed(V.tab)) notice(); else if (typing()) pending = true; else draw(); }
+function changed(names) { if (names.includes('*') && F.status === 'ok') moveLater(); if (F.ready && sawAll !== F.all) { if (sawAll != null) { $('#frames [data-tab=week]')?.remove(); V.who = null; draw(); } sawAll = F.all; } if (!F.ready) { document.querySelectorAll('#frames iframe').forEach(f => f.remove()); $('#dlg').close(); started && welcome(SAY[F.status]); return; } if (!names.some(n => n !== '*') || framed(V.tab)) notice(); else if (typing()) pending = true; else draw(); }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending && !typing()) draw(); }, 500)); // the wait lets a tap that ended the typing land first
 document.addEventListener('visibilitychange', () => { if (!document.hidden && F.ready && key(new Date()) !== lastDay) { lastDay = key(new Date()); V.tab = 'today'; V.who = V.on = null; draw(); } });
 setInterval(() => { if (F.ready && V.tab === 'today' && !typing() && !document.hidden) draw(); }, 300000);
@@ -286,8 +285,6 @@ const act = {
   who: id => { V.who = id; draw(); },
   task: id => F.edit('ticks/' + F.me.id, {}, t => { const now = key(new Date()), old = key(add(new Date(), -14)); for (const k of Object.keys(t)) if (k < old) delete t[k]; const d = t[now] ||= {}; if (d[id]) delete d[id]; else d[id] = Date.now(); }),
   shop: id => F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
-  buynow: id => { const x = F.get('later')?.items.find(x => x.id === id); if (!x) return; F.addShop({ n: x.n, g: x.g, f: x.f, d: 0 }); act.dellater(id); toast(`${x.n} is on the shopping list`); },
-  dellater: id => F.edit('later', { items: [] }, s => { s.items = s.items.filter(x => x.id !== id); }),
   idea: id => F.edit('ideas/' + F.me.id, { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
   delidea: id => F.edit('ideas/' + F.me.id, { items: [] }, s => { s.items = s.items.filter(x => x.id !== id); }),
   dellearnt: id => F.edit('learnt/' + F.me.id, { items: [] }, s => { s.items = s.items.filter(x => x.id !== id); }),
@@ -311,7 +308,7 @@ async function share(text) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const s = b.dataset.do, i = s.indexOf(':'); act[i < 0 ? s : s.slice(0, i)](i < 0 ? undefined : s.slice(i + 1)); if (pending) draw(); });
 document.addEventListener('input', e => {
-  const t = e.target, keep = { shop: V.form, later: V.wish, learnt: V.learnt, idea: V.idea, rule: V.rule }[t.form?.dataset.form];
+  const t = e.target, keep = { shop: V.form, learnt: V.learnt, idea: V.idea, rule: V.rule }[t.form?.dataset.form];
   if (keep) keep[t.name] = t.value;
   if (t.dataset.rule) grow(t);
   if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.replace(/\s+/g, ' ').trim() }; }, changed); grow(t); }
@@ -327,7 +324,6 @@ document.addEventListener('input', e => {
 });
 const forms = {
   rule: () => { const n = oneLine(V.rule.n); if (!n) return; V.rule.n = ''; setRules(l => [...l, n]); },
-  later: () => { const f = V.wish, n = f.n.trim(); if (!n) return; f.n = ''; const price = Number(f.price) || 0; f.price = ''; F.edit('later', { items: [] }, s => s.items.push({ id: 'w' + F.newId(), n, g: f.g, f: F.me.id, by: F.me.id, at: Date.now(), price })); },
   idea: () => { const f = V.idea, n = f.n.trim(); if (!n) return; f.n = ''; F.edit('ideas/' + F.me.id, { items: [] }, s => s.items.push({ id: 'i' + F.newId(), n, k: f.k, at: Date.now(), d: 0 })); },
   learnt: (f, v) => { if (!v.t) return; V.learnt = { s: v.s, t: '' }; F.edit('learnt/' + F.me.id, { items: [] }, s => s.items.push({ id: 'l' + F.newId(), day: v.day, s: v.s, t: v.t })); toast('Added'); },
   shop: () => { const f = V.form, n = f.n.trim(); if (!n) return; f.n = ''; F.addShop({ n, g: f.g, f: f.f, d: 0 }); },
@@ -341,7 +337,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=12'), load('server/Code.js?v=12')]).then(async () => {
+  Promise.all([load('demo.js?v=13'), load('server/Code.js?v=13')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);

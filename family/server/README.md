@@ -38,7 +38,6 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 | What I learnt | Own only | Each child writes their own. Parents receive every child's and tick what has been practised. |
 | My day | Own only | Parents also read each other's and the children's, but only a day that was started with "can read this" on the page (`open` in the document). |
 | Ideas | Own only | The owner receives everyone's. |
-| Later list | Reads and adds | The app offers "Buy now" and "Delete" to parents and to whoever added the item. |
 | Health (`growth/`) | Parents | Their own and the children's, not each other's. Children's apps have no Health page. |
 
 The Clothes, Health, What I learnt, My day and Ideas rows need `STORE` 5. With an older script the app shows the same pages, but the device still receives what the older script sent.
