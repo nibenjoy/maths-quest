@@ -28,7 +28,8 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 
 | | Everyone | Notes |
 |---|---|---|
-| Plan, menu, info, ticks | Reads | Parents change the plan, menu and info. Each person ticks only their own tasks. |
+| Plan, ticks | Own only, with shared tasks | The owner receives everyone's. Parents change the plan. When a parent who receives only their own tasks saves, the store keeps everyone else's. This needs `STORE` 3: with an older script the app shows only a person's own tasks, but the device still holds the rest. |
+| Menu, info | Reads | Parents change them. |
 | Shopping list | Reads and changes | |
 | Clothes | Reads | Parents change it. Children do not receive others' sizes or underwear counts. |
 | Words and quiz | Own only | |

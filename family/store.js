@@ -55,6 +55,12 @@ const Family = (() => {
     const sent = Object.entries(D.docs).filter(([, d]) => d.dirty).map(([doc, d]) => ({ doc, v: d.v, data: copy(d.data) }));
     const have = Object.fromEntries(Object.entries(D.docs).map(([n, d]) => [n, d.v]));
     const r = await call('sync', { put: sent, have }), changed = [];
+    // Whose routine this person sees has changed: fetch those pages again, and drop what is no longer theirs to see.
+    if (D.me?.id === r.me.id && D.me.all !== r.me.all) {
+      const part = n => /^(days|start|ticks)\//.test(n);
+      Object.assign(r.docs, (await call('sync', { put: [], have: Object.fromEntries(Object.entries(have).filter(([n]) => !part(n))) })).docs);
+      for (const n of Object.keys(D.docs)) if (part(n) && !r.docs[n] && !D.docs[n].dirty) { delete D.docs[n]; changed.push(n); }
+    }
     D.me = r.me; D.people = r.people; D.store = r.store || 1;
     for (const w of sent) {
       const d = D.docs[w.doc], v = r.saved[w.doc];
@@ -97,6 +103,7 @@ const Family = (() => {
   const F = {
     get old() { return !!D.me && !(D.store >= 2); },
     get me() { return D.me; }, get people() { return D.people; }, get status() { return status; }, get waiting() { return waiting(); }, get link() { return link; },
+    get all() { return !D.me || (D.me.all ?? !!D.me.owner); }, // sees everyone's routine, not only their own
     get ready() { return !!D.me; },
     person: id => D.people.find(p => p.id === id),
     get: name => copy(D.docs[name]?.data),

@@ -7,7 +7,21 @@ const key = Object.fromEntries(['G', 'E', 'M'].map(id => [id, call(owner, 'invit
 const see = id => call(key[id], 'sync').docs, put = (id, doc, data, v) => call(key[id], 'sync', { put: [{ doc, data, v: v ?? st.docs[doc]?.v ?? 0 }] });
 
 ok('no key, wrong key', () => { assert.equal(call('', 'sync').error, 'no-access'); assert.equal(call('x', 'sync').error, 'no-access'); });
-ok('everyone reads week, shopping, info, clothes, everyone\'s ticks', () => { put('E', 'ticks/E', { '2027-01-01': { a: 1 } }); for (const id of 'TGEM') { const d = see(id); for (const k of ['days/mon', 'shop', 'info', 'wardrobe', 'ticks/E', 'cal']) assert(d[k], id + k); } });
+ok('everyone reads shopping, info and clothes, and gets the week and menu', () => { put('E', 'ticks/E', { '2027-01-01': { a: 1 } }); for (const id of 'TGEM') { const d = see(id); for (const k of ['days/mon', 'shop', 'info', 'wardrobe', 'cal']) assert(d[k], id + k); } });
+ok('only the owner receives everyone\'s tasks and ticks; others get their own and shared ones', () => {
+  const full = st.docs['days/mon'].data; assert.deepEqual(see('T')['days/mon'].data, full); assert(see('T')['ticks/E']);
+  for (const id of 'GEM') { const d = see(id); for (const k of ['days/mon', 'start/mon']) { assert.deepEqual(d[k].data.cards, full.cards.filter(c => c.w.includes(id))); assert(d[k].data.cards.some(c => c.w.length > 1)); assert.deepEqual(d[k].data.menu, full.menu); } assert.equal(!!d['ticks/E'], id === 'E'); }
+  assert.deepEqual(['T', 'G', 'E'].map(id => call(key[id], 'sync').me.all), [true, false, false]);
+});
+ok('a parent who sees only their own cannot remove or change anyone else\'s tasks', () => {
+  const doc = 'days/sat', was = st.docs[doc].data.cards, hid = was.filter(c => !c.w.includes('G')), mine = see('G')[doc].data, now = () => st.docs[doc].data.cards, kept = () => assert.deepEqual(now().filter(c => hid.some(h => h.i === c.i)), hid);
+  const own = mine.cards.find(c => c.w === 'G'), shared = mine.cards.find(c => c.w === 'TGEM');
+  own.t = 'Moved'; mine.cards.push({ ...own, i: 'new1', t: 'Added' }); mine.menu.d = 'Soup'; put('G', doc, mine); kept(); assert.equal(now().length, was.length + 1); assert.equal(now().find(c => c.i === own.i).t, 'Moved'); assert.equal(st.docs[doc].data.menu.d, 'Soup');
+  shared.w = 'EM'; put('G', doc, mine); kept(); assert.equal(now().find(c => c.i === shared.i).w, 'EM'); assert(!see('G')[doc].data.cards.some(c => c.i === shared.i));
+  shared.t = 'Old copy'; put('G', doc, mine); assert.notEqual(now().find(c => c.i === shared.i).t, 'Old copy'); assert.equal(now().filter(c => c.i === shared.i).length, 1);
+  put('G', doc, { cards: [], menu: {} }); kept(); assert(!now().some(c => c.w.includes('G')));
+  put('G', doc, { cards: [{ ...hid[0], w: 'G', t: 'Hijack' }], menu: {} }); kept();
+});
 ok('the list of people and keys never leaves the store', () => { for (const id of 'TGEM') { const t = JSON.stringify(call(key[id], 'sync')); assert(!/devices|"h":"h/.test(t)); } });
 ok('child sees own height only', () => { const d = see('E'); assert.deepEqual(Object.keys(d).filter(k => k.startsWith('growth')), ['growth/E']); assert(d['growth/E'].data.rows.every(r => r.h && !('w' in r))); });
 ok('parents see children and self, not each other', () => { assert.deepEqual(Object.keys(see('T')).filter(k => k.startsWith('growth')).sort(), ['growth/E', 'growth/M', 'growth/T']); assert(!see('G')['growth/T']); });
@@ -42,14 +56,14 @@ ok('sheet saves and reads long text', () => {
 (async () => {
   const device = k => {
     const cx = { console, setTimeout, clearTimeout, setInterval() {}, document: { addEventListener() {}, hidden: false }, addEventListener() {}, localStorage: { setItem() {}, getItem: () => null, removeItem() {} } }; cx.window = cx;
-    const F = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../store.js'), 'utf8') + ';Family', cx), net = { down: false, during: null };
-    F.demo(async r => { const out = JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))); net.during?.(); net.during = null; if (net.down) throw new Error('unreachable'); return out; }, k); return [F, net];
+    const F = vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../store.js'), 'utf8') + ';Family', cx), net = { down: false, during: null, answer: null };
+    F.demo(async r => { const out = JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))); net.answer?.(out); net.during?.(); net.during = null; if (net.down) throw new Error('unreachable'); return out; }, k); return [F, net];
   };
   const J = x => JSON.parse(JSON.stringify(x)), both = async (...l) => { for (const F of l) await F.sync(); for (const F of l) await F.sync(); };
   const [T] = device(key.T), [G, gnet] = device(key.G), [E] = device(key.E); await both(T, G, E);
-  T.edit('days/tue', 0, d => { d.cards[0].t = 'Changed by Tom'; }); G.edit('days/tue', 0, d => { d.cards[1].t = 'Changed by Grace'; d.menu.d = 'Soup'; d.cards.splice(3, 1); });
+  let gone; T.edit('days/tue', 0, d => { d.cards[0].t = 'Changed by Tom'; }); G.edit('days/tue', 0, d => { const c = d.cards.filter(c => c.w === 'G'); c[0].t = 'Changed by Grace'; d.menu.d = 'Soup'; d.cards = d.cards.filter(x => x !== c[1]); gone = c[1].i; });
   T.addShop({ n: 'Rice', g: 'Groceries' }); E.addShop({ n: 'Glue', g: 'School' }); await both(T, G, E);
-  ok('edits on two devices are combined', () => { const d = J(T.get('days/tue')); assert.deepEqual(J(G.get('days/tue')), d); assert.equal(d.cards[0].t, 'Changed by Tom'); assert.equal(d.cards[1].t, 'Changed by Grace'); assert.equal(d.menu.d, 'Soup'); assert(!d.cards.some(c => c.i === 'tue3')); const s = J(G.get('shop')).items.map(x => x.n); assert(s.includes('Rice') && s.includes('Glue')); });
+  ok('edits on two devices are combined', () => { const d = J(T.get('days/tue')); assert.deepEqual(J(G.get('days/tue')).cards.map(c => c.i).sort(), d.cards.filter(c => c.w.includes('G')).map(c => c.i).sort()); assert.equal(d.cards[0].t, 'Changed by Tom'); assert(d.cards.some(c => c.t === 'Changed by Grace')); assert(d.cards.some(c => c.w === 'E')); assert.equal(d.menu.d, 'Soup'); assert(gone && !d.cards.some(c => c.i === gone)); const s = J(G.get('shop')).items.map(x => x.n); assert(s.includes('Rice') && s.includes('Glue')); });
   // The store saved it, but the answer never arrived.
   gnet.down = true; G.addShop({ n: 'Once', g: 'Home' }); await G.sync().catch(() => {}); gnet.down = false; await both(G, T);
   ok('a lost answer does not double or lose a change', () => assert.equal(J(T.get('shop')).items.filter(x => x.n === 'Once').length, 1));
@@ -57,6 +71,14 @@ ok('sheet saves and reads long text', () => {
   ok('a change made while saving is kept', () => { const s = J(T.get('shop')).items.map(x => x.n); assert(s.includes('First') && s.includes('Meanwhile')); });
   E.set('days/mon', { cards: [] });
   ok('a child\'s device does not even try to change the plan', () => assert(J(E.get('days/mon')).cards.length > 5));
+  // A device that already holds the whole plan, from before the store sent only a person's own.
+  const [O, onet] = device(call(owner, 'invite', { id: 'G' }).key), all = st.docs['days/wed'].data.cards;
+  onet.answer = out => { out.store = 2; delete out.me.all; for (const n in st.docs) if (/^(days|start|ticks)/.test(n) && !out.saved[n]) out.docs[n] = J(st.docs[n]); };
+  await O.sync(); const held = J(O.get('days/wed')).cards.length, tick = !!O.get('ticks/E'); O.edit('days/wed', 0, d => { d.menu.d = 'Kept'; }); onet.answer = null; await O.sync();
+  ok('a device that held everyone\'s plan drops it once the store is updated, and loses no change', () => {
+    assert.equal(held, all.length); assert(tick); const c = J(O.get('days/wed')).cards; assert(c.length < held && c.every(x => x.w.includes('G'))); assert.equal(O.get('ticks/E'), undefined);
+    assert.equal(st.docs['days/wed'].data.cards.length, all.length); assert.equal(st.docs['days/wed'].data.menu.d, 'Kept');
+  });
   const id = call(owner, 'access').access.find(p => p.id === 'E').devices[0].id; await T.call('remove', { id: 'E', device: id }); await E.sync().catch(() => {});
   ok('a removed device is emptied', () => { assert.equal(E.status, 'no-access'); assert.equal(E.get('shop'), undefined); });
   console.log(`${n} checks passed`); process.exit(0);
