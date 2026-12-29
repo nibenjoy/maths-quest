@@ -18,7 +18,7 @@ try { state = { ...state, ...(HOST ? HOST.get(DOC) : JSON.parse(localStorage.get
 const save = () => { if (HOST) return HOST.set(DOC, state, changed); try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { saveFailed = true; } };
 const day = k => state.days[k] ||= { heard: [], read: [], quiz: null, own: '' };
 
-let today = key(new Date()), shown = today, tab = 'words';
+let today = key(new Date()), shown = today, tab = 'news';
 // The same three words for everyone on a date. After the last word the list starts again.
 const wordsFor = k => { const n = Math.max(0, daysBetween(START, k)) * 3; return [0, 1, 2].map(i => WORDS[(n + i) % WORDS.length]); };
 const collected = () => Object.keys(state.days).sort().reverse().flatMap(k => wordsFor(k).filter(w => state.days[k].heard.includes(w.w)));
@@ -75,7 +75,7 @@ async function loadNews() {
 const newsDone = () => { const d = day(today), e = editions?.[0]; if (!e) return !!d.news;
   if (!d.news && ['Australia', 'World'].every(n => e.stories.some((s, i) => s.section === n && s.body && d.read.includes(`${e.date}/${i}`)))) { d.news = true; save(); }
   return !!d.news; };
-const done = () => { const d = day(today); return [wordsFor(today).every(w => d.heard.includes(w.w)), newsDone(), !!d.quiz]; };
+const done = () => { const d = day(today); return [newsDone(), wordsFor(today).every(w => d.heard.includes(w.w)), !!d.quiz]; };
 
 function frame() {
   const d = done(), n = d.filter(Boolean).length;
@@ -83,9 +83,9 @@ function frame() {
   $('#scene').innerHTML = magpieSVG(d);
   $('#status').textContent = saveFailed ? 'This device is not saving your progress. Turn off private browsing.'
     : n === 3 ? 'All done for today. The nest is full!'
-    : n ? `${n} of 3 treasures found today.` : 'Find three treasures: words, news and quiz.';
-  $('#tabs').innerHTML = [['words', 'Words', d[0]], ['news', 'News', d[1]], ['quiz', 'Quiz', d[2]], ['nest', 'My words']]
-    .map(([id, name, ok]) => `<button data-tab="${id}"${tab === id ? ' aria-current="page"' : ''}>${name}${ok ? '<span class="tick" role="img" aria-label="done"></span>' : ''}</button>`).join('');
+    : n ? `${n} of 3 treasures found today.` : 'Find three treasures: news, word and quiz.';
+  $('#tabs').innerHTML = [['news', 'News', d[0]], ['words', 'Word', d[1]], ['quiz', 'Quiz', d[2]]]
+    .map(([id, name, ok]) => `<button data-tab="${id}"${(tab === 'nest' ? 'words' : tab) === id ? ' aria-current="page"' : ''}>${name}${ok ? '<span class="tick" role="img" aria-label="done"></span>' : ''}</button>`).join('');
 }
 
 /* ---------- words ---------- */
@@ -102,27 +102,26 @@ function wordsView() {
   <div class="words">${wordsFor(shown).map(wordCard).join('')}</div>
   <div class="own"><label for="own">Your turn: write a sentence with one of these words</label>
   <textarea id="own" maxlength="300">${esc(d.own || '')}</textarea></div>
-  ${isToday ? '<p class="next"><button class="main" data-tab="news">Next: the news</button></p>' : ''}`;
+  ${isToday ? '<p class="next"><button class="main" data-tab="quiz">Next: the quiz</button></p>' : ''}
+  <p class="next"><button data-tab="nest">See all my words</button></p>`;
 }
 
 /* ---------- news ---------- */
 const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(parse(s.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))})`; };
-const opened = new Set();
+// Editions used to have some headline-only items, so a story without a body still shows safely.
 function storyView(s, i, id, read) {
-  const src = `<p class="src soft">${s.also ? `Facts from ${sourceLink(s.source)}, checked with ${sourceLink(s.also)}` : `Facts from ${sourceLink(s.source)}`}</p>`;
+  const src = `<p class="src soft">Facts from ${sourceLink(s.source)}${s.also ? `, checked with ${sourceLink(s.also)}` : ''}</p>`;
   if (!s.body) return `<article class="story"><h3>${esc(s.title)}</h3>${src}</article>`;
-  const open = opened.has(id), done = read.includes(id);
-  return `<article class="story"><h3>${esc(s.title)}</h3>
-    <button data-open="${id}" aria-expanded="${open}">${open ? 'Close the story' : done ? 'Read it again' : 'Read the story'}</button>
-    ${done && !open ? '<span class="soft"> Done</span>' : ''}
-    ${open ? `<div class="full"><p class="place">Where: ${esc(s.place)}</p>
-    ${s.body.map(p => `<p>${esc(p)}</p>`).join('')}
+  return `<article class="story"><h3>${esc(s.title)}</h3><p class="place">Where: ${esc(s.place)}</p>
+    <div class="full">${s.body.map(p => `<p>${esc(p)}</p>`).join('')}
     <p><b>Why it matters:</b> ${esc(s.why)}</p>
     <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
-    <p class="ask">Talk about it: ${esc(s.ask)}</p>
-    <div class="row">${done ? '<button disabled>Read</button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div></div>` : ''}
+    <p class="ask">Talk about it: ${esc(s.ask)}</p></div>
+    <div class="row">${read.includes(id) ? '<button disabled>Done</button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div>
     ${src}</article>`;
 }
+// At about 170 words a minute, a steady pace for a 12 year old.
+const minutes = e => Math.max(1, Math.round(e.stories.map(s => [s.title, s.place || '', ...(s.body || []), s.why || '', ...(s.words || []).map(g => `${g.w} ${g.m}`), s.ask || ''].join(' ')).join(' ').split(/\s+/).length / 170));
 function newsView() {
   if (!editions) return newsError ? '<h2>The news could not load</h2><p>Check the internet and try again. Your words and quiz still work.</p><p class="next"><button class="main" data-reload>Try again</button></p>' : '<p>Loading the news...</p>';
   const e = editions[edition];
@@ -132,10 +131,10 @@ function newsView() {
     ${editions[edition + 1] ? '<button data-ed="1">Older</button>' : ''}${edition ? '<button data-ed="-1">Newer</button>' : ''}</div></div>
   ${edition === 0 && e.date !== today ? '<p class="note">Today\'s news has not arrived yet, so this is the latest we have.</p>' : ''}
   ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
-  ${edition === 0 ? '<p class="soft">Eight headlines today. Open at least one story from Australia and one from the world.</p>' : ''}
+  ${edition === 0 ? `<p class="soft">${e.stories.length} stories, about ${minutes(e)} minutes to read them all. Read at least one from Australia and one from the world.</p>` : ''}
   ${['Australia', 'World'].map(n => `<section class="part"><h2>${n}</h2>${e.stories.map((s, i) => s.section === n ? storyView(s, i, `${e.date}/${i}`, read) : '').join('')}</section>`).join('')}
   <p class="src soft">Links may be blocked on your device. The stories here make sense without them.</p>
-  <p class="next"><button class="main" data-tab="quiz">Next: the quiz</button></p>`;
+  <p class="next"><button class="main" data-tab="words">Next: today's words</button></p>`;
 }
 
 /* ---------- quiz ---------- */
@@ -189,10 +188,10 @@ function quizView() {
 /* ---------- my words ---------- */
 function nestView() {
   const ws = [...new Set(collected())], full = Object.values(state.days).filter(d => d.quiz).length;
-  const move = HOST ? '<details class="move"><summary>Bring in my words from the old Magpie</summary><p>In the old Magpie, open My words and copy the code. Then paste it here.</p><form id="bring"><textarea id="mcode" aria-label="Code from the old Magpie" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="merr" role="alert"></p><button class="main">Add them</button></form></details>'
-    : '<details class="move"><summary>Moving to the family app?</summary><p>Copy this code, then paste it under Learn, My words in the family app.</p><p class="next"><button data-copy>Copy my code</button></p><textarea id="mout" readonly hidden aria-label="Your code"></textarea></details>';
+  const move = HOST ? '<details class="move"><summary>Bring in my words from the old Magpie</summary><p>In the old Magpie, open Word, then See all my words, and copy the code. Then paste it here.</p><form id="bring"><textarea id="mcode" aria-label="Code from the old Magpie" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea><p id="merr" role="alert"></p><button class="main">Add them</button></form></details>'
+    : '<details class="move"><summary>Moving to the family app?</summary><p>Copy this code, then paste it in the family app: News, Word, See all my words.</p><p class="next"><button data-copy>Copy my code</button></p><textarea id="mout" readonly hidden aria-label="Your code"></textarea></details>';
   if (!ws.length) return '<h2>Your nest is empty</h2><p>Tap "Hear it" on a word and it will be kept here.</p><p class="next"><button class="main" data-tab="words">Go to today\'s words</button></p>' + (HOST ? move : '');
-  return `<div class="head"><h2>${ws.length} ${ws.length === 1 ? 'word' : 'words'} collected</h2><p>${full} ${full === 1 ? 'quiz' : 'quizzes'} finished</p></div>
+  return `<p><button data-tab="words">Back to today's words</button></p><div class="head"><h2>${ws.length} ${ws.length === 1 ? 'word' : 'words'} collected</h2><p>${full} ${full === 1 ? 'quiz' : 'quizzes'} finished</p></div>
   <ul class="list">${ws.map(w => `<li><div><b>${esc(w.w)}</b>${state.tricky[w.w] ? '<span class="tag">Tricky</span>' : ''}<br>${esc(w.m)}</div>${canSpeak ? `<button data-listen="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">Hear</button>` : ''}</li>`).join('')}</ul>${move}`;
 }
 
@@ -218,7 +217,6 @@ document.addEventListener('click', e => {
   else if (d.listen) speak(d.listen, 0.8);
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
   else if (d.ed) { edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
-  else if (d.open) { opened.has(d.open) ? opened.delete(d.open) : opened.add(d.open); draw(); $(`[data-open="${d.open}"]`)?.focus({ preventScroll: true }); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
   else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body, `Why it matters: ${s.why}`].join('. '), 0.95); }
   else if ('copy' in d) { const o = $('#mout'), show = () => { o.hidden = false; o.value = toCode(); o.select(); }; navigator.clipboard ? navigator.clipboard.writeText(toCode()).then(() => { b.textContent = 'Copied'; }, show) : show(); }
@@ -235,7 +233,7 @@ document.addEventListener('input', e => { if (e.target.id === 'own') { day(shown
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   const k = key(new Date());
-  if (k !== today) { today = shown = k; quiz = null; edition = 0; tab = 'words'; draw(); }
+  if (k !== today) { today = shown = k; quiz = null; edition = 0; tab = 'news'; draw(); }
   loadNews();
 });
 if (HOST) { document.documentElement.classList.add('in-app'); HOST.on(changed); }
