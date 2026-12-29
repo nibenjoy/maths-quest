@@ -1,6 +1,215 @@
 {
  "editions": [
   {
+   "date": "2026-12-30",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "The Boxing Day Test has come down to its final day, and either side could still win.",
+     "place": "Melbourne, the capital of Victoria",
+     "body": [
+      "Australia and New Zealand play the last day of their cricket Test in Melbourne today. New Zealand made 374 in their first innings, 146 more than Australia.",
+      "Australia then had to bat again in heat above 40 degrees. Steve Smith was patient and finished Tuesday on 64 not out. By the end of play, Australia had moved 87 runs ahead with six wickets left.",
+      "New Zealand already lead the series by one win. The last match is in Sydney."
+     ],
+     "why": "When a team is behind, staying calm and doing the next small thing well can turn a game around.",
+     "words": [
+      {
+       "w": "innings",
+       "m": "a team's turn to bat"
+      },
+      {
+       "w": "series",
+       "m": "a set of matches between the same teams"
+      }
+     ],
+     "ask": "When have you kept going even though you were behind?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/australia-vs-new-zealand-boxing-day-test-live-updates-day-four/107542326",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "The Daily Star",
+      "url": "https://www.thedailystar.net/sports/cricket/news/smith-leads-australia-fightback-new-zealand-series-the-line-4372616",
+      "date": "2026-12-29"
+     },
+     "audio": "audio/2026-12-30-0-52225803.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "Tiny beetles are helping to keep Queensland's rivers clear of a troublesome weed.",
+     "place": "Brisbane, the capital of Queensland",
+     "body": [
+      "Water hyacinth is a floating plant that was brought to Australia in the 1890s. It spreads so quickly that it once blocked rivers around Brisbane.",
+      "Scientists in Brisbane now breed two kinds of weevil, a small beetle that eats the plant. The weevils make holes in it until it rots and sinks. They can open up a blocked waterway in about three months, with no chemicals.",
+      "Scientists test insects like these for years before letting them go, to make sure they will not harm native plants."
+     ],
+     "why": "Clear water lets light and air reach the fish and plants below, and it keeps rivers open for people too.",
+     "words": [
+      {
+       "w": "weevil",
+       "m": "a small beetle with a long snout"
+      },
+      {
+       "w": "native",
+       "m": "belonging naturally to a place"
+      }
+     ],
+     "ask": "Why is it important to test an idea like this for years first?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/qld-weevils-bred-to-attack-water-hyacinth/107506376",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "CSIRO",
+      "url": "https://csiro.au/en/news/All/Articles/2024/January/weevil-rock-you",
+      "date": "2024-01-17"
+     },
+     "audio": "audio/2026-12-30-1-df2da29d.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "A school will teach its youngest students almost entirely in the Gumbaynggirr language.",
+     "place": "Coffs Harbour, on the north coast of New South Wales",
+     "body": [
+      "Gumbaynggirr is the language of Aboriginal people from the Coffs Harbour area. Few people speak it fluently today, so a local school is helping to bring it back.",
+      "The school opened in 2022 with a handful of children and now has 91 students. It was the first Indigenous bilingual school in the state. From February, kindergarten lessons will be in Gumbaynggirr, with English used only when children need help to understand.",
+      "Finding teachers is the hard part. Only three are skilled in the language now, but four more fluent speakers have nearly finished their training."
+     ],
+     "why": "A language carries stories, knowledge and ways of thinking that can be lost if nobody speaks it.",
+     "words": [
+      {
+       "w": "bilingual",
+       "m": "using two languages"
+      },
+      {
+       "w": "fluently",
+       "m": "easily and smoothly"
+      }
+     ],
+     "ask": "Which words from another language does your family use?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/indigenous-school-turns-immersive-to-revive-language/107458650",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "SBS NITV",
+      "url": "https://www.sbs.com.au/nitv/the-point/article/positivity-and-pride-at-new-gumbaynggirr-bi-lingual-school/sn97sfpgh",
+      "date": "2022-04-06"
+     },
+     "audio": "audio/2026-12-30-2-9ac849ee.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "A new space telescope is about to start its main job of mapping the sky.",
+     "place": "Space, run by NASA in the United States",
+     "body": [
+      "NASA launched the Nancy Grace Roman Space Telescope in August. This month it shared the first pictures, and its full science work is due to begin around New Year's Day.",
+      "One picture of the middle of our galaxy, the Milky Way, shows about 300 million stars. It was made by joining 28 views together. The telescope can see about 100 times more sky in one shot than the famous Hubble telescope.",
+      "Scientists hope it will find thousands of new planets around other stars. It is named after NASA's first chief of astronomy."
+     ],
+     "why": "Seeing more of the sky at once helps scientists find rare things and learn how the universe works.",
+     "words": [
+      {
+       "w": "galaxy",
+       "m": "a huge group of stars, gas and dust"
+      },
+      {
+       "w": "astronomy",
+       "m": "the study of space, stars and planets"
+      }
+     ],
+     "ask": "What would you point a giant telescope at first?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-08/nancy-grace-roman-telescope-first-images-released-live-blog/107472100",
+      "date": "2026-12-08"
+     },
+     "also": {
+      "name": "NASA",
+      "url": "https://nasa.gov/news-release/nasa-releases-first-images-from-nancy-grace-roman-space-telescope",
+      "date": "2026-12-07"
+     },
+     "audio": "audio/2026-12-30-3-cb25f5f7.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Thousands of people have left their homes in eastern Sudan as fighting spreads.",
+     "place": "Gedaref, a state in eastern Sudan, in Africa",
+     "body": [
+      "Sudan's army and a group called the Rapid Support Forces have been at war since April 2023. In the past few days, fighting has reached new places near the border with Ethiopia, and thousands of people have left to find safety.",
+      "Sudan says Ethiopia is helping the other side. Ethiopia denies this and wants a ceasefire. The Rapid Support Forces say they have taken an area near the border, but the army says it pushed them back.",
+      "The head of the United Nations has asked for the fighting to stop. The UN's leader for aid in Sudan says ordinary people must be protected."
+     ],
+     "why": "About 13 million people have had to move because of this war, so other countries are pushing for peace.",
+     "words": [
+      {
+       "w": "ceasefire",
+       "m": "an agreement to stop fighting"
+      },
+      {
+       "w": "border",
+       "m": "the line between two countries"
+      }
+     ],
+     "ask": "What would help a family who had to leave home quickly?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/29/thousands-flee-sudan-border-fighting-as-ethiopia-tensions-rise",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169076",
+      "date": "2026-12-28"
+     },
+     "audio": "audio/2026-12-30-4-09371bd2.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Bhutan has beaten malaria after more than 60 years of work.",
+     "place": "Bhutan, a small mountain country between India and China",
+     "body": [
+      "Malaria is a serious disease spread by mosquitoes. In 1994, Bhutan had nearly 40,000 cases. This month the World Health Organization declared the country free of malaria.",
+      "Health workers treated people for free on the day they were found to be sick, then checked the homes nearby within a day or two. Bhutan also worked with India, because mosquitoes and travellers cross the border.",
+      "The last case caught inside Bhutan was in 2021. Health workers will keep watching so that the disease does not come back."
+     ],
+     "why": "It shows that steady teamwork over many years can beat even a very old disease.",
+     "words": [
+      {
+       "w": "malaria",
+       "m": "a disease spread by mosquito bites that causes fever"
+      },
+      {
+       "w": "declared",
+       "m": "said officially"
+      }
+     ],
+     "ask": "What big problem would you like the world to beat next?",
+     "source": {
+      "name": "World Health Organization",
+      "url": "https://www.who.int/southeastasia/news/detail/16-12-2026-bhutan-certified-malaria-free-by-who",
+      "date": "2026-12-16"
+     },
+     "also": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169011",
+      "date": "2026-12-16"
+     },
+     "audio": "audio/2026-12-30-5-e7b74965.mp3"
+    }
+   ]
+  },
+  {
    "date": "2026-12-29",
    "stories": [
     {
