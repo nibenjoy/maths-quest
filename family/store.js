@@ -148,6 +148,13 @@ const Family = (() => {
     },
     // A task with a from date stays out of the day until then, such as school during the holidays. k: YYYY-MM-DD
     waits: (c, k) => !!c.from && k < c.from,
+    // Taking turns by date: swap is [first day, minutes]. On the day after the first day, and every second day from then,
+    // the task starts that many minutes later (or earlier, if negative). It has nothing to do with the day of the week.
+    turn(c, k) {
+      if (!c.swap || c.a == null || !(Math.round((Date.parse(k) - Date.parse(c.swap[0])) / 864e5) % 2)) return c;
+      const m = c.h * 60 + c.a + c.swap[1];
+      return { ...c, h: Math.floor(m / 60), a: m % 60 };
+    },
     // One meal in words, main then side. k: b, l, s or d.
     dish: (menu, k) => [menu?.[k], menu?.[k + '2']].filter(Boolean).join(', '),
     addShop(item) { F.edit('shop', { items: [] }, s => s.items.push({ id: 's' + F.newId(), by: D.me.id, at: Date.now(), ...item })); },
