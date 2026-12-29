@@ -109,7 +109,7 @@ function wordsView() {
 /* ---------- news ---------- */
 const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(parse(s.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))})`; };
 // Editions used to have some headline-only items, so a story without a body still shows safely.
-function storyView(s, i, id, read) {
+function storyView(s, id, read) {
   const src = `<p class="src soft">Facts from ${sourceLink(s.source)}${s.also ? `, checked with ${sourceLink(s.also)}` : ''}</p>`;
   if (!s.body) return `<article class="story"><h3>${esc(s.title)}</h3>${src}</article>`;
   return `<article class="story"><h3>${esc(s.title)}</h3><p class="place">Where: ${esc(s.place)}</p>
@@ -117,7 +117,7 @@ function storyView(s, i, id, read) {
     <p><b>Why it matters:</b> ${esc(s.why)}</p>
     <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
     <p class="ask">Talk about it: ${esc(s.ask)}</p></div>
-    <div class="row">${read.includes(id) ? '<button disabled>Done</button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canSpeak ? `<button data-story="${i}">Read it to me</button>` : ''}</div>
+    <div class="row">${read.includes(id) ? '<button disabled>Done</button>' : `<button class="main" data-read="${id}">I have read this</button>`}</div>
     ${src}</article>`;
 }
 // At about 170 words a minute, a steady pace for a 12 year old.
@@ -132,7 +132,7 @@ function newsView() {
   ${edition === 0 && e.date !== today ? '<p class="note">Today\'s news has not arrived yet, so this is the latest we have.</p>' : ''}
   ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
   ${edition === 0 ? `<p class="soft">${e.stories.length} stories, about ${minutes(e)} minutes to read them all. Read at least one from Australia and one from the world.</p>` : ''}
-  ${['Australia', 'World'].map(n => `<section class="part"><h2>${n}</h2>${e.stories.map((s, i) => s.section === n ? storyView(s, i, `${e.date}/${i}`, read) : '').join('')}</section>`).join('')}
+  ${['Australia', 'World'].map(n => `<section class="part"><h2>${n}</h2>${e.stories.map((s, i) => s.section === n ? storyView(s, `${e.date}/${i}`, read) : '').join('')}</section>`).join('')}
   <p class="src soft">Links may be blocked on your device. The stories here make sense without them.</p>
   <p class="next"><button class="main" data-tab="words">Next: today's words</button></p>`;
 }
@@ -218,7 +218,6 @@ document.addEventListener('click', e => {
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
   else if (d.ed) { edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
-  else if (d.story) { const s = editions[edition].stories[d.story]; speechSynthesis.speaking ? speechSynthesis.cancel() : speak([s.title, ...s.body, `Why it matters: ${s.why}`].join('. '), 0.95); }
   else if ('copy' in d) { const o = $('#mout'), show = () => { o.hidden = false; o.value = toCode(); o.select(); }; navigator.clipboard ? navigator.clipboard.writeText(toCode()).then(() => { b.textContent = 'Copied'; }, show) : show(); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }
   else if ('start' in d) { quiz = makeQuiz(); draw(); }
