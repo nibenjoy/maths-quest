@@ -9,12 +9,12 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=8', '#2b2f77'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], meals: ['Meals', '#b8321f', '#fff'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=9', '#2b2f77'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], meals: ['Meals', '#b8321f', '#fff'],
   learn: ['Words and news', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
   health: ['Health', '#1b6a63', '#fff'], info: ['Family info', '#8fd0ea', '#12253a'], devices: ['Devices', '#23275a', '#fff'],
 };
 const OWNER = ['week', 'devices'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner), framed = t => TABS[t][1].includes('/');
-const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snack', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
+const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'BF', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
 
 let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, wish: { n: '', g: 'Groceries', price: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, day: null, access: null, link: null }, pending = false;
@@ -36,17 +36,16 @@ function routine(cards, id) {
 const strip = (now, on) => `<div class="days" role="group" aria-label="Day">${[...Array(7)].map((_, i) => { const d = add(now, i), k = key(d); return `<button id="on-${dayOf(d)}" data-do="on:${i ? k : ''}" aria-pressed="${k === on}" aria-label="${i ? esc(nice(d)) : 'Today'}">${i ? nice(d, { weekday: 'short' }) : 'Today'}<span>${d.getDate()}</span></button>`; }).join('')}</div>`;
 function today() {
   const now = new Date(), k = key(now), on = V.on > k ? V.on : k, date = on === k ? now : parse(on), isToday = on === k, p = F.all && F.person(V.who) || F.me, me = p.id === F.me.id;
-  const day = F.get('days/' + dayOf(date)) || { cards: [], menu: {} }, menu = day.menu || {}, next = isToday ? F.get('days/' + dayOf(add(now, 1)))?.menu || {} : menu;
+  const day = F.get('days/' + dayOf(date)) || { cards: [], menu: {} }, dinner = F.dish(day.menu, 'd');
   const done = isToday && F.get('ticks/' + p.id)?.[k] || {}, list = routine(day.cards, p.id);
   const jobs = list.filter(c => c.k !== 'rest'), n = jobs.filter(c => done[c.i]).length, hours = [...new Set(list.map(c => c.h))], nowH = isToday ? hours.filter(h => h <= now.getHours()).pop() : null;
-  const soon = (F.get('cal')?.events || []).filter(e => isToday ? e.d >= k && (e.d > k || !e.t || e.t >= `${pad(now.getHours())}:${pad(now.getMinutes())}`) : e.d === on), pack = [['Lunchbox', next['box_' + p.id]], ['Pack', next['pack_' + p.id]]].filter(x => x[1]);
+  const soon = (F.get('cal')?.events || []).filter(e => isToday ? e.d >= k && (e.d > k || !e.t || e.t >= `${pad(now.getHours())}:${pad(now.getMinutes())}`) : e.d === on);
   let last;
   const events = `<ul class="list">${soon.slice(0, 5).map(e => `<li><div><b>${esc(e.n)}</b><div class="soft">${esc(when(e))}</div></div></li>`).join('')}</ul>`;
   return { t: isToday ? me ? `Hi ${p.name}` : `${p.name}'s day` : me ? nice(date, { weekday: 'long' }) : `${p.name}'s ${nice(date, { weekday: 'long' })}`, s: isToday ? `${nice(now)}. ${!jobs.length ? 'Nothing planned.' : n === jobs.length ? 'All done, well done!' : `${n} of ${jobs.length} done.`}` : `${nice(date, { day: 'numeric', month: 'long' })}. ${jobs.length ? `${jobs.length} in the plan.` : 'Nothing planned.'}`, x: isToday ? sun(jobs.length ? n / jobs.length : 0) : '', b:
     `${F.all ? chips(F.people, p.id) : ''}${strip(now, on)}${me && isToday ? shortcuts() : ''}<div class="cols"><section><h2>${me ? 'My routine' : 'Routine'}</h2>${!isToday ? '<p class="soft">You can tick these on the day.</p>' : me ? '' : `<p class="soft">Only ${esc(p.name)} can tick these.</p>`}
     <ul class="list">${list.map(c => { const at = c.a != null || c.h !== last ? hr(c.h, c.a) : ''; last = c.h; return `<li${c.h === nowH ? ' class="now"' : ''}><span class="at">${at}</span><div class="${done[c.i] ? 'done' : ''}">${esc(c.t)}${c.f > 1 ? ` <span class="soft">(${OFTEN[c.f]})</span>` : ''}${c.w.length > 1 && c.k !== 'rest' ? `<div class="soft">Together: ${esc(names(c.w))}</div>` : ''}</div>${c.k === 'rest' || !isToday ? '' : tick(done[c.i], 'task:' + c.i, c.t, !me)}</li>`; }).join('') || '<li>Nothing in the plan for this day.</li>'}</ul></section>
-    <section><h2>${isToday ? 'Tonight' : 'Dinner'}</h2><div class="duo"><div>${isToday ? '<span class="soft">Dinner</span>' : ''}<b>${esc(menu.d) || 'Not chosen yet'}</b></div></div>
-    ${pack.length ? `<h2>${isToday ? 'For tomorrow' : 'To take'}</h2><dl class="facts">${pack.map(([a, b]) => `<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : ''}
+    <section><h2>${isToday ? 'Tonight' : 'Dinner'}</h2><div class="duo"><div>${isToday ? '<span class="soft">Dinner</span>' : ''}<b>${esc(dinner) || 'Not chosen yet'}</b></div></div>
     ${isToday ? `<h2>Coming up</h2>${soon.length ? events : '<p class="soft">Nothing in the Family calendar for the next three weeks.</p>'}` : soon.length ? `<h2>In the calendar</h2>${events}` : ''}</section></div>` };
 }
 
@@ -113,13 +112,17 @@ function shopping() {
 /* ---------- Meals: one week's menu that stays until the owner changes it on the page ---------- */
 const dayName = d => nice(add(new Date(2027, 0, 4), D.indexOf(d)), { weekday: 'long' });
 function meals() {
-  const now = dayOf(new Date()), get = d => F.get('days/' + d)?.menu || {}, tonight = get(now).d, own = F.can('days/mon');
-  const box = (d, k, t, v) => `<label>${esc(t)}<input id="mn-${d}-${k}" data-menu="${d}.${k}" maxlength="100" autocomplete="off" value="${esc(v)}"></label>`;
-  const edit = d => { const m = get(d); return `<section class="menu${d === now ? ' today' : ''}" aria-label="${dayName(d)}"><h2>${dayName(d)}</h2><div class="boxes">${Object.entries(MENU).map(([k, t]) => box(d, k, t, m[k])).join('')}${kids().map(k => box(d, 'box_' + k.id, `${k.name}'s lunchbox`, m['box_' + k.id]) + box(d, 'pack_' + k.id, `${k.name} packs`, m['pack_' + k.id])).join('')}</div></section>`; };
-  const read = d => { const m = get(d), line = [...['b', 'l', 's'].filter(k => m[k]).map(k => `${MENU[k]}: ${m[k]}`), ...kids().filter(k => m['box_' + k.id]).map(k => `${k.name}'s lunchbox: ${m['box_' + k.id]}`)];
-    return `<div class="meal${d === now ? ' today' : ''}"><b>${dayName(d)}</b><div>${esc(m.d) || '<span class="soft">No dinner chosen</span>'}${line.map(t => `<div class="soft">${esc(t)}</div>`).join('')}</div></div>`; };
-  return { t: 'Meals', s: tonight ? `Tonight: ${tonight}.` : 'Tonight is not chosen yet.', b: own ? `<p class="soft">Type in any box. It saves as you write, everyone sees it, and it stays the same each week until you change it.</p>${D.map(edit).join('')}` : `<h2>Our menu each week</h2>${D.map(read).join('')}` };
+  const now = dayOf(new Date()), tonight = F.dish(F.get('days/' + now)?.menu, 'd'), own = F.can('days/mon');
+  // Two cells for each meal: b is the main and b2 the side, and so on.
+  const cell = (d, m, k, t) => ['', '2'].map((x, i) => { const v = m[k + x] || '', part = i ? 'Side' : 'Main'; return own ? `<textarea id="mn-${d}-${k + x}" data-menu="${d}.${k + x}" rows="1" maxlength="60" placeholder="${part}" aria-label="${dayName(d)} ${t}, ${part}" enterkeyhint="next">${esc(v)}</textarea>` : `<div class="${i ? 'side' : 'main'}">${esc(v)}</div>`; }).join('');
+  const row = d => { const m = F.get('days/' + d)?.menu || {}; return `<div role="row" class="mrow${d === now ? ' today' : ''}"><div role="rowheader">${dayName(d)}</div>${Object.entries(MENU).map(([k, t]) => `<div role="cell">${cell(d, m, k, t)}</div>`).join('')}</div>`; };
+  return { t: 'Meals', s: tonight ? `Tonight: ${tonight}.` : 'Tonight is not chosen yet.', b: `<div role="table" aria-label="Our menu each week" class="mtable${own ? ' edit' : ''}"><div role="row" class="mrow mhead"><div role="columnheader"><span>Day</span></div>${Object.values(MENU).map(t => `<div role="columnheader">${t}</div>`).join('')}</div>${D.map(row).join('')}</div>${own ? '<p class="soft" style="margin-top:12px">It saves as you write and stays the same each week until you change it.</p>' : ''}` };
 }
+// A cell grows with its words, so nothing is cut off.
+const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 3 + 'px'; };
+const growAll = () => document.querySelectorAll('.mtable textarea').forEach(grow);
+addEventListener('resize', growAll);
+document.fonts?.ready.then(growAll);
 
 /* ---------- Info ---------- */
 const linked = t => esc(t).replace(/(^|\s)(\+?\d[\d ]{6,}\d|000)(?=\s|$|\.)/g, (_, a, n) => `${a}<a href="tel:${n.replace(/ /g, '')}">${n}</a>`);
@@ -231,7 +234,7 @@ function draw() {
     return;
   }
   const open = !!$('#main details[open]'), o = VIEWS[tab]();
-  top_(o, look); $('#top').classList.toggle('same', o.t === look[0]); $('#main').innerHTML = o.b; if (open && $('#main details')) $('#main details').open = true;
+  top_(o, look); $('#top').classList.toggle('same', o.t === look[0]); $('#main').innerHTML = o.b; growAll(); if (open && $('#main details')) $('#main details').open = true;
   if (inPage) { const e = document.getElementById(id); e?.focus({ preventScroll: true }); if (e && sel != null && e.setSelectionRange) try { e.setSelectionRange(sel, sel); } catch { /* not a text box */ } }
 }
 const dialog = html => { $('#dlg').innerHTML = html; $('#dlg').showModal(); $('#dlg').scrollTop = 0; };
@@ -255,6 +258,8 @@ function panel(open) {
   if (open) ($('#nav [aria-current]') || $('#nav button'))?.focus({ preventScroll: true }); else if (was) $('#menu').focus({ preventScroll: true });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open')) panel(false); });
+// Enter moves to the next box of the menu.
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset?.menu || e.isComposing) return; e.preventDefault(); const l = [...document.querySelectorAll('[data-menu]')], n = l[l.indexOf(e.target) + 1]; if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } else e.target.blur(); });
 matchMedia('(min-width:760px)').addEventListener('change', () => panel(false));
 
 const act = {
@@ -289,7 +294,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-do]'
 document.addEventListener('input', e => {
   const t = e.target, keep = { shop: V.form, later: V.wish, learnt: V.learnt, idea: V.idea }[t.form?.dataset.form];
   if (keep) keep[t.name] = t.value;
-  if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.trim() }; }, changed); }
+  if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.replace(/\s+/g, ' ').trim() }; }, changed); grow(t); }
   if (t.id === 'day-t') F.edit('diary/' + F.me.id, { days: {} }, d => { if (t.value.trim()) d.days[t.dataset.date] = t.value; else delete d.days[t.dataset.date]; }, changed); // no redraw: the words are already on the page
 });
 const forms = {
@@ -307,7 +312,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=8'), load('server/Code.js?v=8')]).then(async () => {
+  Promise.all([load('demo.js?v=9'), load('server/Code.js?v=9')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
