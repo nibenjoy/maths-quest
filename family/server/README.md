@@ -24,6 +24,18 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 - Every owner device lost: run `newOwnerCode` in the editor.
 - App release: raise `?v=` in `index.html`, `app.js` and `week/index.html`, and `CACHE` in `sw.js`.
 
+## Routines in Google Calendar
+
+Optional. The script can keep a calendar named "Routine - (name)" for each person, with their own and shared tasks for today and the next six days, so a phone's calendar widget shows the current and next task. It goes one way: the plan is changed in the app, and anything typed into these calendars is replaced the next day or at the next plan change.
+
+1. Paste the new `Code.js` and `appsscript.json`, and save. The app's own deployment does not need a new version.
+2. Run `startMyRoutine` and approve the access. The new permission covers only calendars this script made.
+3. In Triggers, add `keepRoutines`: Head, time-driven, every 15 minutes.
+4. Check it on the owner's phone, then run `startFamilyRoutines` for the rest.
+5. In Google Calendar, share each calendar with that person, "See all event details". They may need to tick it at calendar.google.com/calendar/syncselect before it shows in Apple's Calendar.
+
+To stop: delete the trigger, then the calendars. The calendars' ids are kept in the `routines` row of the sheet, which no device receives.
+
 ## Who sees what
 
 | | Everyone | Notes |

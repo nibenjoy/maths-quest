@@ -1,6 +1,6 @@
 // node family/server/test.js : checks who can read and change what, saving, and combining edits from two devices.
 const assert = require('assert'), fs = require('fs'), path = require('path'), vm = require('vm');
-const { handle, fill, sheetStore } = require('./Code.js'), DEMO = require('../demo.js');
+const { handle, fill, sheetStore, routineEvents, startRoutines, followPlan } = require('./Code.js'), DEMO = require('../demo.js');
 let n = 0; const ok = (name, f) => { f(); n++; console.log('ok  ', name); };
 const st = DEMO.store(), owner = fill(st, DEMO.FAMILY), call = (k, op, more = {}) => JSON.parse(JSON.stringify(handle({ k, op, ...more }, st)));
 const key = Object.fromEntries(['G', 'E', 'M'].map(id => [id, call(owner, 'invite', { id }).key])); key.T = owner;
@@ -60,6 +60,38 @@ ok('sheet saves and reads long text', () => {
 });
 
 // Two devices, running the app's own store.js.
+/* each person's routine in Google Calendar, against pretend calendars */
+const week = cards => Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(d => [d, { cards }]));
+ok('a routine becomes seven days of events: own and shared tasks, waiting tasks, turns by date', () => {
+  const plan = week([{ w: 'TG', t: 'Walk', h: 8, a: 30, m: 45 }, { w: 'G', t: 'Hers', h: 9, a: 0, m: 10 }, { w: 'T', t: 'Later', from: '2027-02-01', h: 10, a: 0, m: 10 },
+    { w: 'T', t: 'Turn', h: 19, a: 0, m: 15, swap: ['2027-01-28', 15] }, { w: 'T', t: 'Sheets', h: 17, a: null, m: 0, f: 2 }, { w: 'T', t: 'Late', h: 23, a: 50, m: 20 }]);
+  const l = routineEvents(plan, 'T', '2027-01-28'), of = t => l.filter(x => x.t.startsWith(t));
+  assert.equal(of('Walk').length, 7); assert.deepEqual(of('Walk')[0], { s: '2027-01-28T08:30:00', e: '2027-01-28T09:15:00', t: 'Walk' }); assert.equal(of('Hers').length, 0);
+  assert.deepEqual(of('Later').map(x => x.s.slice(0, 10)), ['2027-02-01', '2027-02-02', '2027-02-03']);
+  assert.deepEqual(of('Turn').slice(0, 3).map(x => x.s.slice(11, 16)), ['19:00', '19:15', '19:00']);
+  assert.deepEqual(of('Sheets')[0], { s: '2027-01-28T17:00:00', e: '2027-01-28T17:05:00', t: 'Sheets (every 2nd week)' }); assert.equal(of('Late')[0].e, '2027-01-29T00:10:00');
+  const one = routineEvents({ ...week([]), mon: { cards: [{ w: 'T', t: 'Bins', h: 7, a: 0, m: 5 }] } }, 'T', '2027-01-28'); assert.deepEqual(one.map(x => x.s.slice(0, 10)), ['2027-02-01']);
+});
+ok('the calendars follow the plan one way, only change when it does, and reach no device', () => {
+  const s = DEMO.store(), k = fill(s, DEMO.FAMILY), cals = {}, locked = f => f(s); let n = 0, adds = 0, lists = 0, broken = '';
+  const google = { make: name => { const id = 'c' + ++n; cals[id] = { name, ev: [] }; return id; }, open: id => ({ list: () => { lists++; if (id === broken) throw new Error('gone'); return cals[id].ev.slice(); }, add: x => { adds++; cals[id].ev.push({ ...x, id: 'e' + ++n }); }, remove: e => { cals[id].ev = cals[id].ev.filter(x => x.id !== e); } }) };
+  const day = '2027-01-04', plan = () => Object.fromEntries(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(d => [d, s.docs['days/' + d].data])), bare = id => cals[id].ev.map(({ id, ...x }) => x).sort((a, b) => (a.s + a.t).localeCompare(b.s + b.t));
+  const err = console.error; console.error = () => {};
+  try {
+    assert.deepEqual(followPlan(locked, google, day), []); assert.equal(n, 0); // nothing until it is started
+    startRoutines(locked, google, p => p.owner); startRoutines(locked, google, p => p.owner); assert.equal(Object.keys(cals).length, 1);
+    const mine = Object.keys(cals)[0]; followPlan(locked, google, day); assert(bare(mine).length > 40); assert.deepEqual(bare(mine), routineEvents(plan(), 'T', day));
+    const a = adds, l = lists; followPlan(locked, google, day); assert.equal(adds, a); assert.equal(lists, l);
+    s.docs['days/tue'].data.cards.find(c => c.w === 'T').t = 'Renamed'; cals[mine].ev.push({ id: 'typed', s: day + 'T03:00:00', e: day + 'T04:00:00', t: 'Typed here' });
+    followPlan(locked, google, day); assert.equal(adds, a + 1); assert.deepEqual(bare(mine), routineEvents(plan(), 'T', day));
+    followPlan(locked, google, '2027-01-05'); assert(bare(mine).every(x => x.s >= '2027-01-05')); assert(bare(mine).some(x => x.s.startsWith('2027-01-11')));
+    startRoutines(locked, google, () => true); assert.equal(Object.keys(cals).length, 4); broken = mine; assert.deepEqual(followPlan(locked, google, '2027-01-06'), ['T']);
+    const kid = s.docs.routines.data.E.cal; assert.deepEqual(bare(kid), routineEvents(plan(), 'E', '2027-01-06')); broken = ''; assert.deepEqual(followPlan(locked, google, '2027-01-06'), []); assert.deepEqual(bare(mine), routineEvents(plan(), 'T', '2027-01-06'));
+    const out = handle({ k, op: 'sync', put: [{ doc: 'routines', data: {}, v: 9 }] }, s); assert.equal(out.docs.routines, undefined); assert.deepEqual(out.refused, ['routines']); assert(!JSON.stringify(out).includes(kid + '"'));
+    const was = s.docs['days/wed'], before = JSON.stringify(cals); delete s.docs['days/wed']; assert.throws(() => followPlan(locked, google, '2027-01-07')); assert.equal(JSON.stringify(cals), before); s.docs['days/wed'] = was;
+  } finally { console.error = err; }
+});
+
 (async () => {
   const device = k => {
     const cx = { console, setTimeout, clearTimeout, setInterval() {}, document: { addEventListener() {}, hidden: false }, addEventListener() {}, localStorage: { setItem() {}, getItem: () => null, removeItem() {} } }; cx.window = cx;
