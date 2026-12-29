@@ -62,3 +62,4 @@ form>textarea{margin:8px 0}.chips+.list,.chips+h2{margin-top:14px}
 /* On an iPhone Home Screen app the status bar can sit over the page, so leave room for it. */
 #frames{padding-top:env(safe-area-inset-top);background:var(--fh,#23275a)}
 @media(display-mode:standalone) and (max-width:500px){#top .in{padding-top:max(70px,calc(16px + env(safe-area-inset-top)))}#frames{padding-top:max(54px,env(safe-area-inset-top))}}
+#newer{position:fixed;z-index:30;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 20px);background:#23275a;color:#fff;border-radius:16px;padding:8px 8px 8px 16px;box-shadow:0 8px 26px #0006}#newer[hidden]{display:none}#newer button{min-height:44px;border:0;border-radius:10px;padding:0 16px;background:#ffd34d;color:#1f2347;font-weight:700}
