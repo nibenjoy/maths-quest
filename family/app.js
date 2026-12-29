@@ -22,22 +22,9 @@ let toastT; const toast = t => { clearTimeout(toastT); $('#toast').textContent =
 /* ---------- Today ---------- */
 const sun = f => { const a = Math.PI * (1 - f), x = 190 + 150 * Math.cos(a), y = 106 - 72 * Math.sin(a); return `<svg viewBox="0 0 380 118" aria-hidden="true"><path d="M40 106A150 72 0 0 1 340 106" fill="none" stroke="#1f2347" stroke-width="3" stroke-dasharray="1 11" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="24" fill="#fff"/><circle cx="${x}" cy="${y}" r="17" fill="#e8502f"/></svg><svg class="hill" viewBox="0 0 380 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V20Q60 0 130 16T270 14T380 18V34Z" fill="#23275a"/></svg>`; };
 const when = e => { const n = Math.round((parse(e.d) - parse(key(new Date()))) / 864e5); return `${n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : nice(parse(e.d), n < 7 ? { weekday: 'long' } : { weekday: 'short', day: 'numeric', month: 'short' })}${e.t ? `, ${hr(+e.t.slice(0, 2), +e.t.slice(3))} ${+e.t.slice(0, 2) < 12 ? 'am' : 'pm'}` : ''}`; };
-// One hour in the order the Week page shows it. Keep this the same as inCell in week/week.js.
-function hourOrder(cards) {
-  const ids = F.people.map(p => p.id), rank = c => (c.w.length > 1 ? 10 : 0) + ids.indexOf(c.w[0]), out = cards.filter(c => c.p != null).sort((a, b) => a.p - b.p);
-  for (const c of cards.filter(c => c.p == null).sort((a, b) => rank(a) - rank(b) || a.o - b.o)) {
-    let k = out.length;
-    while (k && rank(out[k - 1]) > rank(c)) k--;
-    out.splice(k, 0, c);
-  }
-  return out;
-}
-// One person's day in order. A task without an exact time follows the one planned before it. Work, school or sleep over several hours shows once.
+// One person's day, in the order the Week page shows. Work, school or sleep over several hours shows once.
 function routine(cards, id) {
-  return [...new Set(cards.map(c => c.h))].sort((a, b) => a - b).flatMap(h => {
-    let at = -1;
-    return hourOrder(cards.filter(c => c.h === h)).filter(c => c.w.includes(id)).map(c => ({ c, at: at = c.a ?? at })).sort((x, y) => x.at - y.at).map(x => x.c);
-  })
+  return [...new Set(cards.map(c => c.h))].sort((a, b) => a - b).flatMap(h => F.order(cards.filter(c => c.h === h))).filter(c => c.w.includes(id))
     .filter((c, i, l) => !(c.k === 'rest' && l[i - 1]?.k === 'rest' && l[i - 1].t === c.t));
 }
 function today() {

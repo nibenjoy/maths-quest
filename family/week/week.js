@@ -5,9 +5,7 @@ const H=[...Array(17)].map((_,i)=>i+5),MENU={7:['b','Breakfast'],12:['l','Lunch'
 const hn=h=>(h%12||12)+(h<12?' am':' pm'),tm=c=>c.a==null?'':(c.h%12||12)+':'+String(c.a).padStart(2,'0');
 let day={},start={},ready=false,sel=null,undo=[],redo=[],cur=(new Date().getDay()+6)%7,only='',dirty=new Set(),editing=null;
 const all=()=>D.flatMap(d=>day[d]?.cards.map(c=>({d,c}))||[]),find=i=>all().find(x=>x.c.i===i);
-const rank=c=>c.w.length>1?10+P.indexOf(c.w[0]):P.indexOf(c.w),inCell=(d,h)=>{const l=day[d].cards.filter(c=>c.h===h).sort((a,b)=>rank(a)-rank(b)||a.o-b.o),out=l.filter(c=>c.p!=null).sort((a,b)=>a.p-b.p);
- // Default order is by person. Cards placed by hand (p) keep their place, and any other card joins its person's group.
- if(!out.length)return l;for(const c of l)if(c.p==null){let k=out.length;while(k&&rank(out[k-1])>rank(c))k--;out.splice(k,0,c)}return out};
+const inCell=(d,h)=>F.order(day[d].cards.filter(c=>c.h===h));
 const say=t=>$('state').textContent=t,nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const sortW=w=>[...P].filter(p=>w.includes(p)).join('');
@@ -44,7 +42,7 @@ function btn(){$('undo').disabled=!undo.length;$('redo').disabled=!redo.length}
 $('undo').onclick=()=>{const c=undo.pop();if(c){redo.push(c);put([...c].reverse(),'b');btn()}};$('redo').onclick=()=>{const c=redo.pop();if(c){undo.push(c);put(c,'a');btn()}};
 const chg=(x,d,n)=>({i:x.c.i,b:[x.d,{...x.c}],a:[d,{...x.c,...n}]});
 const end=(d,h)=>Math.max(0,...day[d].cards.filter(c=>c.h===h).map(c=>c.o))+1;
-function move(i,d,h,before){const x=find(i);if(!x)return;if(x.d===d&&x.c.h===h){if(before===i)return;const l=inCell(d,h),from=l.findIndex(c=>c.i===i),to=before?l.findIndex(c=>c.i===before):l.length-1;if(to<0||to===from)return;const [m]=l.splice(from,1);l.splice(to,0,m);run(l.map((c,k)=>({c,k})).filter(({c,k})=>c.p!==k).map(({c,k})=>chg({d,c},d,{p:k})));return}
+function move(i,d,h,before){const x=find(i);if(!x)return;if(x.d===d&&x.c.h===h){if(before===i)return;const l=inCell(d,h),from=l.findIndex(c=>c.i===i),to=before?l.findIndex(c=>c.i===before):l.length-1;if(to<0||to===from)return;const [m]=l.splice(from,1);l.splice(to,0,m);run(l.map((c,k)=>({c,k})).filter(({c,k})=>c.p!==k).map(({c,k})=>chg({d,c},d,{p:k})));if(x.c.a!=null&&inCell(d,h).findIndex(c=>c.i===i)!==to)say('Tasks with a time stay in time order. Change its time to move it');return}
  let o=end(d,h);if(before&&before!==i){const y=find(before)?.c;if(y&&y.w===x.c.w){const l=inCell(d,h).filter(c=>c.w===y.w&&c.i!==i),n=l.findIndex(c=>c.i===before);o=n?(l[n-1].o+y.o)/2:y.o-1}}
  const n={h,o,p:null};if(h!==x.c.h)n.a=null;const y={d:x.d,c:{...x.c}};run([chg(x,d,n)]);if(d===y.d&&h!==y.c.h)follow(y,{h,a:null,p:null})}
 function give(i,w){const x=find(i);if(sel)pick(null);if(x&&x.c.w!==w){const y={d:x.d,c:{...x.c}};run([chg(x,x.d,{w})]);follow(y,{w})}}
@@ -84,7 +82,7 @@ $('grid').addEventListener('click',e=>{if(skip||!CAN||!ready)return;const c=e.ta
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.target.matches('input,select'))return;if(e.key==='Escape'){if(g)drop(false);else pick(null)}else if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();del(sel)}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}else if(e.ctrlKey&&e.key==='y'){e.preventDefault();$('redo').click()}});
 
 const opt=(v,t)=>{const o=el('option','',t);o.value=v;return o};
-$('ed2').append(...D.map((d,i)=>opt(d,DN[i])));$('eh').append(...H.map(h=>opt(h,hn(h))));$('ea').append(opt('','None'),...[...Array(12)].map((_,i)=>opt(i*5,i*5+' past')));
+$('ed2').append(...D.map((d,i)=>opt(d,DN[i])));$('eh').append(...H.map(h=>opt(h,hn(h))));
 $('ew').append(...[...P].map(p=>{const l=el('label','n'+p),c=el('input');c.type='checkbox';c.id='w'+p;l.append(c,NM[p]);return l}));
 function fill(v){$('et').value=v.t;for(const p of P)$('w'+p).checked=v.w.includes(p);$('ed2').value=v.d;$('eh').value=v.h;$('ea').value=v.a??'';$('em').value=v.m;$('ek').value=v.k;$('ef').value=v.f||1}
 function read(){const w=[...P].filter(p=>$('w'+p).checked).join('');if(!w){say('Choose at least one person');$('w'+P[0]).focus();return}if(!$('edf').reportValidity())return;const t=$('et').value.trim();if(!t)return;return{d:$('ed2').value,n:{t,w,h:+$('eh').value,a:$('ea').value===''?null:+$('ea').value,m:+$('em').value,k:$('ek').value,f:+$('ef').value}}}
