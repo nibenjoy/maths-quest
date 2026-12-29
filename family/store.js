@@ -119,6 +119,19 @@ const Family = (() => {
     },
     edit(name, empty, change, from) { const d = F.get(name) || empty; change(d); F.set(name, d, from); },
     newId: () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    // One hour's tasks in order, for Week, Today and the printed page. Tasks go by person, then tasks for several people.
+    // Cards placed by hand (p) keep their place, and any other card joins its person's group. Tasks with an exact time (a)
+    // then swap among themselves into time order, so a task without a time stays where it was put.
+    order(cards) {
+      const ids = D.people.map(p => p.id), rank = c => (c.w.length > 1 ? 10 : 0) + ids.indexOf(c.w[0]), out = cards.filter(c => c.p != null).sort((a, b) => a.p - b.p);
+      for (const c of cards.filter(c => c.p == null).sort((a, b) => rank(a) - rank(b) || a.o - b.o)) {
+        let k = out.length;
+        if (out.some(x => x.p != null)) while (k && rank(out[k - 1]) > rank(c)) k--;
+        out.splice(k, 0, c);
+      }
+      const timed = out.filter(c => c.a != null).sort((a, b) => a.a - b.a);
+      return out.map(c => c.a != null ? timed.shift() : c);
+    },
     addShop(item) { F.edit('shop', { items: [] }, s => s.items.push({ id: 's' + F.newId(), by: D.me.id, at: Date.now(), ...item })); },
     on(f) { watchers.add(f); }, off(f) { watchers.delete(f); },
     sync, call, forget, merge,
