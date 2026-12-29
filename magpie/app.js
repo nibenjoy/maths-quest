@@ -107,6 +107,22 @@ function wordsView() {
 }
 
 /* ---------- news ---------- */
+// Each story can have a recording (record.py). Nothing plays until the reader asks.
+const player = new Audio(); let playing = null, failed = null;
+player.preload = 'none';
+const canHear = s => /^audio\/[\w-]+\.mp3$/.test(s.audio || '');
+const label = f => failed === f ? 'Could not play. Try again' : playing === f ? 'Stop reading' : 'Read it to me';
+const relabel = () => document.querySelectorAll('[data-story]').forEach(b => { b.textContent = label(b.dataset.story); });
+function hush() { playing = null; player.pause(); relabel(); }
+function readStory(f) {
+  failed = null;
+  if (playing === f) return hush();
+  playing = f; player.src = f; relabel();
+  player.play().catch(e => { if (playing === f && e.name !== 'AbortError') { failed = f; hush(); } });
+}
+player.addEventListener('ended', hush);
+// Inside the family app, stop when another tab is opened.
+player.addEventListener('timeupdate', () => { if (playing && window.frameElement?.hidden) hush(); });
 const sourceLink = s => { const u = safeUrl(s.url), n = esc(s.name); return `${u ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n}</a>` : n} (${esc(parse(s.date).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))})`; };
 // Editions used to have some headline-only items, so a story without a body still shows safely.
 function storyView(s, id, read) {
@@ -117,7 +133,7 @@ function storyView(s, id, read) {
     <p><b>Why it matters:</b> ${esc(s.why)}</p>
     <dl>${s.words.map(g => `<div><dt>${esc(g.w)}:</dt> <dd>${esc(g.m)}</dd></div>`).join('')}</dl>
     <p class="ask">Talk about it: ${esc(s.ask)}</p></div>
-    <div class="row">${read.includes(id) ? '<button disabled>Done</button>' : `<button class="main" data-read="${id}">I have read this</button>`}</div>
+    <div class="row">${read.includes(id) ? '<button disabled>Done</button>' : `<button class="main" data-read="${id}">I have read this</button>`}${canHear(s) ? `<button data-story="${esc(s.audio)}">${label(s.audio)}</button>` : ''}</div>
     ${src}</article>`;
 }
 // At about 170 words a minute, a steady pace for a 12 year old.
@@ -198,7 +214,7 @@ function nestView() {
 /* ---------- drawing and taps ---------- */
 function draw() { frame(); $('#main').innerHTML = { words: wordsView, news: newsView, quiz: quizView, nest: nestView }[tab](); }
 function go(t) {
-  tab = t; if (canSpeak) speechSynthesis.cancel();
+  tab = t; if (canSpeak) speechSynthesis.cancel(); hush();
   if (t === 'words') shown = today;
   draw();
   const top = $('header').offsetHeight; if (scrollY > top) scrollTo(0, top);
@@ -214,9 +230,10 @@ document.addEventListener('click', e => {
     const h = day(shown).heard;
     if (!h.includes(w)) { h.push(w); save(); frame(); }
   }
+  else if (d.story) readStory(d.story);
   else if (d.listen) speak(d.listen, 0.8);
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
-  else if (d.ed) { edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
+  else if (d.ed) { hush(); edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
   else if ('copy' in d) { const o = $('#mout'), show = () => { o.hidden = false; o.value = toCode(); o.select(); }; navigator.clipboard ? navigator.clipboard.writeText(toCode()).then(() => { b.textContent = 'Copied'; }, show) : show(); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }

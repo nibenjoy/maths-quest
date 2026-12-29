@@ -1,6 +1,6 @@
 // Run before publishing: node magpie/check.js [YYYY-MM-DD]
 // With a date, the newest edition must be for that date.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { START, WORDS } = require('./words.js');
 const bad = [], need = (ok, msg) => { if (!ok) bad.push(msg); };
 const SOURCES = ['abc.net.au', 'csiro.au', 'nasa.gov', 'australian.museum', 'bom.gov.au', 'sbs.com.au', 'bbc.com', 'bbc.co.uk', 'theconversation.com',
@@ -25,9 +25,10 @@ need(editions.length >= 1 && editions.length <= 7, 'news: keep 1 to 7 editions')
 editions.forEach((e, i) => {
   need(isDate(e.date), `edition ${e.date}: date`);
   need(!i || e.date < editions[i - 1].date, `edition ${e.date}: newest first, one a day`);
-  // Eight full stories in a balanced mix. A note to the reader is needed to go over the hard news limit.
+  // Six full stories in a balanced mix (eight up to 29 December 2026). A note to the reader is needed to go over the hard news limit.
+  const half = e.date < '2026-12-30' ? 4 : 3, most = half === 4 ? 1100 : 850;
   const count = f => e.stories.filter(f).length, first = e.stories[0], last = e.stories[e.stories.length - 1];
-  need(e.stories.every((s, j) => s.section === (j < 4 ? 'Australia' : 'World')) && e.stories.length === 8, `edition ${e.date}: four Australia, then four World`);
+  need(e.stories.every((s, j) => s.section === (j < half ? 'Australia' : 'World')) && e.stories.length === half * 2, `edition ${e.date}: ${half} Australia, then ${half} World`);
   need(e.stories.every(s => s.body), `edition ${e.date}: every item needs its full story`);
   need(e.stories.every(s => ['good', 'interesting', 'hard'].includes(s.tone)), `edition ${e.date}: tone of each story`);
   need(first.tone !== 'hard' && last.tone === 'good', `edition ${e.date}: start light, finish on good news`);
@@ -35,8 +36,8 @@ editions.forEach((e, i) => {
   need(count(s => s.tone === 'good') >= (e.note ? 2 : 3), `edition ${e.date}: not enough good news`);
   need(e.note || count(s => s.tone === 'hard') <= 2, `edition ${e.date}: too much hard news without a note`);
   const words = e.stories.map(s => [s.title, ...(s.body || []), s.why || ''].join(' ')).join(' ').split(/\s+/).length;
-  need(words <= 1100, `edition ${e.date}: ${words} words is too long, keep each story short`);
-  e.stories.forEach(s => {
+  need(words <= most, `edition ${e.date}: ${words} words is too long, keep each story short`);
+  e.stories.forEach((s, j) => {
     const at = `${e.date} "${s.title}"`;
     text(s.title, 150, `${at} headline`);
     if (s.body) {
@@ -45,6 +46,11 @@ editions.forEach((e, i) => {
       s.body.forEach(p => text(p, 420, `${at} paragraph`));
       need(s.words.length >= 1 && s.words.length <= 3, `${at}: 1 to 3 explained words`);
       s.words.forEach(g => { text(g.w, 30, `${at} word`); text(g.m, 100, `${at} meaning`); need(s.body.join(' ').toLowerCase().includes(g.w), `${at}: "${g.w}" is not in the story`); });
+    }
+    if (s.audio) { // optional, but it must match the story word for word
+      const code = crypto.createHash('sha256').update([s.title, ...s.body, s.why].join('\n')).digest('hex').slice(0, 8);
+      need(s.audio === `audio/${e.date}-${j}-${code}.mp3`, `${at}: changed since it was recorded, run record.py again`);
+      need(fs.existsSync(path.join(__dirname, s.audio)), `${at}: recording is missing`);
     }
     need(s.also, `${at}: needs a second source`);
     [s.source, s.also].filter(Boolean).forEach(o => {
