@@ -9,15 +9,15 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=9', '#2b2f77'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], meals: ['Meals', '#b8321f', '#fff'],
-  learn: ['Words and news', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
-  health: ['Health', '#1b6a63', '#fff'], info: ['Family info', '#8fd0ea', '#12253a'], devices: ['Devices', '#23275a', '#fff'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=10', '#2b2f77'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], meals: ['Meals', '#b8321f', '#fff'],
+  learn: ['News', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
+  health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
-const OWNER = ['week', 'devices'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner), framed = t => TABS[t][1].includes('/');
+const OWNER = ['week', 'info'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner), framed = t => TABS[t][1].includes('/');
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'BF', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
 
-let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, wish: { n: '', g: 'Groceries', price: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, day: null, access: null, link: null }, pending = false;
+let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, wish: { n: '', g: 'Groceries', price: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, rule: { n: '' }, day: null, access: null, link: null }, pending = false;
 const parentMe = () => !F.me.kid, kids = () => F.people.filter(p => p.kid), color = id => `c${Math.max(0, F.people.findIndex(p => p.id === id)) % 4}`;
 const names = w => F.people.length === w.length ? 'Everyone' : F.people.filter(p => w.includes(p.id)).map(p => p.name).join(' and ');
 const tick = (on, act, label, off) => `<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="${esc(label)}" id="${esc(act.replace(/\W/g, '-'))}" data-do="${esc(act)}"${off ? ' disabled' : ''}></button>`;
@@ -53,7 +53,7 @@ function today() {
 function shortcuts() {
   const id = F.me.id, w = F.get('words/' + id)?.days?.[key(new Date())] || {}, n = Math.min(3, w.heard?.length || 0), logged = (F.get('learnt/' + id)?.items || []).filter(x => x.day === key(new Date())).length, wrote = F.get('diary/' + id)?.days?.[key(new Date())], left = kids().flatMap(toPractise).length;
   const card = (tab, t, s) => `<button data-do="tab:${tab}"><b>${t}</b><span class="soft">${s}</span></button>`;
-  return `<div class="short">${card('learn', 'Daily words', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'Three new today')}${F.me.kid ? card('journal', 'What I learnt', logged ? `${logged} added today` : 'Add today\'s lessons') : card('journal', 'Practice list', left ? `${left} to practise` : 'All practised')}${card('diary', 'My day', wrote ? 'Written today' : 'Write about today')}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
+  return `<div class="short">${card('learn', 'News', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'And three new words')}${F.me.kid ? card('journal', 'What I learnt', logged ? `${logged} added today` : 'Add today\'s lessons') : card('journal', 'Practice list', left ? `${left} to practise` : 'All practised')}${card('diary', 'My day', wrote ? 'Written today' : 'Write about today')}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
 }
 
 /* ---------- Journal: what the children learnt, and each person's own day ---------- */
@@ -120,21 +120,33 @@ function meals() {
 }
 // A cell grows with its words, so nothing is cut off.
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 3 + 'px'; };
-const growAll = () => document.querySelectorAll('.mtable textarea').forEach(grow);
+const growAll = () => document.querySelectorAll('.mtable textarea,.rules textarea').forEach(grow);
 addEventListener('resize', growAll);
 document.fonts?.ready.then(growAll);
 
-/* ---------- Info ---------- */
+/* ---------- Rules: short points kept as the "rules" section of info. The owner changes them, everyone reads them ---------- */
+const RULES = { id: 'rules', title: 'House rules', text: '' }, rulesNow = () => (F.get('info')?.sections.find(x => x.id === 'rules')?.text || '').split('\n').map(x => x.trim()).filter(Boolean);
+const setRules = (f, from) => F.edit('info', { sections: [] }, d => { let x = d.sections.find(x => x.id === 'rules'); if (!x) d.sections.push(x = { ...RULES }); x.text = f(rulesNow()).filter(Boolean).join('\n'); }, from);
+const oneLine = t => t.replace(/\s+/g, ' ').trim();
+function rules() {
+  const l = rulesNow(), own = F.me.owner;
+  return { t: 'Rules', s: 'What we all agree to at home.', b: `${l.length ? `<ul class="rules">${l.map((t, i) => own ? `<li><textarea id="ru-${i}" data-rule="${i}" rows="1" maxlength="140" aria-label="Rule ${i + 1}" enterkeyhint="done">${esc(t)}</textarea><button data-do="delrule:${i}" aria-label="Delete ${esc(t)}">Delete</button></li>` : `<li><span>${linked(t)}</span></li>`).join('')}</ul>` : '<p class="note">No rules yet.</p>'}
+    ${own ? `<form data-form="rule" class="add" style="margin-top:16px"><div class="wide"><input id="ru-n" name="n" maxlength="140" autocomplete="off" placeholder="Add a short rule" aria-label="New rule" value="${esc(V.rule.n)}"><button class="go">Add</button></div></form><p class="soft" style="margin-top:12px">Tap a rule to change it. Everyone reads these, and only you can change them.</p>` : ''}` };
+}
+
+/* ---------- Info: the owner's settings and notes ---------- */
 const linked = t => esc(t).replace(/(^|\s)(\+?\d[\d ]{6,}\d|000)(?=\s|$|\.)/g, (_, a, n) => `${a}<a href="tel:${n.replace(/ /g, '')}">${n}</a>`);
 // Lines such as "Morning: 7:52" become a small table. Anything else stays as written.
 const prose = t => { const l = t.split('\n').filter(x => x.trim()), kv = l.map(x => /^([^:]{1,30}): (.+)$/.exec(x)); return l.length && kv.every(Boolean) ? `<dl class="facts">${kv.map(m => `<dt>${esc(m[1])}</dt><dd>${linked(m[2])}</dd>`).join('')}</dl>` : `<p class="free">${linked(t)}</p>`; };
 function info() {
-  const s = F.get('info')?.sections || [];
-  return { t: 'Family info', s: 'The things we all look up.', b: `${s.map(x => `<h2>${esc(x.title)}</h2>${prose(x.text)}${parentMe() ? `<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>` : ''}`).join('') || '<p class="note">Nothing here yet.</p>'}${parentMe() ? '<div class="row" style="margin-top:24px"><button data-do="section:">Add a section</button></div>' : ''}` };
+  const s = (F.get('info')?.sections || []).filter(x => x.id !== 'rules');
+  return { t: 'Info', s: 'Settings and notes. Only you have this page.', b: `<div class="cols even"><section><h2>Devices</h2>${devices()}</section><section><h2>Notes</h2>${s.map(x => `<h3>${esc(x.title)}</h3>${prose(x.text)}<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>`).join('') || '<p class="note">Nothing here yet.</p>'}<div class="row" style="margin-top:20px"><button data-do="section:">Add a note</button></div>${F.store >= 4 ? '' : `<p class="note">${OPEN}</p>`}</section></div>` };
 }
+// Before store version 4 the script still sends the notes to every device, though the app shows them to the owner alone.
+const OPEN = 'Keep anything private out of these notes until the store script is updated. Until then a copy also sits, unseen, on the other phones.';
 function sectionForm(id) {
   const s = F.get('info')?.sections.find(x => x.id === id) || { title: '', text: '' };
-  dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this section' : 'New section'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Everyone in the family can read this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
+  dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this note' : 'New note'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Only you see this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
 }
 
 /* ---------- Health: height, weight and BMI. The store keeps it as growth/ ---------- */
@@ -176,11 +188,11 @@ function measureForm() {
 const appAddress = () => location.href.split('#')[0], linkFor = k => `${appAddress()}#j=${F.link.id}.${k}`;
 function devices() {
   const when = t => t ? new Date(t).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : 'not yet';
-  return { t: 'Devices', s: 'Each phone and iPad has its own private link.', b: `${V.link ? `<div class="note" style="margin-top:0"><b>${esc(V.link.name)}'s new link</b><p>Send it only to ${esc(V.link.name)}. Anyone holding it can open the app as ${esc(V.link.name)}.</p><textarea id="newlink" readonly rows="3" aria-label="The new link">${esc(V.link.url)}</textarea><div class="row" style="margin-top:10px"><button class="go" data-do="sharelink">Send the link</button><button data-do="hidelink">Done</button></div></div>` : ''}
-    ${!V.access ? '<p>Loading the list...</p>' : V.access.map(p => `<h2>${esc(p.name)}</h2><ul class="list">${p.devices.map((d, i) => `<li><div>Device ${i + 1}${d.here ? ' (this one)' : ''}<div class="soft">Link made ${when(d.made)}, last used ${when(d.seen)}</div></div>${d.here ? '' : `<button class="bad" data-do="revoke:${p.id}.${d.id}" aria-label="Remove ${esc(p.name)}'s device ${i + 1}">Remove</button>`}</li>`).join('') || '<li class="soft">No device yet.</li>'}</ul><div class="row"><button id="inv-${p.id}" data-do="invite:${p.id}">Make a link for ${esc(p.name)}</button></div>`).join('')}
-    <p class="note">If a phone or iPad is lost, remove it here. It loses access the next time it connects.</p>` };
+  return `<p class="soft">Each phone and iPad has its own private link.</p>${V.link ? `<div class="note" style="margin-top:0"><b>${esc(V.link.name)}'s new link</b><p>Send it only to ${esc(V.link.name)}. Anyone holding it can open the app as ${esc(V.link.name)}.</p><textarea id="newlink" readonly rows="3" aria-label="The new link">${esc(V.link.url)}</textarea><div class="row" style="margin-top:10px"><button class="go" data-do="sharelink">Send the link</button><button data-do="hidelink">Done</button></div></div>` : ''}
+    ${!V.access ? '<p>Loading the list...</p>' : V.access.map(p => `<h3>${esc(p.name)}</h3><ul class="list">${p.devices.map((d, i) => `<li><div>Device ${i + 1}${d.here ? ' (this one)' : ''}<div class="soft">Link made ${when(d.made)}, last used ${when(d.seen)}</div></div>${d.here ? '' : `<button class="bad" data-do="revoke:${p.id}.${d.id}" aria-label="Remove ${esc(p.name)}'s device ${i + 1}">Remove</button>`}</li>`).join('') || '<li class="soft">No device yet.</li>'}</ul><div class="row"><button id="inv-${p.id}" data-do="invite:${p.id}">Make a link for ${esc(p.name)}</button></div>`).join('')}
+    <p class="note">If a phone or iPad is lost, remove it here. It loses access the next time it connects.</p>`;
 }
-const owner = async (op, more) => { try { const r = await F.call(op, more); V.access = r.access; return r; } catch (e) { toast(SAY[e.message] || 'That did not work. Try again.'); } finally { if (V.tab === 'devices') draw(); } };
+const owner = async (op, more) => { try { const r = await F.call(op, more); V.access = r.access; return r; } catch (e) { toast(SAY[e.message] || 'That did not work. Try again.'); } finally { if (V.tab === 'info') draw(); } };
 
 /* ---------- opening the app on a device ---------- */
 const SAY = {
@@ -210,7 +222,7 @@ async function join(l) {
 }
 
 /* ---------- drawing ---------- */
-const VIEWS = { today, shopping, meals, info, health, devices, journal, ideas };
+const VIEWS = { today, shopping, meals, info, rules, health, journal, ideas };
 const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
 function notice() {
   const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
@@ -258,13 +270,15 @@ function panel(open) {
   if (open) ($('#nav [aria-current]') || $('#nav button'))?.focus({ preventScroll: true }); else if (was) $('#menu').focus({ preventScroll: true });
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('open')) panel(false); });
+document.addEventListener('change', e => { const i = e.target.dataset?.rule; if (i) { setRules(l => l.map((x, k) => k === +i ? oneLine(e.target.value) || x : x), changed); pending = true; } }); // drawn a moment later, so a tap on Delete still lands
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.rule && !e.isComposing) { e.preventDefault(); e.target.blur(); } });
 // Enter moves to the next box of the menu.
 document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.dataset?.menu || e.isComposing) return; e.preventDefault(); const l = [...document.querySelectorAll('[data-menu]')], n = l[l.indexOf(e.target) + 1]; if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } else e.target.blur(); });
 matchMedia('(min-width:760px)').addEventListener('change', () => panel(false));
 
 const act = {
   panel: () => panel(true), shut: () => panel(false), on: d => { V.on = d || null; draw(); },
-  tab: t => { const own = t === 'diary'; if (own) t = 'journal'; panel(false); V.day = V.on = null; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (own) $('#myday')?.scrollIntoView(); if (t === 'devices') { V.access = null; draw(); owner('access'); } },
+  tab: t => { const own = t === 'diary'; if (own) t = 'journal'; panel(false); V.day = V.on = null; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (own) $('#myday')?.scrollIntoView(); if (t === 'info') { V.access = null; draw(); owner('access'); } },
   who: id => { V.who = id; draw(); },
   task: id => F.edit('ticks/' + F.me.id, {}, t => { const now = key(new Date()), old = key(add(new Date(), -14)); for (const k of Object.keys(t)) if (k < old) delete t[k]; const d = t[now] ||= {}; if (d[id]) delete d[id]; else d[id] = Date.now(); }),
   shop: id => F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
@@ -279,6 +293,7 @@ const act = {
   clear: () => F.edit('shop', { items: [] }, s => { s.items = s.items.filter(x => !x.d); }),
   sendlist: () => { const l = F.get('shop').items.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => groupOf(x) === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.f) ? ` (${F.person(x.f).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
   section: sectionForm, measure: measureForm, close: () => $('#dlg').close(),
+  delrule: i => setRules(l => l.filter((_, k) => k !== +i)),
   delsection: id => { F.edit('info', { sections: [] }, s => { s.sections = s.sections.filter(x => x.id !== id); }); $('#dlg').close(); draw(); },
   invite: async id => { const r = await owner('invite', { id }); if (r?.key) { V.link = { name: F.person(id).name, url: linkFor(r.key) }; draw(); $('#page').scrollTop = 0; } },
   revoke: x => { const [id] = x.split('.'); dialog(`<h2>Remove this device?</h2><p>${esc(F.person(id).name)}'s device loses access. You can make a new link later.</p><div class="row"><button class="go" data-do="revoked:${esc(x)}">Remove it</button><button data-do="close">Cancel</button></div>`); },
@@ -292,12 +307,14 @@ async function share(text) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const s = b.dataset.do, i = s.indexOf(':'); act[i < 0 ? s : s.slice(0, i)](i < 0 ? undefined : s.slice(i + 1)); if (pending) draw(); });
 document.addEventListener('input', e => {
-  const t = e.target, keep = { shop: V.form, later: V.wish, learnt: V.learnt, idea: V.idea }[t.form?.dataset.form];
+  const t = e.target, keep = { shop: V.form, later: V.wish, learnt: V.learnt, idea: V.idea, rule: V.rule }[t.form?.dataset.form];
   if (keep) keep[t.name] = t.value;
+  if (t.dataset.rule) grow(t);
   if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.replace(/\s+/g, ' ').trim() }; }, changed); grow(t); }
   if (t.id === 'day-t') F.edit('diary/' + F.me.id, { days: {} }, d => { if (t.value.trim()) d.days[t.dataset.date] = t.value; else delete d.days[t.dataset.date]; }, changed); // no redraw: the words are already on the page
 });
 const forms = {
+  rule: () => { const n = oneLine(V.rule.n); if (!n) return; V.rule.n = ''; setRules(l => [...l, n]); },
   later: () => { const f = V.wish, n = f.n.trim(); if (!n) return; f.n = ''; const price = Number(f.price) || 0; f.price = ''; F.edit('later', { items: [] }, s => s.items.push({ id: 'w' + F.newId(), n, g: f.g, f: F.me.id, by: F.me.id, at: Date.now(), price })); },
   idea: () => { const f = V.idea, n = f.n.trim(); if (!n) return; f.n = ''; F.edit('ideas/' + F.me.id, { items: [] }, s => s.items.push({ id: 'i' + F.newId(), n, k: f.k, at: Date.now(), d: 0 })); },
   learnt: (f, v) => { if (!v.t) return; V.learnt = { s: v.s, t: '' }; F.edit('learnt/' + F.me.id, { items: [] }, s => s.items.push({ id: 'l' + F.newId(), day: v.day, s: v.s, t: v.t })); toast('Added'); },
@@ -312,7 +329,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=9'), load('server/Code.js?v=9')]).then(async () => {
+  Promise.all([load('demo.js?v=10'), load('server/Code.js?v=10')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);

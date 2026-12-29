@@ -4,7 +4,7 @@
  * There is no family data in this file. See README.md.
  * @OnlyCurrentDoc
  */
-var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 3; // STORE: the app checks it, so an older store never gets pages it cannot keep
+var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 4; // STORE: the app checks it, so an older store never gets pages it cannot keep
 
 /* ---------- the rules: plain code, so the tests and the demo run exactly this ---------- */
 
@@ -38,6 +38,7 @@ function mayWrite(me, name, all) {
   if (n.kind === 'shop' || n.kind === 'later') return true;
   if (n.kind === 'ticks' || n.kind === 'words' || n.kind === 'diary' || n.kind === 'ideas') return n.id === me.id;
   if (n.kind === 'learnt') return n.id === me.id && !!me.kid; // each child writes their own
+  if (n.kind === 'info') return !!me.owner;
   if (me.kid) return false;
   if (n.kind === 'practice') return isKid(all, n.id); // parents tick what has been practised
   return n.kind !== 'growth' || n.id === me.id || isKid(all, n.id);
@@ -54,6 +55,8 @@ function view(me, name, data, all) {
     mine.cards = ownCards(me, data.cards);
     return mine;
   }
+  // Of the notes, everyone else receives only the house rules.
+  if (n.kind === 'info' && !me.owner) return { sections: data.sections.filter(function (x) { return x.id === 'rules'; }) };
   if (n.kind === 'growth') {
     if (!me.kid) return n.id === me.id || isKid(all, n.id) ? data : null;
     // Children see their own height, never a weight.
