@@ -10,7 +10,7 @@ const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.to
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
   today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=13', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
-  learn: ['News', '../magpie/', '#ff8a66'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
+  learn: ['News', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
   health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
 const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
