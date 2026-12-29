@@ -145,6 +145,8 @@ const Family = (() => {
       const timed = out.filter(c => c.a != null).sort((a, b) => a.a - b.a);
       return out.map(c => c.a != null ? timed.shift() : c);
     },
+    // One meal in words, main then side. k: b, l, s or d.
+    dish: (menu, k) => [menu?.[k], menu?.[k + '2']].filter(Boolean).join(', '),
     addShop(item) { F.edit('shop', { items: [] }, s => s.items.push({ id: 's' + F.newId(), by: D.me.id, at: Date.now(), ...item })); },
     on(f) { watchers.add(f); }, off(f) { watchers.delete(f); },
     sync, call, forget, merge,

@@ -1,7 +1,7 @@
 // The week planner: one-hour rows, seven days, every task a card. Parents move cards; children look.
 {
 const $=i=>document.getElementById(i),F=parent.Family,P=F.people.map(p=>p.id).join(''),NM=Object.fromEntries(F.people.map(p=>[p.id,p.name])),KIDS=F.people.filter(p=>p.kid).map(p=>p.id),PAIR=KIDS.length===2?KIDS.join(''):'',CAN=F.can('days/mon'),OWN=F.all?'':F.me.id,SHOW=OWN||P,D=['mon','tue','wed','thu','fri','sat','sun'],DN=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-const H=[...Array(17)].map((_,i)=>i+5),MENU={7:['b','Breakfast'],12:['l','Lunch'],15:['s','Snack'],19:['d','Dinner']},FQ={2:'2nd week',4:'monthly'};
+const H=[...Array(17)].map((_,i)=>i+5),MENU={7:['b','Breakfast'],12:['l','Lunch'],15:['s','Snacks'],19:['d','Dinner']},FQ={2:'2nd week',4:'monthly'};
 const hn=h=>(h%12||12)+(h<12?' am':' pm'),tm=c=>c.a==null?'':(c.h%12||12)+':'+String(c.a).padStart(2,'0');
 let day={},start={},ready=false,sel=null,undo=[],redo=[],cur=(new Date().getDay()+6)%7,only=OWN,dirty=new Set(),editing=null;
 const all=()=>D.flatMap(d=>day[d]?.cards.map(c=>({d,c}))||[]),find=i=>all().find(x=>x.c.i===i);
@@ -18,9 +18,9 @@ function card(c){const e=el('button','card '+(c.w.length>1?'team':'n'+c.w)+' '+c
 function cell(d,h){const e=$('k'+d+h);if(!e)return;const put=e.lastElementChild;e.replaceChildren(...inCell(d,h).map(card),put);put.textContent=sel?'Place here':'+ Add';put.setAttribute('aria-label',(sel?'Place here, ':'Add task, ')+DN[D.indexOf(d)]+' '+hn(h))}
 function build(){const g=$('grid');g.replaceChildren(el('div','dh'));D.forEach((d,i)=>g.append(el('div','dh'+(i>4?' we':''),DN[i])));
  for(const h of H){g.append(el('div','hr',hn(h)));D.forEach((d,i)=>{const c=el('div','cell'+(i>4?' we':''));c.id='k'+d+h;c.dataset.d=d;c.dataset.h=h;const b=el('button','put');b.type='button';c.append(b);g.append(c)});
-  if(MENU[h]){g.append(el('div','hr mn','Menu'));D.forEach(d=>{const w=el('div','mc');w.dataset.md=d;const i=el('input','menu');i.id='m'+d+MENU[h][0];i.placeholder=MENU[h][1];i.setAttribute('aria-label',MENU[h][1]+' menu, '+DN[D.indexOf(d)]);i.maxLength=100;i.readOnly=!CAN;i.onchange=()=>setMenu(d,MENU[h][0],i.value.trim());w.append(i);g.append(w)})}}
+  if(MENU[h]){g.append(el('div','hr mn','Menu'));D.forEach(d=>{const w=el('div','mc');w.dataset.md=d;const i=el('input','menu');i.id='m'+d+MENU[h][0];i.placeholder=MENU[h][1];i.setAttribute('aria-label',MENU[h][1]+' menu, '+DN[D.indexOf(d)]);i.readOnly=true;i.title='Change this in Meals';w.append(i);g.append(w)})}}
  g.hidden=false;$('load').hidden=true;showDay();D.forEach(paint)}
-function paint(d){calSoon();H.forEach(h=>cell(d,h));for(const k in MENU){const i=$('m'+d+MENU[k][0]);if(i&&document.activeElement!==i)i.value=day[d].menu?.[MENU[k][0]]||''}}
+function paint(d){calSoon();H.forEach(h=>cell(d,h));for(const k in MENU){const i=$('m'+d+MENU[k][0]);if(i)i.value=F.dish(day[d].menu,MENU[k][0])}}
 function showDay(){document.querySelectorAll('.cell,.mc').forEach(e=>e.classList.toggle('show',(e.dataset.d||e.dataset.md)===D[cur]));$('days').replaceChildren(...D.map((d,i)=>{const b=el('button',i>4?'we':'',DN[i].slice(0,3));b.dataset.tab=i;b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;showDay();calSoon()};return b}))}
 const dur=m=>{m=Math.round(m);return (m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')||'0 min'};
 function totals(){const s={};for(const p of P){const j=all().filter(x=>x.c.k==='job'&&x.c.w.includes(p));s[p]={n:j.length,m:j.reduce((a,x)=>a+x.c.m/(x.c.f||1),0)}}
@@ -32,8 +32,8 @@ function dock(){const k=$('dock'),x=sel&&find(sel),r=$('tot').getBoundingClientR
  for(const [t,a,f] of [['Edit','',()=>edit(sel)],['Copy','copy',()=>copy(sel)],['Delete','del',()=>del(sel)],['Done','',()=>pick(null)]]){const b=el('button',a?'':'tapo'+(t==='Done'?' fin':''),t);if(a)b.dataset.act=a;b.onclick=f;k.append(b)}}
 function pick(i){sel=i;document.body.classList.toggle('pick',!!i);D.forEach(paint);if(i){dock();if(innerWidth<=760)document.querySelector('.card.sel')?.scrollIntoView({block:'center'})}}
 
-// Every change is a list of {i, b:[day,card]|null, a:[day,card]|null}, or a menu change, so undo touches only what changed.
-function put(ch,side){hush();const ds=new Set();for(const x of ch){if(x.menu){day[x.d].menu={...day[x.d].menu,[x.menu]:x[side]};ds.add(x.d);continue}
+// Every change is a list of {i, b:[day,card]|null, a:[day,card]|null}, so undo touches only what changed.
+function put(ch,side){hush();const ds=new Set();for(const x of ch){
   for(const d of D){const n=day[d].cards.findIndex(c=>c.i===x.i);if(n>=0){day[d].cards.splice(n,1);ds.add(d)}}
   const v=x[side];if(v){day[v[0]].cards.push({...v[1]});ds.add(v[0])}}
  for(const d of ds){dirty.add(d);paint(d)}totals();if(sel&&!find(sel))pick(null);save()}
@@ -48,10 +48,9 @@ function move(i,d,h,before){const x=find(i);if(!x)return;if(x.d===d&&x.c.h===h){
 function give(i,w){const x=find(i);if(sel)pick(null);if(x&&x.c.w!==w){const y={d:x.d,c:{...x.c}};run([chg(x,x.d,{w})]);follow(y,{w})}}
 function copy(i){const x=find(i);if(!x)return;const c={...x.c,i:nid(),o:x.c.o+.01};run([{i:c.i,b:null,a:[x.d,c]}]);pick(c.i);say('Copied. Now place the copy')}
 function del(i){const x=find(i);if(x){const y={d:x.d,c:{...x.c}};run([{i,b:[x.d,{...x.c}],a:null}]);follow(y,null)}}
-function setMenu(d,k,v){const b=day[d].menu?.[k]||'';if(b!==v)run([{menu:k,d,b,a:v}])}
 
 // The host page saves to the family store, keeps a copy on the device and tries again when offline.
-function save(){for(const d of dirty)F.set('days/'+d,{...F.get('days/'+d),cards:day[d].cards,menu:day[d].menu||{}},changed);dirty.clear();say('')}
+function save(){for(const d of dirty)F.set('days/'+d,{...F.get('days/'+d),cards:day[d].cards},changed);dirty.clear();say('')}
 
 // Mouse and pen drag at once. Touch drags after a short press, so a quick swipe still scrolls the page.
 let g=null,skip=false;const phone=()=>innerWidth<=760;
@@ -159,7 +158,7 @@ async function makePdf(){const doc=new jspdf.jsPDF({unit:'mm',format:'a3'}),ok=a
  D.forEach((d,i)=>{doc.setFillColor(...(i>4?[247,220,174]:[227,230,245]));doc.rect(X+i*W,18.6,W-.8,7.3,'F');doc.setTextColor(34,38,74);doc.setFontSize(12.5);doc.text(DN[i],X+i*W+W/2,23.7,{align:'center'})});
  let y=top;for(const r of rows){const rh=r.H+extra;doc.setFont(fam,'bold');doc.setFontSize(11);doc.setTextColor(34,38,74);doc.text(hn(r.h),5,y+3.9);
   r.c.forEach((ps,i)=>{doc.setFillColor(...(i>4?[255,246,228]:[245,246,251]));doc.rect(X+i*W,y,W-.8,rh,'F');let ty=y+.5+lh*.78;for(const p of ps){[...p.w].forEach((w,k)=>{doc.setFillColor(...col[w]);doc.circle(X+i*W+1.8+k*2,ty-lh*.27,.85,'F')});doc.setFont(fam,'normal');doc.setFontSize(fs);const c=p.w.length>1?[34,38,74]:col[p.w];doc.setTextColor(...(p.q?c.map(v=>Math.round(v+(255-v)*.35)):c));for(const s of p.l){doc.text(s,X+i*W+3.4+(p.w.length-1)*2,ty);ty+=lh}}});y+=rh+.7;
-  const m=MENU[r.h];if(m){doc.setFont(fam,'bold');doc.setFontSize(8.5);doc.setTextColor(138,90,0);doc.text('Menu',5,y+3.9);doc.setDrawColor(224,182,92);doc.setLineWidth(.3);D.forEach((d,i)=>{doc.setFillColor(255,253,246);doc.rect(X+i*W,y,W-.8,mh,'FD');const v=day[d].menu?.[m[0]];if(v){let z=9.5;doc.setFont(fam,'normal');doc.setFontSize(z);while(doc.getTextWidth(v)>W-3&&z>5)doc.setFontSize(z-=.3);doc.setTextColor(34,38,74);doc.text(tx(v),X+i*W+1.2,y+3.8)}});y+=mh+.7}}
+  const m=MENU[r.h];if(m){doc.setFont(fam,'bold');doc.setFontSize(8.5);doc.setTextColor(138,90,0);doc.text('Menu',5,y+3.9);doc.setDrawColor(224,182,92);doc.setLineWidth(.3);D.forEach((d,i)=>{doc.setFillColor(255,253,246);doc.rect(X+i*W,y,W-.8,mh,'FD');const v=F.dish(day[d].menu,m[0]);if(v){let z=9.5;doc.setFont(fam,'normal');doc.setFontSize(z);while(doc.getTextWidth(v)>W-3&&z>5)doc.setFontSize(z-=.3);doc.setTextColor(34,38,74);doc.text(tx(v),X+i*W+1.2,y+3.8)}});y+=mh+.7}}
  return{doc,fs}}
 // The PDF maker is large, so it loads only when asked for.
 const loadPdf=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=el('script');s.src='jspdf.js';s.onload=ok;s.onerror=no;document.head.append(s)});

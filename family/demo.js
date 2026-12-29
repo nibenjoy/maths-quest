@@ -12,7 +12,7 @@ const DEMO = (() => {
   const days = {};
   DAYS.forEach((d, n) => {
     const cards = [...DAILY, ...(n < 5 ? SCHOOL : WEEKEND)].map(([h, w, t, m, k = 'job', f = 1], i) => ({ i: `${d}${i}`, h, w, t, m, k, o: i, a: null, p: null, f }));
-    days[d] = { cards, menu: { b: n < 5 ? 'Porridge' : 'Pancakes', l: '', s: 'Fruit', d: DINNER[n], box_E: 'Wrap, apple, yoghurt', box_M: 'Pasta, grapes, crackers', pack_E: 'Library book', pack_M: 'Sports uniform' } };
+    days[d] = { cards, menu: { b: n < 5 ? 'Porridge' : 'Pancakes', b2: 'Fruit', l: 'Wraps', l2: 'Yoghurt', s: 'Crackers', s2: 'Cheese', d: DINNER[n], d2: 'Bread' } };
   });
   const item = (p, k, n, g, need, have, pic, size = '') => ({ id: `${p}.${k}`, p, n, g, need, have, pic, size, shop: '', note: '', w: 0, price: 0, o: false, x: false, t: 1 });
   const wardrobe = { people: [['p1', 'Tom', 'man', 'M'], ['p2', 'Grace', 'woman', '10'], ['p3', 'Ella', 'girl', '12'], ['p4', 'Max', 'boy', '14'], ['home', 'Home', 'home', '']].map(([id, name, kind, s]) => ({ id, name, kind, z: s ? [['Clothing', s]] : [], t: 1 })),
