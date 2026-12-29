@@ -35,7 +35,7 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 | Shopping list | Reads and changes | |
 | Clothes | Parents | Children's apps have no Clothes page. |
 | Words and quiz | Own only | |
-| What I learnt | Own only | Each child writes their own. The owner receives every child's and ticks what has been practised. |
+| What I learnt | Own only | Each child writes their own. Parents receive every child's and tick what has been practised. |
 | My day | Own only | Parents also read each other's and the children's, but only a day that was started with "can read this" on the page (`open` in the document). |
 | Ideas | Own only | The owner receives everyone's. |
 | Later list | Reads and adds | The app offers "Buy now" and "Delete" to parents and to whoever added the item. |
