@@ -35,8 +35,8 @@ function mayWrite(me, name, all) {
   if (n.kind === 'ticks' || n.kind === 'words' || n.kind === 'diary' || n.kind === 'ideas') return n.id === me.id;
   if (n.kind === 'learnt') return n.id === me.id && !!me.kid; // each child writes their own
   if (n.kind === 'info') return !!me.owner;
-  if (n.kind === 'practice') return !!me.owner && isKid(all, n.id); // ticks what has been practised
   if (me.kid) return false;
+  if (n.kind === 'practice') return isKid(all, n.id); // parents tick what has been practised
   return n.kind !== 'growth' || n.id === me.id || isKid(all, n.id);
 }
 
@@ -52,8 +52,9 @@ function view(me, name, data, all) {
     var open = {}; for (var day in data.days) if (data.open && data.open[day] === 1) open[day] = data.days[day];
     return { days: open };
   }
-  // The owner receives everyone's ticks, ideas and school notes. Others receive their own.
-  if (['ticks', 'ideas', 'learnt', 'practice'].indexOf(n.kind) >= 0) return seesAll(me) || n.id === me.id ? data : null;
+  // The owner receives everyone's ticks and ideas. Others receive their own. Parents also receive the children's school notes.
+  if (n.kind === 'ticks' || n.kind === 'ideas') return seesAll(me) || n.id === me.id ? data : null;
+  if (n.kind === 'learnt' || n.kind === 'practice') return !me.kid || n.id === me.id ? data : null;
   if (me.kid && (n.kind === 'growth' || n.kind === 'wardrobe')) return null; // the children's apps have no Health or Clothes page
   if ((n.kind === 'days' || n.kind === 'start') && !seesAll(me)) {
     var mine = {}; for (var f in data) mine[f] = data[f];
