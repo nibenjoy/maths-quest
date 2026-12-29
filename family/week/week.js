@@ -8,7 +8,7 @@ const all=()=>D.flatMap(d=>day[d]?.cards.map(c=>({d,c}))||[]),find=i=>all().find
 const inCell=(d,h)=>F.order(day[d].cards.filter(c=>c.h===h));
 const say=t=>$('state').textContent=t,nid=()=>'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // A task that starts later stays in the plan, with its first day beside it.
-const now=new Date(),TODAY=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),later=c=>F.waits(c,TODAY)?' (from '+new Date(c.from+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})+')':'';
+const now=new Date(),TODAY=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),later=c=>(F.waits(c,TODAY)?' (from '+new Date(c.from+'T12:00').toLocaleDateString('en-AU',{day:'numeric',month:'short'})+')':'')+(c.swap?' (every 2nd day '+clock(c.h*60+(c.a||0)+c.swap[1])+')':'');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const sortW=w=>[...P].filter(p=>w.includes(p)).join('');
 
