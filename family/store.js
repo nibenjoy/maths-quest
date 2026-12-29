@@ -97,7 +97,12 @@ const Family = (() => {
   }
   const quiet = () => sync().catch(() => {});
   const soon = () => { clearTimeout(timer); timer = setTimeout(quiet, 1200); };
-  function forget() { link = null; D = { me: null, people: [], docs: {} }; if (keep) for (const k of [KEY, LINK]) localStorage.removeItem(k); }
+  // An old tab whose link was replaced must not remove the new link that another tab has saved.
+  function forget() {
+    let other = false; try { const kept = JSON.parse(localStorage.getItem(LINK)); other = !!(kept && link && kept.key !== link.key); } catch { /* nothing kept */ }
+    link = null; D = { me: null, people: [], docs: {} };
+    if (keep && !other) for (const k of [KEY, LINK]) localStorage.removeItem(k);
+  }
 
   const NEW = ['learnt', 'practice', 'diary', 'ideas', 'later']; // kept only by store version 2 and up
   const F = {
