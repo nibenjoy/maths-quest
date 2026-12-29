@@ -1,5 +1,5 @@
 // Newest files when online, the last saved copy when offline. Family data is not kept here: store.js keeps it.
-const CACHE = 'family-v7', FILES = ['./', 'style.css?v=7', 'app.js?v=7', 'store.js?v=7', 'cdc.js?v=7', 'week/index.html?v=7', 'week/week.css?v=7', 'week/week.js?v=7', 'icon-180.png',
+const CACHE = 'family-v8', FILES = ['./', 'style.css?v=8', 'app.js?v=8', 'store.js?v=8', 'cdc.js?v=8', 'week/index.html?v=8', 'week/week.css?v=8', 'week/week.js?v=8', 'icon-180.png',
   'fonts/gabarito-latin-800-normal.woff2', 'fonts/atkinson-hyperlegible-latin-400-normal.woff2', 'fonts/atkinson-hyperlegible-latin-700-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('family-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

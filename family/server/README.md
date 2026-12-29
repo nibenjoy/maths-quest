@@ -13,14 +13,14 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 4. Run `setup`, approve the access, and copy the owner code from the log. Then delete the `Family` file.
 5. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Copy the address ending in `/exec`.
 6. Open the app, choose "Setting up the family for the first time", and enter the address and the owner code.
-7. In Info, Devices, make one link for each phone and iPad.
+7. In Devices, make one link for each phone and iPad.
 
 "Anyone" lets the address be reached without a Google sign-in, which the children do not have. Without a valid device link it answers nothing.
 
 ## Later
 
 - New version of `Code.js` (its `STORE` number goes up when the app needs it): paste it over `Code.gs`, save, then Deploy, Manage deployments, Edit, New version. The address stays the same.
-- Lost device: Info, Devices, Remove.
+- Lost device: Devices, Remove.
 - Every owner device lost: run `newOwnerCode` in the editor.
 - App release: raise `?v=` in `index.html`, `app.js` and `week/index.html`, and `CACHE` in `sw.js`.
 
@@ -28,8 +28,9 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 
 | | Everyone | Notes |
 |---|---|---|
-| Plan, ticks | Own only, with shared tasks | The owner receives everyone's. Parents change the plan. When a parent who receives only their own tasks saves, the store keeps everyone else's. This needs `STORE` 3: with an older script the app shows only a person's own tasks, but the device still holds the rest. |
-| Menu, info | Reads | Parents change them. |
+| Plan, ticks | Own only, with shared tasks | The owner receives everyone's, has the Week section, and in the app is the only one to change the plan. The script itself refuses children's changes to the plan and menu but would accept a parent's. When a parent who receives only their own tasks saves, the store keeps everyone else's. This needs `STORE` 3: with an older script the app shows only a person's own tasks, but the device still holds the rest. |
+| Menu | Reads | One week that repeats. In the app only the owner changes it, on the Meals page. |
+| Info | Reads | Parents change it. |
 | Shopping list | Reads and changes | |
 | Clothes | Reads | Parents change it. Children do not receive others' sizes or underwear counts. |
 | Words and quiz | Own only | |
@@ -37,6 +38,6 @@ The app is public code with no family data in it. Names, plans, sizes and measur
 | My day | Own only | Not even parents receive a child's in the app. The Google Sheet's owner could read it in the sheet, and the page says so. |
 | Ideas | Reads | Each person writes their own. |
 | Later list | Reads and adds | The app offers "Buy now" and "Delete" to parents and to whoever added the item. |
-| Growth | Own only | Children receive height only. Parents also see the children's, not each other's. |
+| Health (`growth/`) | Own only | Children receive height only. Parents also see the children's, not each other's. |
 
 `week/` includes jsPDF 2.5.1 (MIT) and the Fredoka font (SIL Open Font License), used for the A3 PDF.

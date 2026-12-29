@@ -12,17 +12,19 @@
 <!-- No web manifest on purpose: a Home Screen icon then opens the exact address it was added from, which carries the device's own link. -->
 <link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <title>Family</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <div id="demo" hidden></div>
-<div id="page"><header id="top"></header><p id="notice" role="status" hidden></p><main id="main" tabindex="-1"></main></div>
-<div id="frames" hidden><div id="sub" hidden></div></div>
+<div id="bar" hidden><button id="menu" data-do="panel" aria-controls="nav" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>Menu</button><b></b></div>
 <nav id="nav" aria-label="Sections" hidden></nav>
+<div id="page"><header id="top"></header><p id="notice" role="status" hidden></p><main id="main" tabindex="-1"></main></div>
+<div id="frames" hidden></div>
+<div id="shade" data-do="shut" hidden></div>
 <dialog id="dlg"></dialog><div id="toast" role="status"></div>
 <div id="newer" role="status" hidden><span>A new version of the app is ready.</span><button id="update">Open it</button></div>
-<script src="cdc.js?v=7"></script>
-<script src="store.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="cdc.js?v=8"></script>
+<script src="store.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>
