@@ -60,10 +60,11 @@ ok('sheet saves and reads long text', () => {
     F.demo(async r => { const out = JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))); net.answer?.(out); net.during?.(); net.during = null; if (net.down) throw new Error('unreachable'); return out; }, k); return [F, net];
   };
   const J = x => JSON.parse(JSON.stringify(x)), both = async (...l) => { for (const F of l) await F.sync(); for (const F of l) await F.sync(); };
-  const [T] = device(key.T), [G, gnet] = device(key.G), [E] = device(key.E); await both(T, G, E);
-  let gone; T.edit('days/tue', 0, d => { d.cards[0].t = 'Changed by Tom'; }); G.edit('days/tue', 0, d => { const c = d.cards.filter(c => c.w === 'G'); c[0].t = 'Changed by Grace'; d.menu.d = 'Soup'; d.cards = d.cards.filter(x => x !== c[1]); gone = c[1].i; });
-  T.addShop({ n: 'Rice', g: 'Groceries' }); E.addShop({ n: 'Glue', g: 'School' }); await both(T, G, E);
-  ok('edits on two devices are combined', () => { const d = J(T.get('days/tue')); assert.deepEqual(J(G.get('days/tue')).cards.map(c => c.i).sort(), d.cards.filter(c => c.w.includes('G')).map(c => c.i).sort()); assert.equal(d.cards[0].t, 'Changed by Tom'); assert(d.cards.some(c => c.t === 'Changed by Grace')); assert(d.cards.some(c => c.w === 'E')); assert.equal(d.menu.d, 'Soup'); assert(gone && !d.cards.some(c => c.i === gone)); const s = J(G.get('shop')).items.map(x => x.n); assert(s.includes('Rice') && s.includes('Glue')); });
+  const [T] = device(key.T), [G, gnet] = device(key.G), [E] = device(key.E), [T2] = device(handle({ k: key.T, op: 'invite', id: 'T' }, st).key); await both(T, T2, G, E);
+  let gone; T.edit('days/tue', 0, d => { d.cards[0].t = 'Changed by Tom'; }); T2.edit('days/tue', 0, d => { const c = d.cards.filter(c => c.w === 'G'); c[0].t = 'Changed on the laptop'; d.menu.d = 'Soup'; d.cards = d.cards.filter(x => x !== c[1]); gone = c[1].i; });
+  G.edit('days/tue', 0, d => { d.cards = []; d.menu = {}; }); // the app lets only the owner change the plan and the menu
+  T.addShop({ n: 'Rice', g: 'Groceries' }); E.addShop({ n: 'Glue', g: 'School' }); await both(T, T2, G, E);
+  ok('edits on two devices are combined', () => { const d = J(T.get('days/tue')); assert.deepEqual(J(G.get('days/tue')).cards.map(c => c.i).sort(), d.cards.filter(c => c.w.includes('G')).map(c => c.i).sort()); assert.equal(d.cards[0].t, 'Changed by Tom'); assert(d.cards.some(c => c.t === 'Changed on the laptop')); assert(d.cards.some(c => c.w === 'E')); assert.equal(d.menu.d, 'Soup'); assert(gone && !d.cards.some(c => c.i === gone)); const s = J(G.get('shop')).items.map(x => x.n); assert(s.includes('Rice') && s.includes('Glue')); });
   // The store saved it, but the answer never arrived.
   gnet.down = true; G.addShop({ n: 'Once', g: 'Home' }); await G.sync().catch(() => {}); gnet.down = false; await both(G, T);
   ok('a lost answer does not double or lose a change', () => assert.equal(J(T.get('shop')).items.filter(x => x.n === 'Once').length, 1));
@@ -74,7 +75,7 @@ ok('sheet saves and reads long text', () => {
   // A device that already holds the whole plan, from before the store sent only a person's own.
   const [O, onet] = device(call(owner, 'invite', { id: 'G' }).key), all = st.docs['days/wed'].data.cards;
   onet.answer = out => { out.store = 2; delete out.me.all; for (const n in st.docs) if (/^(days|start|ticks)/.test(n) && !out.saved[n]) out.docs[n] = J(st.docs[n]); };
-  await O.sync(); const held = J(O.get('days/wed')).cards.length, tick = !!O.get('ticks/E'); O.edit('days/wed', 0, d => { d.menu.d = 'Kept'; }); onet.answer = null; await O.sync();
+  await O.sync(); const held = J(O.get('days/wed')).cards.length, tick = !!O.get('ticks/E'); O.me.owner = true; O.edit('days/wed', 0, d => { d.menu.d = 'Kept'; }); O.me.owner = false; /* a change still waiting from an older app, which let any parent edit */ onet.answer = null; await O.sync();
   ok('a device that held everyone\'s plan drops it once the store is updated, and loses no change', () => {
     assert.equal(held, all.length); assert(tick); const c = J(O.get('days/wed')).cards; assert(c.length < held && c.every(x => x.w.includes('G'))); assert.equal(O.get('ticks/E'), undefined);
     assert.equal(st.docs['days/wed'].data.cards.length, all.length); assert.equal(st.docs['days/wed'].data.menu.d, 'Kept');

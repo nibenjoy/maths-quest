@@ -118,6 +118,7 @@ const Family = (() => {
       const [kind, id] = name.split('/');
       if (F.old && NEW.includes(kind)) return false;
       if (kind === 'shop' || kind === 'later') return true;
+      if (kind === 'days' || kind === 'start') return !!D.me.owner; // the plan and the menu
       if (['ticks', 'words', 'diary', 'ideas'].includes(kind)) return id === D.me.id;
       return kind === 'learnt' ? id === D.me.id && D.me.kid : !D.me.kid;
     },
