@@ -1,6 +1,215 @@
 {
  "editions": [
   {
+   "date": "2026-12-31",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "A small crew from New Caledonia looks set to win the Sydney to Hobart's biggest prize.",
+     "place": "Hobart, the capital of Tasmania",
+     "body": [
+      "The first boat into Hobart was Tribeca Loyal on Monday. The main prize, though, uses a handicap, which adjusts each boat's time so that small boats can compete with giant ones.",
+      "On Wednesday the yacht BCI Origami, from New Caledonia, crossed the line with just over 10 minutes to spare and took the lead. It was the boat's first try at the race. The result was still waiting to be made official on Wednesday evening.",
+      "The French-speaking crew said the hardest part was the dry food. What they missed most was cheese."
+     ],
+     "why": "A clever, determined small team can beat much bigger ones when the rules are fair.",
+     "words": [
+      {
+       "w": "handicap",
+       "m": "a change to scores or times that makes a contest fairer"
+      },
+      {
+       "w": "official",
+       "m": "confirmed by the people in charge"
+      }
+     ],
+     "ask": "What food would you miss most after four days at sea?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-30/sydney-hobart-yacht-race-overall-bci-origami/107544492",
+      "date": "2026-12-30"
+     },
+     "also": {
+      "name": "MySailing",
+      "url": "https://www.mysailing.com.au/tribeca-loyal-wins-2026-sydney-hobart-line-honours/",
+      "date": "2026-12-29"
+     },
+     "audio": "audio/2026-12-31-0-aa371cc4.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "A very strong El Niño is close to its peak in the Pacific Ocean.",
+     "place": "The Pacific Ocean, between Australia and South America",
+     "body": [
+      "El Niño happens when the middle and east of the Pacific Ocean become much warmer than usual. The warm water changes winds and rain around the world.",
+      "The Bureau of Meteorology says this one is strong to very strong and should peak in December or January. The United Nations weather agency says it will then slowly weaken, but its effects will last through 2027. Some places get floods while others get drought.",
+      "The Bureau says a strong El Niño does not always mean strong effects in Australia, so forecasters keep checking."
+     ],
+     "why": "Knowing what the ocean is doing helps farmers, firefighters and families prepare early.",
+     "words": [
+      {
+       "w": "peak",
+       "m": "the highest point"
+      },
+      {
+       "w": "drought",
+       "m": "a long time with very little rain"
+      }
+     ],
+     "ask": "How does the weather change what your family plans?",
+     "source": {
+      "name": "Bureau of Meteorology",
+      "url": "https://www.bom.gov.au/climate/enso/",
+      "date": "2026-12-22"
+     },
+     "also": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169045",
+      "date": "2026-12-22"
+     },
+     "audio": "audio/2026-12-31-1-69738d39.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "Drones are helping Traditional Owners find thousands of ancient rock carvings.",
+     "place": "Murujuga, on the north-west coast of Western Australia",
+     "body": [
+      "Murujuga has more than a million rock carvings, called petroglyphs. Many are tens of thousands of years old. They show animals, plants and people. The area is on the World Heritage list.",
+      "Some islands are hard to reach, so the Murujuga Aboriginal Corporation now sends up drones. A computer program picks out rocks that may have carvings, and rangers check the pictures. In five days, one project found more than 2,500 carvings that had never been recorded.",
+      "The program still makes mistakes, so people make the final decision."
+     ],
+     "why": "Knowing where the carvings are helps people protect them, and some worry about pollution from nearby industry.",
+     "words": [
+      {
+       "w": "petroglyphs",
+       "m": "pictures carved into rock"
+      },
+      {
+       "w": "rangers",
+       "m": "people who look after land and wildlife"
+      }
+     ],
+     "ask": "What would you carve to tell people about your life today?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-30/ai-drones-used-to-conserve-murujuga-rock-art/107523940",
+      "date": "2026-12-30"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/article/murujuga-rock-art-wins-world-heritage-listing-but-fears-remain/3nt19s61b",
+      "date": "2025-07-12"
+     },
+     "audio": "audio/2026-12-31-2-4cfa9800.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "A woman will lead the United Nations for the first time when the new year begins.",
+     "place": "New York, the home of the United Nations",
+     "body": [
+      "Catherine Pollard, from Guyana in South America, will lead the United Nations from 1 January. She has worked there since 1989. No woman has led it in its 81 years.",
+      "She is a caretaker, which means she will do the job only until 28 February. António Guterres is finishing after 10 years, and countries have not agreed on who should follow him.",
+      "Five powerful countries can each block a choice. After 11 rounds of voting, no candidate had the support of all five. Pollard cannot be chosen for the permanent job."
+     ],
+     "why": "The United Nations helps countries talk and sends aid, so it matters who leads it.",
+     "words": [
+      {
+       "w": "caretaker",
+       "m": "someone who does a job for a short time"
+      },
+      {
+       "w": "candidate",
+       "m": "a person who is trying to be chosen for a job"
+      }
+     ],
+     "ask": "What makes someone a good leader of a very big group?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/23/catherine-pollard-sworn-in-as-interim-un-chief-amid-leadership-deadlock",
+      "date": "2026-12-23"
+     },
+     "also": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-22/un-secretary-general-interim-catherine-pollard/107526688",
+      "date": "2026-12-22"
+     },
+     "audio": "audio/2026-12-31-3-90ebb289.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Countries have held an urgent meeting about the United States bombing Cuba.",
+     "place": "New York, where the UN Security Council meets",
+     "body": [
+      "The United Nations Security Council met on Tuesday, a day after the United States bombed a military site in Cuba. The council's job is to help keep peace.",
+      "The United States said it acted to protect its people. Cuba said it is no threat and has no weapons for attacking other countries. China and Russia condemned the strike. France was against it too, and Britain said it had seen no evidence to justify it. Colombia supported the United States.",
+      "The head of the United Nations asked everyone to hold back. Reports of the meeting did not mention a vote."
+     ],
+     "why": "Talking in one room does not fix everything, but it gives countries a way to disagree without fighting.",
+     "words": [
+      {
+       "w": "condemned",
+       "m": "said strongly that something was wrong"
+      },
+      {
+       "w": "evidence",
+       "m": "facts that show whether something is true"
+      }
+     ],
+     "ask": "How do you listen to someone you strongly disagree with?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/29/un-security-council-members-spar-over-us-strike-on-cuba-international-law",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169085",
+      "date": "2026-12-29"
+     },
+     "audio": "audio/2026-12-31-4-65bf20a9.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Eight countries have beaten a disease that can take away people's sight.",
+     "place": "Around the world, including Africa",
+     "body": [
+      "Trachoma is an eye infection that spreads easily from person to person. If it keeps coming back and is not treated, it can make people blind.",
+      "The United Nations says eight countries have now been certified as ending trachoma as a public health problem. They include Algeria, Namibia and Tunisia. Australia reached the same goal in April, after 20 years of work led with Aboriginal and Torres Strait Islander communities.",
+      "Medicine, clean water, better housing and washing faces all helped. Health workers will keep checking so that it stays away."
+     ],
+     "why": "Simple things like clean water and regular check-ups can save the sight of many people.",
+     "words": [
+      {
+       "w": "infection",
+       "m": "an illness caused by germs"
+      },
+      {
+       "w": "certified",
+       "m": "officially confirmed"
+      }
+     ],
+     "ask": "Which simple habit do you think keeps people healthiest?",
+     "source": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169075",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "World Health Organization",
+      "url": "https://www.who.int/news/item/29-04-2026-australia-becomes-the-30th-country-to-eliminate-trachoma-as-a-public-health-problem",
+      "date": "2026-04-29"
+     },
+     "audio": "audio/2026-12-31-5-d01ed54d.mp3"
+    }
+   ]
+  },
+  {
    "date": "2026-12-30",
    "stories": [
     {
