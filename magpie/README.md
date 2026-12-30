@@ -5,7 +5,7 @@ The day's weather, six short news stories, three new words and a quiz each day, 
 - `words.js`: the word list, three a day from the start date. Add new words at the end only.
 - `news.json`: up to seven editions, newest first. The app shows the newest one with its date, so a missed day does no harm.
 - `record.py`: records the newest edition in a warm voice, into `audio/`, for "Read it to me". The voice is Kokoro (Apache 2.0), run on the computer that writes the news. A story without a recording simply has no button. `python3 magpie/record.py words` does the same for the word list, into `audio/words/`. If the voice says a word wrongly, add it to `SAY` in that file and delete its recordings first.
-- `weather/fetch.js`: run it each morning to write `weather/forecast.json`, today and the next two days for about 60 places all over Australia. Each reader picks a place once. The choice stays in their own progress, so this public folder never shows where they live. Data by Open-Meteo.com (CC BY 4.0, free for non-commercial use); keep the credit on the page.
+- `weather.js`: the day's forecast for the place the reader picks once from a list of about 60. The device asks Open-Meteo.com itself (CC BY 4.0, free for non-commercial use), so nothing needs publishing each day. Keep the credit on the page. A child's device that only opens approved websites needs `api.open-meteo.com` allowed.
 - `check.js`: run `node magpie/check.js YYYY-MM-DD` before publishing. Do not publish if it fails.
 
 ## Writing a day's news

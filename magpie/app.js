@@ -26,7 +26,7 @@ const collected = () => Object.keys(state.days).sort().reverse().flatMap(k => wo
 // Progress made on this person's other device. The page waits if they are writing or in the quiz.
 function changed(names) {
   if (!names.includes(DOC)) return;
-  state = { days: {}, tricky: {}, ...HOST.get(DOC) };
+  state = { days: {}, tricky: {}, ...HOST.get(DOC) }; loadWeather();
   if (tab === 'quiz' && quiz || document.activeElement?.matches('textarea,input')) frame(); else draw();
 }
 // Moving progress from the old Magpie icon into the family app: a code made there is pasted here.
@@ -148,17 +148,22 @@ function newsView() {
 }
 
 /* ---------- weather ---------- */
-// Every device receives the same list for all of Australia (weather/fetch.js) and picks its own place from it.
-// The place chosen is kept with this person's progress and is never sent to a weather service.
-let weather = null, weatherError = false;
+// The place is kept with this person's progress. The last forecast is kept on the device, for when it is offline.
+const WX = 'magpie-weather';
+let weather = null, weatherError = false, asking = null;
+try { weather = JSON.parse(localStorage.getItem(WX)); if (!Array.isArray(weather?.days)) weather = null; } catch { weather = null; }
+const myPlace = () => PLACES.find(p => p.name === state.place);
 async function loadWeather() {
+  const p = myPlace();
+  if (!p || asking === p || weather?.place === p.name && Date.now() - weather.made < 36e5 && weather.days.some(d => d.date === today)) return;
+  asking = p; weatherError = false;
   try {
-    const r = await fetch('weather/forecast.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error(r.status);
-    const w = await r.json();
-    if (!w.places.length) throw new Error('empty');
-    weather = w; weatherError = false;
-  } catch { weatherError = true; }
+    const w = await getForecast(p);
+    if (asking !== p) return; // another place was chosen meanwhile
+    weather = w;
+    try { localStorage.setItem(WX, JSON.stringify(w)); } catch {}
+  } catch { if (asking !== p) return; weatherError = true; }
+  asking = null;
   if (tab === 'weather' && document.activeElement?.id !== 'place') draw();
 }
 const pick = (n, steps) => steps.find(([from]) => n >= from)[1];
@@ -185,18 +190,17 @@ function careful(d) {
   return l;
 }
 function placePicker() {
-  const states = [...new Set(weather.places.map(p => p.state))];
-  return `<label for="place">Nearest place</label><select id="place"><option value="">Choose</option>${states.map(s => `<optgroup label="${esc(s)}">${weather.places.filter(p => p.state === s).map(p => `<option${p.name === state.place ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select>
-    <p class="soft">${HOST ? 'Your choice is kept in the family\'s private store.' : 'Your choice stays on this device.'}</p>`;
+  const states = [...new Set(PLACES.map(p => p.state))];
+  return `<label for="place">Nearest place</label><select id="place"><option value="">Choose</option>${states.map(s => `<optgroup label="${esc(s)}">${PLACES.filter(p => p.state === s).map(p => `<option${p.name === state.place ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <p class="soft">${HOST ? 'Your choice is kept in the family\'s private store.' : 'Your choice is kept on this device.'}</p>`;
 }
 function weatherView() {
   const next = '<p class="next"><button class="main" data-tab="news">Next: the news</button></p>';
-  if (!weather) return (weatherError ? '<h2>The weather could not load</h2><p>Check the internet and try again. The news and words still work.</p><p class="next"><button data-forecast>Try again</button></p>' : '<p>Loading the weather...</p>') + next;
-  const p = weather.places.find(x => x.name === state.place);
+  const p = myPlace(), again = '<p class="next"><button data-forecast>Try again</button></p>';
   if (!p) return `<h2>Where are you?</h2><p>Choose the place nearest to you. You only need to do this once.</p><div class="place-box">${placePicker()}</div>${next}`;
-  const i = p.days.findIndex(d => d.date === today), d = p.days[i], after = p.days[i + 1], made = new Date(weather.made);
   const change = `<details class="move"><summary>Change place</summary><div class="place-box">${placePicker()}</div></details>`;
-  if (!d) return `<h2>Today's weather has not arrived yet</h2><p>Try again later, or ask an adult to check the forecast.</p><p class="next"><button data-forecast>Try again</button></p>${next}${change}`;
+  const days = weather?.place === p.name ? weather.days : [], i = days.findIndex(d => d.date === today), d = days[i], after = days[i + 1];
+  if (!d) return (weatherError ? `<h2>The weather could not load</h2><p>Check the internet and try again. If it never loads on this device, ask an adult to allow the website api.open-meteo.com in Screen Time.</p>${again}` : '<p>Loading the weather...</p>') + next + change;
   const care = careful(d);
   return `<h2>Weather for ${esc(nice(today))}</h2><p class="lead">${summary(d)}</p>
   <div class="parts">${['Morning', 'Afternoon', 'Evening'].map((n, k) => `<div><h3>${n}</h3><p class="deg">${Number(d.parts[k][0])}&deg;</p><p>${Number(d.parts[k][1])}% chance of rain</p></div>`).join('')}</div>
@@ -208,7 +212,7 @@ function weatherView() {
   ${care.length ? `<div class="note care">${care.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
   ${after ? `<p><b>Tomorrow:</b> ${summary(after)}</p>` : ''}
   ${next}
-  <p class="src soft">For ${esc(p.name)}. Forecast made ${esc(made.toLocaleString('en-AU', { weekday: 'long', hour: 'numeric', minute: '2-digit' }))}. It can change, and it does not show official warnings. An adult can check those with the Bureau of Meteorology. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>${change}`;
+  <p class="src soft">For ${esc(p.name)}. Updated ${esc(new Date(weather.made).toLocaleString('en-AU', { weekday: 'long', hour: 'numeric', minute: '2-digit' }))}. It can change, and it does not show official warnings. An adult can check those with the Bureau of Meteorology. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>${change}`;
 }
 
 /* ---------- quiz ---------- */
@@ -303,7 +307,7 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault();
   if (e.target.id === 'bring') { try { addCode($('#mcode').value); save(); draw(); } catch { $('#merr').textContent = 'That is not a full Magpie code. Copy it again.'; } return; }
   const v = $('#spelling').value; if (clean(v)) answer(v); });
-document.addEventListener('change', e => { if (e.target.id === 'place' && e.target.value) { state.place = e.target.value; save(); draw(); $('#main').focus({ preventScroll: true }); } });
+document.addEventListener('change', e => { if (e.target.id === 'place' && e.target.value) { state.place = e.target.value; weatherError = false; asking = null; save(); draw(); loadWeather(); $('#main').focus({ preventScroll: true }); } });
 document.addEventListener('input', e => { if (e.target.id === 'own') { day(shown).own = e.target.value; save(); } });
 // The app stays open in the background overnight, so check the date and the news on return.
 document.addEventListener('visibilitychange', () => {
