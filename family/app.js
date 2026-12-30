@@ -9,8 +9,8 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=18', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
-  learn: ['News', '../magpie/', '#ff8a66'], bible: ['Bible', '#2f5fa8', '#fff'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=19', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
+  learn: ['News', '../magpie/', '#ff8a66'], bible: ['Bible', '#2f5fa8', '#fff'], log: ['Learning log', '#9fdcc0', '#12352a'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
   health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
 const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
@@ -52,10 +52,10 @@ function today() {
 function shortcuts() {
   const id = F.me.id, w = F.get('words/' + id)?.days?.[key(new Date())] || {}, n = Math.min(3, w.heard?.length || 0), logged = (F.get('learnt/' + id)?.items || []).filter(x => x.day === key(new Date())).length, wrote = F.get('diary/' + id)?.days?.[key(new Date())], left = kids().flatMap(toPractise).length;
   const card = (tab, t, s) => `<button data-do="tab:${tab}"><b>${t}</b><span class="soft">${s}</span></button>`;
-  return `<div class="short">${card('learn', 'News', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'And three new words')}${card('diary', 'My day', wrote ? 'Written today' : 'Write about today')}${F.me.kid ? card('journal', 'What I learnt', logged ? `${logged} added today` : 'Add today\'s lessons') : card('journal', 'Practice list', left ? `${left} to practise` : 'All practised')}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
+  return `<div class="short">${card('learn', 'News', n === 3 && w.quiz ? 'Words and quiz done' : n ? `${n} of 3 words` : 'And three new words')}${card('log', 'Learning log', !F.me.kid ? left ? `${left} to practise` : 'All practised' : logged ? `${logged} added today` : 'Add today\'s lessons')}${card('journal', 'Journal', wrote ? 'Written today' : 'Write about today')}${card('ideas', 'Ideas', 'Wishes and plans')}</div>`;
 }
 
-/* ---------- Journal: each person's own day, then what the children learnt. Parents see everyone's ---------- */
+/* ---------- Learning log: what the children were taught. Journal: each person's own day. Parents see everyone's ---------- */
 const learntBy = p => (F.get('learnt/' + p.id)?.items || []).map(x => ({ ...x, p, done: F.get('practice/' + p.id)?.[x.id] })).sort((a, b) => b.day.localeCompare(a.day) || b.id.localeCompare(a.id));
 const toPractise = p => learntBy(p).filter(x => !x.done);
 const byDay = (l, row) => [...new Set(l.map(x => x.day))].map(d => `<h3>${d === key(new Date()) ? 'Today' : esc(nice(parse(d)))}</h3><ul class="list">${l.filter(x => x.day === d).map(row).join('')}</ul>`).join('');
@@ -63,26 +63,29 @@ const oldStore = () => F.old ? `<p class="note">${F.me.owner ? 'This page needs 
 // Parents read each other's days and the children's, if the day was started with this line on the page. Older days stay with their writer.
 const readers = () => F.me.kid ? 'Mum and Dad' : F.people.filter(p => !p.kid && p.id !== F.me.id).map(p => esc(p.name)).join(' and ');
 const dayNote = (d, k) => d?.days?.[k] && !d.open?.[k] ? '<b>Nobody else sees this day in the app.</b> You wrote it before the others could read this page.' : `<b>${readers() || 'Only you'} can read this.</b> It saves as you write.`;
-function journal() {
+const whoChips = l => `<div class="row chips"><button id="who-" data-do="who:" aria-pressed="${!V.who}">Everyone</button>${l.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${esc(p.name)}</button>`).join('')}</div>`;
+function log() {
   const me = F.me, now = key(new Date()), f = V.learnt;
   const text = x => `<div><b>${esc(x.s)}</b>${!me.kid && kids().length > 1 ? ` <span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}<div class="free">${esc(x.t)}</div>${me.kid && x.done ? '<div class="soft">Practised</div>' : ''}</div>`;
-  let school = '', theirs = '';
-  if (me.kid) {
-    school = `<h2>What I learnt</h2>${F.can('learnt/' + me.id) ? `<form data-form="learnt"><div class="add"><select id="l-s" name="s" aria-label="Subject">${SUBJECTS.map(s => `<option${s === f.s ? ' selected' : ''}>${s}</option>`).join('')}</select><input id="l-d" name="day" type="date" aria-label="Day" required max="${now}" value="${f.day && f.day <= now ? f.day : now}"></div><textarea id="l-t" name="t" maxlength="1000" rows="3" required aria-label="What was taught" placeholder="What was taught? Write one thing at a time.">${esc(f.t)}</textarea><button class="go">Add</button></form>` : ''}
-      ${byDay(learntBy(me), x => `<li>${text(x)}<button id="ld-${esc(x.id)}" data-do="dellearnt:${esc(x.id)}" aria-label="Delete ${esc(x.s)}">Delete</button></li>`) || '<p class="note">Nothing added yet.</p>'}`;
-  } else {
-    const others = F.people.filter(p => p.id !== me.id), who = others.filter(p => !V.who || p.id === V.who), l = who.filter(p => p.kid).flatMap(learntBy).sort((a, b) => b.day.localeCompare(a.day)), todo = l.filter(x => !x.done), done = l.filter(x => x.done), row = x => `<li>${tick(x.done, `practised:${x.p.id}.${x.id}`, `Practised ${x.s}: ${x.t}`)}${text(x)}</li>`;
-    const wrote = who.flatMap(p => Object.entries(F.get('diary/' + p.id)?.days || {}).map(([day, t]) => ({ day, t, p }))).sort((a, b) => b.day.localeCompare(a.day)), week = key(add(new Date(), -7)), entry = x => `<li><div><span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span><div class="free" style="margin-top:6px">${esc(x.t)}</div></div></li>`, old = wrote.filter(x => x.day < week).slice(0, 90);
-    theirs = `<h2>Their day</h2><div class="row chips"><button id="who-" data-do="who:" aria-pressed="${!V.who}">Everyone</button>${others.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === V.who}">${esc(p.name)}</button>`).join('')}</div>
-      ${byDay(wrote.filter(x => x.day >= week), entry) || '<p class="note">Nothing written this week.</p>'}${old.length ? `<details id="older"><summary>Older (${old.length})</summary>${byDay(old, entry)}</details>` : ''}`;
-    if (who.some(p => p.kid)) school = `<h2>To practise</h2>
-      <p class="soft">Everything the children logged from school. Tick each one once they have practised it.</p>${byDay(todo, row) || '<p class="note">Nothing waiting.</p>'}${todo.length ? '<div class="row" style="margin-top:14px"><button data-do="sendpractice">Send this list</button></div>' : ''}${done.length ? `<details id="practised"><summary>Practised (${done.length})</summary>${byDay(done, row)}</details>` : ''}`;
+  if (me.kid) return { t: 'Learning log', s: 'What I was taught at school.', b: `${oldStore()}${F.can('learnt/' + me.id) ? `<form data-form="learnt"><div class="add"><select id="l-s" name="s" aria-label="Subject">${SUBJECTS.map(s => `<option${s === f.s ? ' selected' : ''}>${s}</option>`).join('')}</select><input id="l-d" name="day" type="date" aria-label="Day" required max="${now}" value="${f.day && f.day <= now ? f.day : now}"></div><textarea id="l-t" name="t" maxlength="1000" rows="3" required aria-label="What was taught" placeholder="What was taught? Write one thing at a time.">${esc(f.t)}</textarea><button class="go">Add</button></form>` : ''}
+      ${byDay(learntBy(me), x => `<li>${text(x)}<button id="ld-${esc(x.id)}" data-do="dellearnt:${esc(x.id)}" aria-label="Delete ${esc(x.s)}">Delete</button></li>`) || '<p class="note">Nothing added yet.</p>'}` };
+  const l = kids().filter(p => !V.who || p.id === V.who).flatMap(learntBy).sort((a, b) => b.day.localeCompare(a.day)), todo = l.filter(x => !x.done), done = l.filter(x => x.done), row = x => `<li>${tick(x.done, `practised:${x.p.id}.${x.id}`, `Practised ${x.s}: ${x.t}`)}${text(x)}</li>`;
+  return { t: 'Learning log', s: 'What the children were taught at school.', b: `${oldStore()}${kids().length > 1 ? whoChips(kids()) : ''}<h2>To practise</h2>
+      <p class="soft">Tick each one once they have practised it.</p>${byDay(todo, row) || '<p class="note">Nothing waiting.</p>'}${todo.length ? '<div class="row" style="margin-top:14px"><button data-do="sendpractice">Send this list</button></div>' : ''}${done.length ? `<details id="practised"><summary>Practised (${done.length})</summary>${byDay(done, row)}</details>` : ''}` };
+}
+function journal() {
+  const me = F.me, now = key(new Date());
+  let theirs = '';
+  if (!me.kid) {
+    const others = F.people.filter(p => p.id !== me.id), wrote = others.filter(p => !V.who || p.id === V.who).flatMap(p => Object.entries(F.get('diary/' + p.id)?.days || {}).map(([day, t]) => ({ day, t, p }))).sort((a, b) => b.day.localeCompare(a.day)), week = key(add(new Date(), -7)), entry = x => `<li><div><span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span><div class="free" style="margin-top:6px">${esc(x.t)}</div></div></li>`, old = wrote.filter(x => x.day < week).slice(0, 90);
+    theirs = `<section><h2>Their day</h2>${whoChips(others)}
+      ${byDay(wrote.filter(x => x.day >= week), entry) || '<p class="note">Nothing written this week.</p>'}${old.length ? `<details id="older"><summary>Older (${old.length})</summary>${byDay(old, entry)}</details>` : ''}</section>`;
   }
   const mine = F.get('diary/' + me.id), days = mine?.days || {}, d = V.day && V.day <= now ? V.day : now, past = Object.keys(days).filter(k => k !== d).sort().reverse();
-  return { t: 'Journal', s: me.kid ? 'My day, and what I learnt.' : 'My day, their day, and what the children learnt.', b: `${oldStore()}<div class="${school || theirs ? 'cols even' : ''}">
+  return { t: 'Journal', s: me.kid ? 'How my day was.' : 'How my day was, and theirs.', b: `${oldStore()}<div class="${theirs ? 'cols even' : ''}">
     <section id="myday"><h2>My day</h2>${F.can('diary/' + me.id) ? `<label for="day-t">${d === now ? 'Today' : esc(nice(parse(d)))}</label><p class="soft" id="day-who" style="margin:4px 0 8px">${dayNote(mine, d)}</p><textarea id="day-t" aria-describedby="day-who" data-date="${d}" maxlength="5000" rows="7" placeholder="What happened? How did it feel?">${esc(days[d])}</textarea>${d === now ? '' : '<div class="row" style="margin-top:8px"><button data-do="day:">Back to today</button></div>'}` : ''}
     ${past.length ? `<details id="earlier"><summary>Earlier days (${past.length})</summary><ul class="list">${past.slice(0, 60).map(k => `<li><div><b>${esc(nice(parse(k)))}</b><div class="soft">${esc(days[k].slice(0, 80))}${days[k].length > 80 ? '...' : ''}</div></div><button id="dy-${k}" data-do="day:${k}" aria-label="Open ${esc(nice(parse(k)))}">Open</button></li>`).join('')}</ul></details>` : ''}</section>
-    ${school || theirs ? `<section id="learnt">${theirs}${school}</section>` : ''}</div>` };
+    ${theirs}</div>` };
 }
 
 /* ---------- Ideas: your own. The owner sees everyone's ---------- */
@@ -173,7 +176,7 @@ function info() {
   return { t: 'Info', s: 'Settings and notes. Only you have this page.', b: `<div class="cols even"><section><h2>Devices</h2>${devices()}</section><section><h2>Notes</h2>${s.map(x => `<h3>${esc(x.title)}</h3>${prose(x.text)}<div class="row" style="margin-top:8px"><button id="sec-${esc(x.id)}" data-do="section:${esc(x.id)}" aria-label="Change ${esc(x.title)}">Change</button></div>`).join('') || '<p class="note">Nothing here yet.</p>'}<div class="row" style="margin-top:20px"><button data-do="section:">Add a note</button></div>${F.store >= 5 ? '' : `<p class="note">${OPEN}</p>`}</section></div>` };
 }
 // Before store version 5 the script still sends pages that the app now shows to fewer people.
-const OPEN = 'Until the store script is updated, nobody receives anyone else\'s My day, and the other phones still hold a few things they no longer show, such as other people\'s ideas.';
+const OPEN = 'Until the store script is updated, nobody receives anyone else\'s journal, and the other phones still hold a few things they no longer show, such as other people\'s ideas.';
 function sectionForm(id) {
   const s = F.get('info')?.sections.find(x => x.id === id) || { title: '', text: '' };
   dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this note' : 'New note'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Only you see this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
@@ -251,7 +254,7 @@ async function join(l) {
 }
 
 /* ---------- drawing ---------- */
-const VIEWS = { today, shopping, meals, info, rules, bible, health, journal, ideas };
+const VIEWS = { today, shopping, meals, info, rules, bible, health, journal, ideas, log };
 const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
 function notice() {
   const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
@@ -307,7 +310,7 @@ matchMedia('(min-width:760px)').addEventListener('change', () => panel(false));
 
 const act = {
   panel: () => panel(true), shut: () => panel(false), on: d => { V.on = d || null; draw(); },
-  tab: t => { const own = t === 'diary'; if (own) t = 'journal'; panel(false); V.day = V.on = null; V.bible = {}; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (own) $('#myday')?.scrollIntoView(); if (t === 'info') { V.access = null; draw(); owner('access'); } },
+  tab: t => { panel(false); V.day = V.on = null; V.bible = {}; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (t === 'info') { V.access = null; draw(); owner('access'); } },
   who: id => { V.who = id; draw(); },
   shop: id => F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
   idea: id => F.edit('ideas/' + F.me.id, { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
@@ -364,7 +367,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=18'), load('server/Code.js?v=18')]).then(async () => {
+  Promise.all([load('demo.js?v=19'), load('server/Code.js?v=19')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);

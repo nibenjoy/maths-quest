@@ -48,11 +48,11 @@ To stop: delete the trigger, then the calendars. The calendars' ids are kept in 
 | Shopping list | Reads and changes | |
 | Clothes | Parents | Children's apps have no Clothes page. |
 | Words and quiz | Own only | |
-| What I learnt | Own only | Each child writes their own. Parents receive every child's and tick what has been practised. |
-| My day | Own only | Parents also read each other's and the children's, but only a day that was started with "can read this" on the page (`open` in the document). |
+| Learning log | Own only | Each child writes their own. Parents receive every child's and tick what has been practised. |
+| Journal (My day) | Own only | Parents also read each other's and the children's, but only a day that was started with "can read this" on the page (`open` in the document). |
 | Ideas | Own only | The owner receives everyone's. |
 | Health (`growth/`) | Parents | Their own and the children's, not each other's. Children's apps have no Health page. |
 
-The Clothes, Health, What I learnt, My day and Ideas rows need `STORE` 5. With an older script the app shows the same pages, but the device still receives what the older script sent.
+The Clothes, Health, Learning log, Journal and Ideas rows need `STORE` 5. With an older script the app shows the same pages, but the device still receives what the older script sent.
 
 `week/` includes jsPDF 2.5.1 (MIT) and the Fredoka font (SIL Open Font License), used for the A3 PDF.
