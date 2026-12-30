@@ -9,9 +9,9 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=15', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=16', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
   learn: ['News', '../magpie/', '#ff8a66'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
-  health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
+  health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], posters: ['Posters', '#7a3b69', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
 const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
@@ -137,6 +137,13 @@ function rules() {
     ${own ? `<form data-form="rule" class="add" style="margin-top:16px"><div class="wide"><input id="ru-n" name="n" maxlength="140" autocomplete="off" placeholder="Add a short rule" aria-label="New rule" value="${esc(V.rule.n)}"><button class="go">Add</button></div></form><p class="soft" style="margin-top:12px">Tap a rule to change it. Everyone reads these, and only you can change them.</p>` : ''}` };
 }
 
+/* ---------- Posters: pictures that stay the same, for everyone. These files are public, so nothing with names or family details goes here ---------- */
+const POSTERS = [
+  { t: 'Grace before meals', f: 'posters/grace-before-meals.png', w: 1290, h: 2796, say: 'Bless us, O Lord, and bless this food we are about to eat. Bless the hands that prepared it, and provide for those who have none. Through Christ our Lord. Amen.' },
+];
+const poster = p => `<img src="${p.f}" width="${p.w}" height="${p.h}" alt="${esc(`${p.t}. ${p.say}`)}">`;
+const posters = () => ({ t: 'Posters', s: 'Tap one to fill the screen.', b: `<ul class="posters">${POSTERS.map((p, i) => `<li><button id="po-${i}" data-do="poster:${i}">${poster(p)}<b aria-hidden="true">${esc(p.t)}</b></button></li>`).join('')}</ul>` });
+
 /* ---------- Info: the owner's settings and notes ---------- */
 const linked = t => esc(t).replace(/(^|\s)(\+?\d[\d ]{6,}\d|000)(?=\s|$|\.)/g, (_, a, n) => `${a}<a href="tel:${n.replace(/ /g, '')}">${n}</a>`);
 // Lines such as "Morning: 7:52" become a small table. Anything else stays as written.
@@ -224,7 +231,7 @@ async function join(l) {
 }
 
 /* ---------- drawing ---------- */
-const VIEWS = { today, shopping, meals, info, rules, health, journal, ideas };
+const VIEWS = { today, shopping, meals, info, rules, posters, health, journal, ideas };
 const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
 function notice() {
   const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
@@ -291,6 +298,7 @@ const act = {
   day: d => { V.day = d || null; draw(); $('#myday').scrollIntoView(); },
   clear: () => F.edit('shop', { items: [] }, s => { s.items = s.items.filter(x => !x.d); }),
   sendlist: () => { const l = F.get('shop').items.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => groupOf(x) === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.f) ? ` (${F.person(x.f).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
+  poster: i => dialog(`<button class="full" data-do="close" aria-label="Close"></button>${poster(POSTERS[i])}`),
   section: sectionForm, measure: measureForm, close: () => $('#dlg').close(),
   delrule: i => setRules(l => l.filter((_, k) => k !== +i)),
   delsection: id => { F.edit('info', { sections: [] }, s => { s.sections = s.sections.filter(x => x.id !== id); }); $('#dlg').close(); draw(); },
@@ -335,7 +343,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=15'), load('server/Code.js?v=15')]).then(async () => {
+  Promise.all([load('demo.js?v=16'), load('server/Code.js?v=16')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
