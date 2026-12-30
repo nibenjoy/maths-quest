@@ -9,9 +9,9 @@ const hr = (h, a) => a == null ? `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` : `${
 const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.toLocaleDateString('en-AU', o);
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
-  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=17', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
+  today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=18', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
   learn: ['News', '../magpie/', '#ff8a66'], bible: ['Bible', '#2f5fa8', '#fff'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
-  health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], posters: ['Posters', '#7a3b69', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
+  health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
 const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
 const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
@@ -137,13 +137,6 @@ function rules() {
     ${own ? `<form data-form="rule" class="add" style="margin-top:16px"><div class="wide"><input id="ru-n" name="n" maxlength="140" autocomplete="off" placeholder="Add a short rule" aria-label="New rule" value="${esc(V.rule.n)}"><button class="go">Add</button></div></form><p class="soft" style="margin-top:12px">Tap a rule to change it. Everyone reads these, and only you can change them.</p>` : ''}` };
 }
 
-/* ---------- Posters: pictures that stay the same, for everyone. These files are public, so nothing with names or family details goes here ---------- */
-const POSTERS = [
-  { t: 'Grace before meals', f: 'posters/grace-before-meals.png', w: 1290, h: 2796, say: 'Bless us, O Lord, and bless this food we are about to eat. Bless the hands that prepared it, and provide for those who have none. Through Christ our Lord. Amen.' },
-];
-const poster = p => `<img src="${p.f}" width="${p.w}" height="${p.h}" alt="${esc(`${p.t}. ${p.say}`)}">`;
-const posters = () => ({ t: 'Posters', s: 'Tap one to fill the screen.', b: `<ul class="posters">${POSTERS.map((p, i) => `<li><button id="po-${i}" data-do="poster:${i}">${poster(p)}<b aria-hidden="true">${esc(p.t)}</b></button></li>`).join('')}</ul>` });
-
 /* ---------- Bible: a verse and a family reading for each day, and the New Testament. The words are files in bible/, fetched when first needed ---------- */
 const NT = 'mat:Matthew:28,mrk:Mark:16,luk:Luke:24,jhn:John:21,act:Acts:28,rom:Romans:16,1co:1 Corinthians:16,2co:2 Corinthians:13,gal:Galatians:6,eph:Ephesians:6,php:Philippians:4,col:Colossians:4,1th:1 Thessalonians:5,2th:2 Thessalonians:3,1ti:1 Timothy:6,2ti:2 Timothy:4,tit:Titus:3,phm:Philemon:1,heb:Hebrews:13,jas:James:5,1pe:1 Peter:5,2pe:2 Peter:3,1jn:1 John:5,2jn:2 John:1,3jn:3 John:1,jud:Jude:1,rev:Revelation:22'.split(',').map(x => { const [id, name, n] = x.split(':'); return { id, name, n: +n }; });
 const texts = {}, book = id => NT.find(b => b.id === id);
@@ -158,10 +151,12 @@ const lines = t => t.split('\n').map(l => { const n = l.length - l.trimStart().l
 const dayNo = () => { const d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
 const place = () => { try { const [b, c] = localStorage.getItem('family.bible').split('.'); if (book(b) && c >= 1 && c <= book(b).n) return { b, c: +c }; } catch { /* nothing read yet */ } };
 function openBible(b, c) { V.bible.b = b; V.bible.c = c; try { localStorage.setItem('family.bible', `${b}.${c}`); } catch { /* it still opens */ } draw(); $('#nt').scrollIntoView(); }
+const GRACE = ['Bless us, O Lord, and bless this food we are about to eat.', 'Bless the hands that prepared it, and provide for those who have none.', 'Through Christ our Lord. Amen.'];
 function bible() {
   const n = dayNo(), all = text('verses'), v = all && all[V.bible.v ?? n % all.length], reads = text('readings'), r = reads && reads[n % reads.length], who = F.people[n % F.people.length], b = book(V.bible.b), c = V.bible.c, old = place();
   const chapters = b && text(b.id), i = NT.indexOf(b), prev = b && (c > 1 ? [b, c - 1] : NT[i - 1] && [NT[i - 1], NT[i - 1].n]), next = b && (c < b.n ? [b, c + 1] : NT[i + 1] && [NT[i + 1], 1]), to = (x, t) => x ? `<button data-do="read:${x[0].id}.${x[1]}">${t} ${esc(x[0] === b ? `chapter ${x[1]}` : x[0].name)}</button>` : '';
-  return { t: 'Bible', s: 'A verse, a family reading and the New Testament.', b: `<section class="verse"><h2>${V.bible.v == null ? 'Verse of the day' : 'Another verse'}</h2>${v ? `<blockquote>${esc(v[4])}</blockquote><p class="ref">${esc(`${v[1]} ${v[2]}:${v[3]}`)}</p><div class="row"><button data-do="another">Show another</button>${V.bible.v == null ? '' : '<button data-do="todays">Back to today\'s</button>'}${book(v[0]) ? `<button data-do="read:${v[0]}.${v[2]}">Read the chapter</button>` : ''}</div>` : waitFor(all)}</section>
+  return { t: 'Bible', s: 'A verse, grace, a family reading and the New Testament.', b: `<section class="verse"><h2>${V.bible.v == null ? 'Verse of the day' : 'Another verse'}</h2>${v ? `<blockquote>${esc(v[4])}</blockquote><p class="ref">${esc(`${v[1]} ${v[2]}:${v[3]}`)}</p><div class="row"><button data-do="another">Show another</button>${V.bible.v == null ? '' : '<button data-do="todays">Back to today\'s</button>'}${book(v[0]) ? `<button data-do="read:${v[0]}.${v[2]}">Read the chapter</button>` : ''}</div>` : waitFor(all)}</section>
+    <section class="verse" id="grace"><h2>Grace before meals</h2>${GRACE.map(x => `<blockquote>${x}</blockquote>`).join('')}</section>
     <section class="reading"><h2>Family reading</h2>${r ? `<p><span class="tag ${color(who.id)}">${who.id === F.me.id ? 'Your turn to read tonight' : `${esc(who.name)} reads tonight`}</span></p><h3>${esc(r[1])}</h3><p class="soft">${esc(r[0])}</p><div class="scripture">${lines(r[2])}</div>` : waitFor(reads)}</section>
     <section id="nt"><h2>New Testament</h2><div class="add"><select id="nt-b" aria-label="Book">${b ? '' : '<option value="">Choose a book</option>'}${NT.map(x => `<option value="${x.id}"${x === b ? ' selected' : ''}>${x.name}</option>`).join('')}</select><select id="nt-c" aria-label="Chapter"${b ? '' : ' disabled'}>${b ? [...Array(b.n)].map((_, k) => `<option value="${k + 1}"${k + 1 === c ? ' selected' : ''}>Chapter ${k + 1}</option>`).join('') : '<option>Chapter</option>'}</select></div>
     ${b ? `<h3 class="ch-h">${esc(b.name)} ${c}</h3>${chapters ? `<div class="scripture">${lines(chapters[c - 1])}</div><div class="row">${to(prev, 'Back to')}${to(next, 'Go to')}</div>` : waitFor(chapters)}` : old ? `<div class="row" style="margin-top:12px"><button class="go" data-do="read:${old.b}.${old.c}">Carry on from ${esc(book(old.b).name)} ${old.c}</button></div>` : ''}
@@ -256,7 +251,7 @@ async function join(l) {
 }
 
 /* ---------- drawing ---------- */
-const VIEWS = { today, shopping, meals, info, rules, posters, bible, health, journal, ideas };
+const VIEWS = { today, shopping, meals, info, rules, bible, health, journal, ideas };
 const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
 function notice() {
   const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
@@ -325,7 +320,6 @@ const act = {
   sendlist: () => { const l = F.get('shop').items.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => groupOf(x) === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.f) ? ` (${F.person(x.f).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
   another: () => { const n = texts.verses.length, now = V.bible.v ?? dayNo() % n; V.bible.v = (now + 1 + Math.floor(Math.random() * (n - 1))) % n; draw(); }, todays: () => { V.bible.v = null; draw(); },
   read: x => { const [b, c] = x.split('.'); openBible(b, +c); }, again: () => { for (const k in texts) if (texts[k] === false) delete texts[k]; draw(); },
-  poster: i => dialog(`<button class="full" data-do="close" aria-label="Close"></button>${poster(POSTERS[i])}`),
   section: sectionForm, measure: measureForm, close: () => $('#dlg').close(),
   delrule: i => setRules(l => l.filter((_, k) => k !== +i)),
   delsection: id => { F.edit('info', { sections: [] }, s => { s.sections = s.sections.filter(x => x.id !== id); }); $('#dlg').close(); draw(); },
@@ -370,7 +364,7 @@ document.addEventListener('submit', e => { e.preventDefault(); const f = e.targe
 const demoBar = () => { $('#demo').hidden = false; $('#demo').innerHTML = `<span>Made-up family. See it as</span>${F.people.map(p => `<button data-do="demo:${p.id}" aria-pressed="${p.id === F.me.id}">${p.name}</button>`).join('')}`; };
 function demo() {
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
-  Promise.all([load('demo.js?v=17'), load('server/Code.js?v=17')]).then(async () => {
+  Promise.all([load('demo.js?v=18'), load('server/Code.js?v=18')]).then(async () => {
     const st = DEMO.store(), first = fill(st, DEMO.FAMILY); DEMO.keys = { T: first };
     for (const p of DEMO.FAMILY.people.slice(1)) DEMO.keys[p.id] = handle({ k: first, op: 'invite', id: p.id }, st).key;
     F.demo(async r => JSON.parse(JSON.stringify(handle(JSON.parse(JSON.stringify(r)), st))), DEMO.keys.E);
