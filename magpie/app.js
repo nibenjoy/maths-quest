@@ -37,21 +37,17 @@ function addCode(text) {
   for (const w of Object.keys(got.tricky || {})) if (WORDS.some(x => x.w === w)) state.tricky[w] ||= 2;
 }
 
-/* ---------- speaking ---------- */
-const canSpeak = 'speechSynthesis' in window;
-let voice = null;
-function pickVoice() {
-  const vs = speechSynthesis.getVoices(), lang = l => vs.filter(v => v.lang.replace('_', '-') === l);
-  const au = lang('en-AU');
-  voice = au.find(v => /premium|enhanced|karen|catherine|lee/i.test(v.name)) || au[0] || lang('en-GB')[0] || vs.find(v => v.lang.startsWith('en')) || null;
-}
-if (canSpeak) { pickVoice(); speechSynthesis.addEventListener?.('voiceschanged', pickVoice); }
-function speak(text, rate = 0.9) {
-  if (!canSpeak) return;
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.lang = voice?.lang || 'en-AU'; if (voice) u.voice = voice; u.rate = rate;
-  speechSynthesis.speak(u);
+/* ---------- listening ---------- */
+// Everything read aloud is a recording made by record.py, never the device's own voice.
+const player = new Audio(); let playing = null, failed = null;
+player.preload = 'none';
+// One word or its sentence. how: '' as spoken, '-slow' slowly, '-ex' the example sentence.
+function sayWord(w, how, b) {
+  hush();
+  const name = b.dataset.name ||= b.textContent;
+  b.textContent = name;
+  player.src = `audio/words/${w}${how}.mp3`;
+  player.play().catch(e => { if (e.name !== 'AbortError') b.textContent = 'Could not play. Try again'; });
 }
 
 /* ---------- news ---------- */
@@ -91,7 +87,7 @@ function frame() {
 /* ---------- words ---------- */
 const wordCard = w => `<article class="word"><h3>${esc(w.w)}</h3>
   <p class="say">${esc(w.say)} <span class="soft">${w.type}</span></p>
-  <div class="row"><button class="main" data-say="${esc(w.w)}">${canSpeak ? 'Hear it' : 'Got it'}</button>${canSpeak ? `<button data-slow="${esc(w.w)}">Slowly</button><button data-ex="${esc(w.w)}">Sentence</button>` : ''}</div>
+  <div class="row"><button class="main" data-say="${esc(w.w)}">Hear it</button><button data-slow="${esc(w.w)}">Slowly</button><button data-ex="${esc(w.w)}">Sentence</button></div>
   <p class="m">${esc(w.m)}</p>
   <p class="ex">${esc(w.ex).replace(new RegExp(`\\b${w.w}\\b`, 'i'), '<b>$&</b>')}</p>
   <p class="soft">Often used as: ${w.go.map(esc).join('; ')}</p></article>`;
@@ -108,8 +104,6 @@ function wordsView() {
 
 /* ---------- news ---------- */
 // Each story can have a recording (record.py). Nothing plays until the reader asks.
-const player = new Audio(); let playing = null, failed = null;
-player.preload = 'none';
 const canHear = s => /^audio\/[\w-]+\.mp3$/.test(s.audio || '');
 const label = f => failed === f ? 'Could not play. Try again' : playing === f ? 'Stop reading' : 'Read it to me';
 const relabel = () => document.querySelectorAll('[data-story]').forEach(b => { b.textContent = label(b.dataset.story); });
@@ -195,7 +189,7 @@ function quizView() {
     ? `<div class="opts">${q.opts.map((o, i) => `<button data-opt="${i}"${a ? ' disabled' : ''} class="${a && o === q.right ? 'right' : a && o === a.value ? 'wrong' : ''}">${esc(o)}</button>`).join('')}</div>`
     : `<p>${esc(q.w.ex).replace(new RegExp(`\\b${q.w.w}\\b`, 'i'), '______')}</p><p class="soft">It means: ${esc(q.w.m)}</p>
       <form id="spell"><input id="spelling" aria-label="Missing word" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" value="${a ? esc(a.value) : ''}"${a ? ' disabled' : ''}>
-      <div class="row">${a ? '' : '<button class="main">Check</button>'}${canSpeak ? `<button type="button" data-listen="${esc(q.w.w)}">Hear the word</button>` : ''}</div></form>`;
+      <div class="row">${a ? '' : '<button class="main">Check</button>'}<button type="button" data-listen="${esc(q.w.w)}">Hear the word</button></div></form>`;
   return `<div class="quiz"><div class="bar"><i style="width:${(quiz.i + (a ? 1 : 0)) / quiz.qs.length * 100}%"></i></div>
     <p class="soft">Question ${quiz.i + 1} of ${quiz.qs.length}${q.review ? ', from an earlier day' : ''}</p><h3>${esc(q.ask)}</h3>${body}
     ${a ? `<div class="fb" role="status"><p><b>${a.ok ? 'Correct!' : `Not quite. The answer is: ${esc(q.kind === 'spell' ? q.w.w : q.right)}`}</b></p>${q.kind === 'spell' ? '' : `<p>${esc(q.w.ex)}</p>`}</div><button class="main" id="nextq" data-next>${quiz.i < quiz.qs.length - 1 ? 'Next question' : 'See my score'}</button>` : ''}</div>`;
@@ -208,13 +202,13 @@ function nestView() {
     : '<details class="move"><summary>Moving to the family app?</summary><p>Copy this code, then paste it in the family app: News, Word, See all my words.</p><p class="next"><button data-copy>Copy my code</button></p><textarea id="mout" readonly hidden aria-label="Your code"></textarea></details>';
   if (!ws.length) return '<h2>Your nest is empty</h2><p>Tap "Hear it" on a word and it will be kept here.</p><p class="next"><button class="main" data-tab="words">Go to today\'s words</button></p>' + (HOST ? move : '');
   return `<p><button data-tab="words">Back to today's words</button></p><div class="head"><h2>${ws.length} ${ws.length === 1 ? 'word' : 'words'} collected</h2><p>${full} ${full === 1 ? 'quiz' : 'quizzes'} finished</p></div>
-  <ul class="list">${ws.map(w => `<li><div><b>${esc(w.w)}</b>${state.tricky[w.w] ? '<span class="tag">Tricky</span>' : ''}<br>${esc(w.m)}</div>${canSpeak ? `<button data-listen="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">Hear</button>` : ''}</li>`).join('')}</ul>${move}`;
+  <ul class="list">${ws.map(w => `<li><div><b>${esc(w.w)}</b>${state.tricky[w.w] ? '<span class="tag">Tricky</span>' : ''}<br>${esc(w.m)}</div><button data-listen="${esc(w.w)}" aria-label="Hear ${esc(w.w)}">Hear</button></li>`).join('')}</ul>${move}`;
 }
 
 /* ---------- drawing and taps ---------- */
 function draw() { frame(); $('#main').innerHTML = { words: wordsView, news: newsView, quiz: quizView, nest: nestView }[tab](); }
 function go(t) {
-  tab = t; if (canSpeak) speechSynthesis.cancel(); hush();
+  tab = t; hush();
   if (t === 'words') shown = today;
   draw();
   const top = $('header').offsetHeight; if (scrollY > top) scrollTo(0, top);
@@ -222,16 +216,16 @@ function go(t) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const d = b.dataset, find = w => WORDS.find(x => x.w === w);
+  const d = b.dataset;
   if (d.tab) go(d.tab);
   else if (d.say || d.slow || d.ex) {
     const w = d.say || d.slow || d.ex;
-    if (d.ex) speak(find(w).ex); else speak(w, d.slow ? 0.45 : 0.85);
+    sayWord(w, d.ex ? '-ex' : d.slow ? '-slow' : '', b);
     const h = day(shown).heard;
     if (!h.includes(w)) { h.push(w); save(); frame(); }
   }
   else if (d.story) readStory(d.story);
-  else if (d.listen) speak(d.listen, 0.8);
+  else if (d.listen) sayWord(d.listen, '', b);
   else if (d.go) { const n = Number(d.go); shown = n ? add(shown, n) : today; if (shown > today) shown = today; draw(); }
   else if (d.ed) { hush(); edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
