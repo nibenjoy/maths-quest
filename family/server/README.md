@@ -44,6 +44,7 @@ To stop: delete the trigger, then the calendars. The calendars' ids are kept in 
 | Menu | Reads | One week that repeats, the same for everyone: a main and a side for each meal. In the app only the owner changes it, on the Meals page. Children's apps have no Meals page and show each day's dinner in Today. |
 | Rules | Reads | Kept as the `rules` section of `info`. Only the owner changes them. |
 | Posters | Reads | Picture files in `family/posters/`, listed in `POSTERS` in `app.js` and `FILES` in `sw.js`. They are public: nothing with names or family details. |
+| Bible | Reads | Public domain text in `family/bible/`, made by `build.py` there. A phone downloads each file when it is first opened, then keeps it. The verse, the reading and whose turn it is follow the date, so every phone agrees. |
 | Info: devices and notes | Owner only | This needs `STORE` 4: an older script still sends the notes to every device, though the app does not show them, and accepts a parent's change. |
 | Shopping list | Reads and changes | |
 | Clothes | Parents | Children's apps have no Clothes page. |
