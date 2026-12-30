@@ -4,7 +4,7 @@ Six short news stories, three new words and a quiz each day, in that order, for 
 
 - `words.js`: the word list, three a day from the start date. Add new words at the end only.
 - `news.json`: up to seven editions, newest first. The app shows the newest one with its date, so a missed day does no harm.
-- `record.py`: records the newest edition in a warm voice, into `audio/`, for "Read it to me". The voice is Kokoro (Apache 2.0), run on the computer that writes the news. A story without a recording simply has no button.
+- `record.py`: records the newest edition in a warm voice, into `audio/`, for "Read it to me". The voice is Kokoro (Apache 2.0), run on the computer that writes the news. A story without a recording simply has no button. `python3 magpie/record.py words` does the same for the word list, into `audio/words/`. If the voice says a word wrongly, add it to `SAY` in that file and delete its recordings first.
 - `check.js`: run `node magpie/check.js YYYY-MM-DD` before publishing. Do not publish if it fails.
 
 ## Writing a day's news
@@ -17,6 +17,6 @@ Six short news stories, three new words and a quiz each day, in that order, for 
 6. Say where it happened (`place`) and why it matters (`why`, one or two sentences). Explain one to three words from the story, and end with a question to talk about.
 7. Name the source and link to it. Say nothing about who uses the app: this site is public.
 8. Put the new edition first and delete the oldest if there are more than seven. Then run `python3 magpie/record.py`, which also removes old recordings. Run it again after any change to a story.
-9. When fewer than 10 days of new words are left, add 30 more to `words.js`, ordered adjective, verb, noun. Raise `v` in `index.html` and the cache name and `v` in `sw.js`.
+9. When fewer than 10 days of new words are left, add 30 more to `words.js`, ordered adjective, verb, noun. Record them with `record.py words`. Raise `v` in `index.html` and the cache name and `v` in `sw.js`.
 
 Fonts are Gabarito and Atkinson Hyperlegible; licences are in `fonts/`.

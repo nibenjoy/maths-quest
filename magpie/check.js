@@ -18,6 +18,10 @@ WORDS.forEach((w, i) => {
   need(w.go.length === 2, `word ${w.w}: two common uses`);
   text(w.m, 100, `word ${w.w} meaning`); text(w.ex, 120, `word ${w.w} example`); text(w.say, 40, `word ${w.w} say`);
 });
+// Each word has three recordings, made from the sentence as it is now.
+const heard = JSON.parse(fs.readFileSync(path.join(__dirname, 'audio/words/index.json'), 'utf8'));
+WORDS.forEach(w => need(heard[w.w] === crypto.createHash('sha256').update(w.ex).digest('hex').slice(0, 8)
+  && ['', '-slow', '-ex'].every(e => fs.existsSync(path.join(__dirname, `audio/words/${w.w}${e}.mp3`))), `word ${w.w}: needs recording, run record.py words`));
 need(WORDS.length % 3 === 0, 'words: the total must divide by three');
 
 const { editions } = JSON.parse(fs.readFileSync(path.join(__dirname, 'news.json'), 'utf8'));
