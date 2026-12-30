@@ -18,7 +18,7 @@ try { state = { ...state, ...(HOST ? HOST.get(DOC) : JSON.parse(localStorage.get
 const save = () => { if (HOST) return HOST.set(DOC, state, changed); try { localStorage.setItem(STORE, JSON.stringify(state)); } catch { saveFailed = true; } };
 const day = k => state.days[k] ||= { heard: [], read: [], quiz: null, own: '' };
 
-let today = key(new Date()), shown = today, tab = 'news';
+let today = key(new Date()), shown = today, tab = 'weather';
 // The same three words for everyone on a date. After the last word the list starts again.
 const wordsFor = k => { const n = Math.max(0, daysBetween(START, k)) * 3; return [0, 1, 2].map(i => WORDS[(n + i) % WORDS.length]); };
 const collected = () => Object.keys(state.days).sort().reverse().flatMap(k => wordsFor(k).filter(w => state.days[k].heard.includes(w.w)));
@@ -80,7 +80,7 @@ function frame() {
   $('#status').textContent = saveFailed ? 'This device is not saving your progress. Turn off private browsing.'
     : n === 3 ? 'All done for today. The nest is full!'
     : n ? `${n} of 3 treasures found today.` : 'Find three treasures: news, word and quiz.';
-  $('#tabs').innerHTML = [['news', 'News', d[0]], ['words', 'Word', d[1]], ['quiz', 'Quiz', d[2]]]
+  $('#tabs').innerHTML = [['weather', 'Weather'], ['news', 'News', d[0]], ['words', 'Word', d[1]], ['quiz', 'Quiz', d[2]]]
     .map(([id, name, ok]) => `<button data-tab="${id}"${(tab === 'nest' ? 'words' : tab) === id ? ' aria-current="page"' : ''}>${name}${ok ? '<span class="tick" role="img" aria-label="done"></span>' : ''}</button>`).join('');
 }
 
@@ -147,6 +147,70 @@ function newsView() {
   <p class="next"><button class="main" data-tab="words">Next: today's words</button></p>`;
 }
 
+/* ---------- weather ---------- */
+// Every device receives the same list for all of Australia (weather/fetch.js) and picks its own place from it.
+// The place chosen is kept with this person's progress and is never sent to a weather service.
+let weather = null, weatherError = false;
+async function loadWeather() {
+  try {
+    const r = await fetch('weather/forecast.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(r.status);
+    const w = await r.json();
+    if (!w.places.length) throw new Error('empty');
+    weather = w; weatherError = false;
+  } catch { weatherError = true; }
+  if (tab === 'weather' && document.activeElement?.id !== 'place') draw();
+}
+const pick = (n, steps) => steps.find(([from]) => n >= from)[1];
+const SKY = [[95, 'thunderstorms'], [85, 'snow showers'], [80, 'showers'], [71, 'snow'], [66, 'icy rain'], [65, 'heavy rain'], [61, 'rain'], [51, 'drizzle'], [45, 'fog'], [3, 'cloudy skies'], [2, 'some sun and some cloud'], [1, 'mostly sunny skies'], [0, 'sunny skies']];
+const FEEL = [[40, 'Extremely hot'], [35, 'Very hot'], [30, 'Hot'], [25, 'Warm'], [20, 'Mild'], [14, 'Cool'], [-99, 'Cold']];
+const UV = [[11, 'extreme'], [8, 'very high'], [6, 'high'], [3, 'moderate'], [0, 'low']];
+const wet = d => d.rain >= 40 || d.code >= 61 && d.rain >= 20;
+const summary = d => `${pick(d.hi, FEEL)} with ${pick(d.code, SKY)}, from ${d.lo} up to ${d.hi} degrees.`;
+// Sun protection from a UV of 3 is the Australian advice.
+function bring(d) {
+  const l = [];
+  if (d.uv >= 3) l.push('Hat, sunscreen and sunglasses');
+  if (wet(d)) l.push('Raincoat or umbrella');
+  if (d.hi >= 30) l.push('Extra water and light, loose clothes');
+  if (d.hi < 20) l.push(d.hi < 14 ? 'A warm coat' : 'A jumper or jacket');
+  else if (d.lo < 14) l.push('A jumper for the morning');
+  return l.length ? l : ['Nothing special today'];
+}
+function careful(d) {
+  const l = [];
+  if (d.code >= 95) l.push('Storms are possible. If you hear thunder, go indoors.');
+  if (d.hi >= 35) l.push('Stay in the shade in the middle of the day, and drink water often.');
+  if (d.gust >= 60) l.push('Strong gusts are possible, so keep away from big trees.');
+  return l;
+}
+function placePicker() {
+  const states = [...new Set(weather.places.map(p => p.state))];
+  return `<label for="place">Nearest place</label><select id="place"><option value="">Choose</option>${states.map(s => `<optgroup label="${esc(s)}">${weather.places.filter(p => p.state === s).map(p => `<option${p.name === state.place ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</optgroup>`).join('')}</select>
+    <p class="soft">${HOST ? 'Your choice is kept in the family\'s private store.' : 'Your choice stays on this device.'}</p>`;
+}
+function weatherView() {
+  const next = '<p class="next"><button class="main" data-tab="news">Next: the news</button></p>';
+  if (!weather) return (weatherError ? '<h2>The weather could not load</h2><p>Check the internet and try again. The news and words still work.</p><p class="next"><button data-forecast>Try again</button></p>' : '<p>Loading the weather...</p>') + next;
+  const p = weather.places.find(x => x.name === state.place);
+  if (!p) return `<h2>Where are you?</h2><p>Choose the place nearest to you. You only need to do this once.</p><div class="place-box">${placePicker()}</div>${next}`;
+  const i = p.days.findIndex(d => d.date === today), d = p.days[i], after = p.days[i + 1], made = new Date(weather.made);
+  const change = `<details class="move"><summary>Change place</summary><div class="place-box">${placePicker()}</div></details>`;
+  if (!d) return `<h2>Today's weather has not arrived yet</h2><p>Try again later, or ask an adult to check the forecast.</p><p class="next"><button data-forecast>Try again</button></p>${next}${change}`;
+  const care = careful(d);
+  return `<h2>Weather for ${esc(nice(today))}</h2><p class="lead">${summary(d)}</p>
+  <div class="parts">${['Morning', 'Afternoon', 'Evening'].map((n, k) => `<div><h3>${n}</h3><p class="deg">${Number(d.parts[k][0])}&deg;</p><p>${Number(d.parts[k][1])}% chance of rain</p></div>`).join('')}</div>
+  <div class="two"><section><h3>What to expect</h3><ul>
+    <li><b>Rain:</b> ${pick(d.rain, [[70, 'very likely'], [40, 'fairly likely'], [20, 'a small chance'], [0, 'unlikely']])}${d.mm ? `, about ${Number(d.mm)} mm` : ''}.</li>
+    <li><b>Wind:</b> ${pick(d.wind, [[62, 'very strong'], [40, 'strong'], [20, 'breezy'], [0, 'light']])}, up to ${Number(d.wind)} km/h.</li>
+    <li><b>UV from the sun:</b> ${pick(d.uv, UV)} (${Number(d.uv)}).${d.uv >= 3 ? ' Cover up outside.' : ''}</li></ul></section>
+  <section><h3>Wear or take</h3><ul>${bring(d).map(x => `<li>${x}</li>`).join('')}</ul></section></div>
+  ${care.length ? `<div class="note care">${care.map(x => `<p>${x}</p>`).join('')}</div>` : ''}
+  ${after ? `<p><b>Tomorrow:</b> ${summary(after)}</p>` : ''}
+  ${next}
+  <p class="src soft">For ${esc(p.name)}. Forecast made ${esc(made.toLocaleString('en-AU', { weekday: 'long', hour: 'numeric', minute: '2-digit' }))}. It can change, and it does not show official warnings. An adult can check those with the Bureau of Meteorology. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>${change}`;
+}
+
 /* ---------- quiz ---------- */
 let quiz = null;
 function makeQuiz() {
@@ -206,7 +270,7 @@ function nestView() {
 }
 
 /* ---------- drawing and taps ---------- */
-function draw() { frame(); $('#main').innerHTML = { words: wordsView, news: newsView, quiz: quizView, nest: nestView }[tab](); }
+function draw() { frame(); $('#main').innerHTML = { weather: weatherView, words: wordsView, news: newsView, quiz: quizView, nest: nestView }[tab](); }
 function go(t) {
   tab = t; hush();
   if (t === 'words') shown = today;
@@ -230,6 +294,7 @@ document.addEventListener('click', e => {
   else if (d.ed) { hush(); edition += Number(d.ed); draw(); scrollTo(0, $('header').offsetHeight); }
   else if (d.read) { const r = day(today).read; if (!r.includes(d.read)) r.push(d.read); save(); draw(); }
   else if ('copy' in d) { const o = $('#mout'), show = () => { o.hidden = false; o.value = toCode(); o.select(); }; navigator.clipboard ? navigator.clipboard.writeText(toCode()).then(() => { b.textContent = 'Copied'; }, show) : show(); }
+  else if ('forecast' in d) { weatherError = false; draw(); loadWeather(); }
   else if ('reload' in d) { newsError = false; draw(); loadNews(); }
   else if ('start' in d) { quiz = makeQuiz(); draw(); }
   else if (d.opt) answer(quiz.qs[quiz.i].opts[d.opt]);
@@ -238,15 +303,16 @@ document.addEventListener('click', e => {
 document.addEventListener('submit', e => { e.preventDefault();
   if (e.target.id === 'bring') { try { addCode($('#mcode').value); save(); draw(); } catch { $('#merr').textContent = 'That is not a full Magpie code. Copy it again.'; } return; }
   const v = $('#spelling').value; if (clean(v)) answer(v); });
+document.addEventListener('change', e => { if (e.target.id === 'place' && e.target.value) { state.place = e.target.value; save(); draw(); $('#main').focus({ preventScroll: true }); } });
 document.addEventListener('input', e => { if (e.target.id === 'own') { day(shown).own = e.target.value; save(); } });
 // The app stays open in the background overnight, so check the date and the news on return.
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
   const k = key(new Date());
-  if (k !== today) { today = shown = k; quiz = null; edition = 0; tab = 'news'; draw(); }
-  loadNews();
+  if (k !== today) { today = shown = k; quiz = null; edition = 0; tab = 'weather'; draw(); }
+  loadNews(); loadWeather();
 });
 if (HOST) { document.documentElement.classList.add('in-app'); HOST.on(changed); }
-draw(); loadNews();
+draw(); loadNews(); loadWeather();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
