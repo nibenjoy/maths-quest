@@ -186,6 +186,114 @@ function calendarDoc() {
   return out;
 }
 
+/* ---------- each person's routine in Google Calendar ---------- */
+
+// One way only: the plan is changed in the app, and these calendars follow it. Each person has a separate calendar that this
+// script made, holding only their own and shared tasks. The permission it asks for reaches no other calendar.
+var AHEAD = 7, BEHIND = 8; // days kept filled, and days looked back over to clear old ones
+
+function dayAfter(k, n) { return new Date(Date.parse(k) + n * 864e5).toISOString().slice(0, 10); }
+// One person's tasks as events, from the day today (YYYY-MM-DD). Waiting tasks and turns by date work as in ../store.js.
+function routineEvents(plan, id, today) {
+  var out = [];
+  for (var n = 0; n < AHEAD; n++) {
+    var k = dayAfter(today, n), day = plan[DAYS[(new Date(k).getUTCDay() + 6) % 7]];
+    (day ? day.cards : []).forEach(function (c) {
+      if (c.w.indexOf(id) < 0 || c.from && k < c.from) return;
+      var start = Date.parse(k) + (c.h * 60 + (c.a || 0)) * 6e4;
+      if (c.swap && c.a != null && Math.round((Date.parse(k) - Date.parse(c.swap[0])) / 864e5) % 2) start += c.swap[1] * 6e4;
+      var at = function (t) { return new Date(t).toISOString().slice(0, 19); };
+      out.push({ s: at(start), e: at(start + Math.max(5, c.m || 0) * 6e4), t: c.t + (c.f === 2 ? ' (every 2nd week)' : c.f === 4 ? ' (monthly)' : '') });
+    });
+  }
+  return out.sort(function (a, b) { return (a.s + a.t).localeCompare(b.s + b.t); });
+}
+// Makes a calendar match: adds what is missing, then removes whatever the plan does not have.
+function matchCalendar(cal, want) {
+  var name = function (x) { return [x.s, x.e, x.t].join('|'); }, spare = {}, count = { added: 0, removed: 0 };
+  cal.list().forEach(function (x) { (spare[name(x)] = spare[name(x)] || []).push(x.id); });
+  want.forEach(function (x) { if ((spare[name(x)] || []).length) spare[name(x)].pop(); else { cal.add(x); count.added++; } });
+  Object.keys(spare).forEach(function (k) { spare[k].forEach(function (id) { cal.remove(id); count.removed++; }); });
+  return count;
+}
+// The document "routines" says which calendar belongs to whom. It is not in parse(), so no device ever receives it.
+// locked(f) runs f(store) while nobody else is saving. The calendar work, which is slow, stays outside it.
+function startRoutines(locked, google, who) {
+  locked(function (store) {
+    var now = store.get('routines'), kept = now ? now.data : {};
+    store.get('people').data.filter(who).forEach(function (p) {
+      if (kept[p.id]) return;
+      kept[p.id] = { cal: google.make('Routine - ' + p.name), done: '' };
+      store.put('routines', kept);
+    });
+  });
+}
+function followPlan(locked, google, today) {
+  var plan = {}, kept = {}, hash, failed = [];
+  locked(function (store) {
+    var now = store.get('routines'); kept = now ? now.data : {}; hash = store.hash;
+    if (Object.keys(kept).length) DAYS.forEach(function (d) { var r = store.get('days/' + d); if (r) plan[d] = r.data; });
+  });
+  if (!Object.keys(kept).length) return failed;
+  if (Object.keys(plan).length < 7) throw new Error('Part of the plan is missing. No calendar was changed.');
+  Object.keys(kept).forEach(function (id) {
+    try {
+      var want = routineEvents(plan, id, today), mark = hash(JSON.stringify([today, want]));
+      if (mark === kept[id].done) return;
+      matchCalendar(google.open(kept[id].cal, today), want);
+      locked(function (store) { var all = store.get('routines').data; if (all[id]) { all[id].done = mark; store.put('routines', all); } });
+    } catch (err) { console.error(err); failed.push(id); } // the others still follow, and the next run tries this one again
+  });
+  return failed;
+}
+
+function lockedStore(f) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { f(sheetStore()); SpreadsheetApp.flush(); } finally { lock.releaseLock(); }
+}
+// Google refuses many changes in a row, so each one is followed by a short rest, and a refused one is tried again after a longer one.
+function gently(change, rest) {
+  for (var wait = 2000; ; wait *= 2) {
+    try { change(); rest(250); return; } catch (err) { if (wait > 32000 || !/rate limit|quota|too many/i.test(String(err))) throw err; rest(wait); }
+  }
+}
+function googleCalendars() {
+  var zone = Session.getScriptTimeZone();
+  return {
+    make: function (name) { return Calendar.Calendars.insert({ summary: name, description: 'Follows the plan in the Family app. Changes made here are replaced.', timeZone: zone }).id; },
+    open: function (cal, today) {
+      var time = function (d) { return Utilities.parseDate(d + ' 00:00', zone, 'yyyy-MM-dd HH:mm').toISOString(); };
+      return {
+        list: function () {
+          var out = [], page = null;
+          do {
+            var r = Calendar.Events.list(cal, { timeMin: time(dayAfter(today, -BEHIND)), timeMax: time(dayAfter(today, AHEAD + 1)), timeZone: zone, singleEvents: true, maxResults: 2500, pageToken: page });
+            (r.items || []).forEach(function (e) { out.push({ id: e.id, s: String(e.start.dateTime || e.start.date).slice(0, 19), e: String(e.end.dateTime || e.end.date).slice(0, 19), t: e.summary || '' }); });
+            page = r.nextPageToken;
+          } while (page);
+          return out;
+        },
+        // No reminders, and the time still shows as free.
+        add: function (x) { gently(function () { Calendar.Events.insert({ summary: x.t, start: { dateTime: x.s, timeZone: zone }, end: { dateTime: x.e, timeZone: zone }, transparency: 'transparent', reminders: { useDefault: false, overrides: [] } }, cal); }, Utilities.sleep); },
+        remove: function (id) { gently(function () { Calendar.Events.remove(cal, id); }, Utilities.sleep); }
+      };
+    }
+  };
+}
+// Run from the editor: makes the owner's calendar, or everyone's. Running one again makes no second calendar.
+function startMyRoutine() { startRoutines(lockedStore, googleCalendars(), function (p) { return p.owner; }); keepRoutines(); }
+function startFamilyRoutines() { startRoutines(lockedStore, googleCalendars(), function () { return true; }); keepRoutines(); }
+// For a timer, every 15 minutes. It changes a calendar only when the plan or the date has changed.
+function keepRoutines() {
+  var alone = LockService.getUserLock();
+  if (!alone.tryLock(1000)) return; // the last run is still going
+  try {
+    var failed = followPlan(lockedStore, googleCalendars(), Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd'));
+    if (failed.length) throw new Error('Calendars not brought up to date: ' + failed.length);
+  } finally { alone.releaseLock(); }
+}
+
 /* ---------- setting up, from the Apps Script editor ---------- */
 
 // FAMILY = { people: [{id, name, kid, owner, wear}], docs: { 'days/mon': {...}, ... } }
@@ -208,4 +316,4 @@ function newOwnerCode() {
   console.log('Your new owner code: ' + key);
 }
 
-if (typeof module !== 'undefined') module.exports = { handle: handle, fill: fill, sheetStore: sheetStore };
+if (typeof module !== 'undefined') module.exports = { handle: handle, fill: fill, sheetStore: sheetStore, routineEvents: routineEvents, startRoutines: startRoutines, followPlan: followPlan, gently: gently };
