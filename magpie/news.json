@@ -1,6 +1,215 @@
 {
  "editions": [
   {
+   "date": "2027-01-01",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "An Aboriginal crew helps Sydney begin each new year with a fresh start.",
+     "place": "Sydney Harbour, New South Wales",
+     "body": [
+      "Before the fireworks on New Year's Eve, Elders from a group called Tribal Warrior sail around Sydney Harbour. They burn native leaves in a smoking ceremony. It is a way to cleanse the water and honour the traditional custodians of the area.",
+      "The group has done this every year since 2000. This time the plan was for three boats, sailing past the Opera House.",
+      "Tribal Warrior does much more than one night a year. It trains Aboriginal people for jobs on boats, and says it has helped thousands of people. Its leader, Shane Phillips, says some quiet trainees have become very outgoing."
+     ],
+     "why": "A very old tradition is now part of a night that millions of people watch.",
+     "words": [
+      {
+       "w": "ceremony",
+       "m": "a special event with set actions and meaning"
+      },
+      {
+       "w": "custodians",
+       "m": "people who care for something, such as land"
+      }
+     ],
+     "ask": "What do you do to make a fresh start?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-31/tribal-warrior-smoking-ceremony-first-event-sydney-new-years-eve/107533184",
+      "date": "2026-12-31"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/podcast-episode/sydney-gears-up-for-new-years-eve-celebrations/9xfc994eu",
+      "date": "2023-12-28"
+     },
+     "audio": "audio/2027-01-01-0-a1c904b5.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "Fences and clever listening devices are helping tiny frogs on Queensland's mountains.",
+     "place": "Mount Lewis, north of Cairns in Queensland",
+     "body": [
+      "Nursery frogs are unusual. They skip the tadpole stage and hatch as tiny froglets, while dad stands guard. Some kinds live on just one mountain top.",
+      "They face two big problems. As the climate warms, the frogs are found higher up, and they are running out of mountain. Feral pigs also dig up the places where they breed.",
+      "Scientists and Western Yalanji rangers fenced ten breeding sites. Recorders listen at night, and a computer program picks out the frog calls. After a year, one fenced site had ten times more calling than places pigs could reach. Now three more mountains are getting fences."
+     ],
+     "why": "Small, careful steps can give a rare animal more time while people work on bigger problems.",
+     "words": [
+      {
+       "w": "feral",
+       "m": "living wild after once being kept by people"
+      },
+      {
+       "w": "breed",
+       "m": "to have babies"
+      }
+     ],
+     "ask": "If you could protect one animal, how would you start?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-29/scientists-protect-tiny-rare-mountain-top-nursery-frogs/107474574",
+      "date": "2026-12-29"
+     },
+     "also": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/australian-endangered-species-beautiful-nursery-frog-11426",
+      "date": "2012-12-26"
+     },
+     "audio": "audio/2027-01-01-1-9cb28717.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "A five cent coin costs more than five cents to make.",
+     "place": "Canberra, the home of the Royal Australian Mint",
+     "body": [
+      "The Royal Australian Mint makes our coins. Metal has become more expensive, so each 5c coin now costs more to make than it can buy. Sometimes the 10c coin does too.",
+      "The Mint still does well overall. The $1 and $2 coins cost far less to make than they are worth. The difference is a kind of profit, and last financial year it was about $60 million, the most in almost 10 years.",
+      "Will the 5c coin disappear? The government says there are no plans to remove it. The Mint says people still use it for change."
+     ],
+     "why": "Even money costs money to make, and someone has to decide whether it is worth it.",
+     "words": [
+      {
+       "w": "profit",
+       "m": "money left over after costs are paid"
+      },
+      {
+       "w": "mint",
+       "m": "a place where coins are made"
+      }
+     ],
+     "ask": "Should Australia keep the 5c coin? Why?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-31/mint-profit-from-making-coins-jumps-to-ten-year-high/107529296",
+      "date": "2026-12-31"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/article/5-cent-coin-costing-the-mint/rxpr6pq7x",
+      "date": "2011-06-26"
+     },
+     "audio": "audio/2027-01-01-2-3e62bb08.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "Greece is stopping children under 15 from using big social media apps.",
+     "place": "Greece, in southern Europe",
+     "body": [
+      "A new law in Greece starts today, 1 January. Children under 15 will not be allowed on apps such as Instagram, TikTok and Facebook. Companies must check ages and can be punished if they do not.",
+      "The government says some apps are designed to keep children scrolling, and that this can harm them. Critics say a ban will be hard to enforce and may not work.",
+      "Australia was the first country to do this, for under-16s, in December 2025. Britain plans to follow in May. In Australia, Reddit and others are challenging the law in court."
+     ],
+     "why": "Many countries are watching each other to learn what really keeps young people safe online.",
+     "words": [
+      {
+       "w": "enforce",
+       "m": "to make sure a rule is followed"
+      },
+      {
+       "w": "critics",
+       "m": "people who say what they think is wrong with something"
+      }
+     ],
+     "ask": "What rule would make the internet better for people your age?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/30/greece-to-enforce-social-media-ban-for-under-15s-from-january-1",
+      "date": "2026-12-30"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/podcast-episode/greece-joins-growing-list-of-countries-considering-ban-on-social-media-for-teens/ogd7x682v",
+      "date": "2026-04-09"
+     },
+     "audio": "audio/2027-01-01-3-b142376e.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Health teams are working to stop a large Ebola outbreak in central Africa.",
+     "place": "The Democratic Republic of the Congo",
+     "body": [
+      "Ebola is a serious disease that spreads through close contact with someone who is sick. In the Democratic Republic of the Congo, more than 14,000 people have caught it in this outbreak, and more than 7,000 have died. This kind has no approved vaccine yet, but trials are under way.",
+      "Fighting in the east makes it hard for health workers to reach people. The World Health Organization has asked for the fighting to stop.",
+      "There is some progress. Twenty-two rapid response teams are at work, and four provinces have gone 42 days without a new case."
+     ],
+     "why": "Stopping an outbreak early protects everyone, and it depends on brave health workers and trust.",
+     "words": [
+      {
+       "w": "outbreak",
+       "m": "when many people catch a disease in one area"
+      },
+      {
+       "w": "vaccine",
+       "m": "medicine that teaches the body to fight a disease"
+      }
+     ],
+     "ask": "Why is trust important when health workers visit a town?",
+     "source": {
+      "name": "UN News",
+      "url": "https://news.un.org/en/story/2026/12/1169090",
+      "date": "2026-12-30"
+     },
+     "also": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/27/ebola-cases-soar-to-14000-in-dr-congo",
+      "date": "2026-12-27"
+     },
+     "audio": "audio/2027-01-01-4-16117922.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "The world is welcoming 2027 with fireworks, bells and quiet prayers.",
+     "place": "Around the world, starting in the Pacific",
+     "body": [
+      "The new year does not arrive everywhere at once. Kiritimati, an island in Kiribati, was among the first places to reach 2027. Auckland in New Zealand followed, with fireworks from its Sky Tower.",
+      "In Sydney, crowds stood in the rain to watch the city's biggest show yet. More than nine tonnes of fireworks lit up the harbour in 12 minutes.",
+      "Other places have their own ways. In Japan, temples ring their bells 108 times. In Seoul, the mayor rang a historic bell at midnight. Rome limited fireworks to protect pets and wildlife."
+     ],
+     "why": "People celebrate in different ways, but almost everyone hopes for a good year ahead.",
+     "words": [
+      {
+       "w": "temples",
+       "m": "buildings where people pray"
+      },
+      {
+       "w": "historic",
+       "m": "important in history"
+      }
+     ],
+     "ask": "What is one thing you hope for in 2027?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/31/world-welcomes-2027-with-fireworks-music-and-traditional-ceremonies",
+      "date": "2026-12-31"
+     },
+     "also": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-01/fireworks-syd-2027/107548872",
+      "date": "2027-01-01"
+     },
+     "audio": "audio/2027-01-01-5-efb472fd.mp3"
+    }
+   ]
+  },
+  {
    "date": "2026-12-31",
    "stories": [
     {
