@@ -10,20 +10,27 @@ Tasmania|Burnie,-41.05,145.91;Devonport,-41.18,146.35;Hobart,-42.88,147.33;Launc
 Victoria|Ballarat,-37.56,143.85;Bendigo,-36.76,144.28;Geelong,-38.15,144.36;Horsham,-36.71,142.20;Melbourne,-37.81,144.96;Mildura,-34.18,142.16;Sale,-38.10,147.07;Shepparton,-36.38,145.40;Warrnambool,-38.38,142.48
 Western Australia|Albany,-35.02,117.88;Broome,-17.96,122.24;Bunbury,-33.33,115.64;Esperance,-33.86,121.89;Geraldton,-28.77,114.61;Kalgoorlie,-30.75,121.47;Karratha,-20.74,116.85;Perth,-31.95,115.86
 `.trim().split('\n').flatMap(l => { const [state, list] = l.split('|'); return list.split(';').map(p => { const [name, lat, lon] = p.split(','); return { name, state, lat, lon }; }); });
-const DAILY = ['weather_code', 'temperature_2m_min', 'temperature_2m_max', 'precipitation_probability_max', 'precipitation_sum', 'wind_speed_10m_max', 'wind_gusts_10m_max', 'uv_index_max'];
+const DAILY = ['temperature_2m_min', 'temperature_2m_max', 'uv_index_max'], HOURLY = ['temperature_2m', 'precipitation_probability', 'precipitation', 'weather_code', 'wind_speed_10m', 'wind_gusts_10m'];
 
+// Rain, sky and wind come from 6 am to 9 pm only, so a storm in the night does not make a dry day look wet.
 // Checks every number, so a half-broken answer shows as "could not load" and never as a wrong forecast.
 function shapeForecast({ daily: d, hourly: h }) {
   const n = v => { if (typeof v !== 'number' || !isFinite(v)) throw new Error('a number is missing'); return Math.round(v); };
   return d.time.map((date, j) => {
-    const at = t => { const k = h.time.indexOf(`${date}T${t}`); return [n(h.temperature_2m[k]), n(h.precipitation_probability[k])]; };
-    const [code, lo, hi, rain, mm, wind, gust, uv] = DAILY.map(k => n(d[k][j]));
+    const from = h.time.indexOf(`${date}T06:00`), awake = k => h[k].slice(from, from + 16), top = k => Math.max(...awake(k).map(n));
+    if (from < 0 || awake('time').length < 16) throw new Error('hours are missing');
+    const at = hour => [n(h.temperature_2m[from + hour - 6]), n(h.precipitation_probability[from + hour - 6])];
+    const [lo, hi, uv] = DAILY.map(k => n(d[k][j])), rain = top('precipitation_probability'), wind = top('wind_speed_10m'), gust = top('wind_gusts_10m');
+    const mm = Math.round(awake('precipitation').reduce((a, v) => a + (n(v), v), 0));
+    // The worst weather when rain has a fair chance, otherwise the most usual sky.
+    const codes = awake('weather_code').map(n), dry = codes.filter(c => c < 45).sort((a, b) => a - b);
+    const code = rain >= 20 && codes.some(c => c > 48) || !dry.length ? Math.max(...codes) : dry[dry.length >> 1];
     if (lo < -25 || hi > 55 || lo > hi) throw new Error('temperatures look wrong');
-    return { date, code, lo, hi, rain, mm, wind, gust, uv, parts: [at('09:00'), at('15:00'), at('19:00')] };
+    return { date, code, lo, hi, rain, mm, wind, gust, uv, parts: [at(9), at(15), at(19)] };
   });
 }
 async function getForecast(p) {
-  const q = new URLSearchParams({ latitude: p.lat, longitude: p.lon, daily: DAILY.join(), hourly: 'temperature_2m,precipitation_probability', timezone: 'auto', forecast_days: '3' });
+  const q = new URLSearchParams({ latitude: p.lat, longitude: p.lon, daily: DAILY.join(), hourly: HOURLY.join(), timezone: 'auto', forecast_days: '3' });
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
   try {
     const r = await fetch(`https://api.open-meteo.com/v1/forecast?${q}`, { signal: stop.signal, referrerPolicy: 'no-referrer' });
@@ -31,5 +38,5 @@ async function getForecast(p) {
     return { place: p.name, made: Date.now(), days: shapeForecast(await r.json()) };
   } finally { clearTimeout(t); }
 }
-if (typeof module !== 'undefined') module.exports = { PLACES, DAILY, shapeForecast, getForecast };
+if (typeof module !== 'undefined') module.exports = { PLACES, shapeForecast, getForecast };
 
