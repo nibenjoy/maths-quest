@@ -91,6 +91,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9;width:100%;height
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
 .npad{position:sticky;top:12px;display:flex;flex-direction:column;gap:8px}
+.npad,.npad *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .npbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.npbar .sub{margin:0 auto 0 0}.npbar button{min-height:40px;padding:0 14px}.npbar button.on{background:#1d3b8f;color:#fff}
 #np{width:100%;height:min(66vh,560px);border-radius:16px;border:2px solid #d9e2f3;touch-action:none;background:#fffdf5 repeating-linear-gradient(transparent 0 31px,#e4ebf7 31px 32px)}
 .vbox{background:#000;border-radius:16px;overflow:hidden;margin:10px 0}.vbox video{display:block;width:100%;max-height:70vh}
@@ -931,7 +932,12 @@ function notepad(cv) {
   const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.onpointerdown = e => { e.preventDefault(); drawing = true; last = pos(e); try { cv.setPointerCapture(e.pointerId); } catch (x) {} dot(last); };
   cv.onpointermove = e => { if (!drawing) return; e.preventDefault(); const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; evs.forEach(ev => { const p = pos(ev); line(last, p); last = p; }); };
-  cv.onpointerup = cv.onpointercancel = () => { drawing = false; };
+  const unsel = () => { try { const sl = window.getSelection(); if (sl && sl.rangeCount) sl.removeAllRanges(); } catch (x) {} };
+  cv.onpointerup = cv.onpointercancel = () => { drawing = false; unsel(); };
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  ['touchstart', 'touchmove', 'touchend', 'gesturestart', 'dblclick', 'contextmenu', 'selectstart'].forEach(t => cv.addEventListener(t, stop, { passive: false }));
+  const noSel = e => { if (drawing) e.preventDefault(); }; document.addEventListener('selectstart', noSel);
+  const off = new MutationObserver(() => { if (!cv.isConnected) { document.removeEventListener('selectstart', noSel); off.disconnect(); } }); off.observe(document.body, { childList: true, subtree: true });
   const style = () => { ctx.globalCompositeOperation = mode === 'rub' ? 'destination-out' : 'source-over'; ctx.strokeStyle = ctx.fillStyle = '#1d3b8f'; ctx.lineWidth = mode === 'rub' ? 26 : 3.2; ctx.lineCap = ctx.lineJoin = 'round'; };
   const line = (a, b) => { style(); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); };
   const dot = p => { style(); ctx.beginPath(); ctx.arc(p[0], p[1], ctx.lineWidth / 2, 0, 7); ctx.fill(); };
