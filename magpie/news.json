@@ -1,6 +1,215 @@
 {
  "editions": [
   {
+   "date": "2027-01-02",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "A huge puppet show is letting visitors see how the Muppets come to life.",
+     "place": "The Gallery of Modern Art in Brisbane, Queensland",
+     "body": [
+      "Kermit the Frog, Big Bird and many of their friends are in Brisbane. An exhibition about the Jim Henson Company has more than 500 objects, including 182 puppets and animatronics, which are puppets moved by machines.",
+      "It shows the secrets too. You can see a stool that helps a puppeteer hide behind Kermit, and walk under a set from Fraggle Rock to find where the puppeteers stand. Mr Snuffleupagus is covered in feathers, which help him seem to float.",
+      "Australia has a part in the story. Farscape, a space show with Henson puppets, was filmed in Sydney. The exhibition is open until 18 April."
+     ],
+     "why": "It takes artists, engineers and performers working together to make a puppet feel alive.",
+     "words": [
+      {
+       "w": "exhibition",
+       "m": "a show of objects or art for people to visit"
+      },
+      {
+       "w": "puppeteer",
+       "m": "a person who makes puppets move"
+      }
+     ],
+     "ask": "If you made a puppet, what would it be like?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-31/five-works-to-see-jim-henson-goma/107416248",
+      "date": "2026-12-31"
+     },
+     "also": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/the-jim-henson-company-reminds-us-even-the-synthetic-can-be-joyous-and-beautiful-and-beloved-291160",
+      "date": "2026-09-18"
+     },
+     "audio": "audio/2027-01-02-0-1054cefd.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "Spotted quolls are getting a second chance on Australia's mainland.",
+     "place": "New South Wales, South Australia and Tasmania",
+     "body": [
+      "Quolls are small, spotted hunters related to the Tasmanian devil. Every quoll has its own pattern of spots, a bit like a fingerprint. Australia has four kinds, and all are threatened.",
+      "The eastern quoll died out on the mainland last century. Foxes and feral cats were a big reason. It survived in Tasmania.",
+      "Now people are bringing quolls back. Eastern quolls have been released in fenced places on the mainland, where foxes and cats can't reach them. At one sanctuary in New South Wales, 63 were born in a single season in 2022. Western quolls have returned to the Flinders Ranges."
+     ],
+     "why": "An animal that is lost from one place can sometimes return if its home is made safe.",
+     "words": [
+      {
+       "w": "threatened",
+       "m": "at risk of dying out"
+      },
+      {
+       "w": "sanctuary",
+       "m": "a safe place for animals"
+      }
+     ],
+     "ask": "Why do you think many people have never heard of quolls?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/science/2027-01-01/what-you-should-know-about-australias-quoll/107418360",
+      "date": "2027-01-01"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/article/australian-quolls-released-into-nsw-wildlife-sanctuary-almost-60-years-after-species-declared-extinct/kqtd4btpf",
+      "date": "2022-12-30"
+     },
+     "audio": "audio/2027-01-02-1-9b8e0e09.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Sharks have moved in around old oil rigs, and that raises a tricky question.",
+     "place": "Bass Strait, off the east coast of Victoria",
+     "body": [
+      "Scientists spent four years looking at the sea around oil and gas platforms. They found more than 20 kinds of sharks and rays on or near them. Sponges grow on the pipes, and some sharks leave their eggs there.",
+      "Many platforms are no longer needed. The law says they should normally be removed completely. The company Woodside, which paid for the study, wants to leave some of the deepest parts in place.",
+      "The environment group Friends of the Earth disagrees. It says the rigs are waste, and companies must clean up. Each case will be checked by the regulator."
+     ],
+     "why": "Sometimes two good aims, cleaning up and protecting wildlife, pull in different directions.",
+     "words": [
+      {
+       "w": "platforms",
+       "m": "large structures that stand in the sea"
+      },
+      {
+       "w": "regulator",
+       "m": "a group that checks companies follow the rules"
+      }
+     ],
+     "ask": "Would you remove the rigs or leave part of them? Why?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-30/offshore-oil-infrastructure-fish-ecology-findings/107372066",
+      "date": "2026-12-30"
+     },
+     "also": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/rigs-to-reefs-is-it-better-to-leave-disused-oil-platforms-where-they-stand-63670",
+      "date": "2016-08-09"
+     },
+     "audio": "audio/2027-01-02-2-33c14704.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "Five countries plan to visit Iran for talks as worries about the war continue.",
+     "place": "Tehran, the capital of Iran",
+     "body": [
+      "The United States and Israel began bombing Iran last February, and Iran has hit back at places in the region. A ceasefire in June did not last.",
+      "Iran says ministers from Pakistan, Türkiye, Egypt, Saudi Arabia and Qatar will come to Tehran for talks, expected on Sunday. It says it is open to talking but will answer any attack. President Trump says nothing is about to happen, though he has warned that strikes could start again. The United States wants proof about Iran's nuclear work.",
+      "The fighting has also blocked a narrow sea route that carried about a fifth of the world's oil."
+     ],
+     "why": "Neighbouring countries can sometimes help when two sides find it hard to talk.",
+     "words": [
+      {
+       "w": "ceasefire",
+       "m": "an agreement to stop fighting"
+      },
+      {
+       "w": "ministers",
+       "m": "leaders in charge of one part of a government"
+      }
+     ],
+     "ask": "What helps two people start talking again after a fight?",
+     "source": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2027/1/1/iran-to-host-meeting-with-five-regional-countries-why-it-matters",
+      "date": "2027-01-01"
+     },
+     "also": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-01/iran-ready-for-war-trump-strikes/107548990",
+      "date": "2027-01-01"
+     },
+     "audio": "audio/2027-01-02-3-7baabdf8.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "It is 2027 here, but it is 2019 in Ethiopia and 2570 in Thailand.",
+     "place": "Ethiopia, Thailand and Japan",
+     "body": [
+      "Most of the world uses the same calendar, but it is not the only one. Thailand counts years from the time of the Buddha, so its year is now 2570.",
+      "Ethiopia's calendar is seven to eight years behind ours. It has 12 months of 30 days, then a tiny 13th month of five or six days. Its new year comes in September.",
+      "Japan also counts years from when its emperor began, so this is a new year of the Reiwa era. The Islamic calendar follows the Moon, so its months slowly move through the seasons."
+     ],
+     "why": "A calendar is something people invented, and each one tells a story about what matters to them.",
+     "words": [
+      {
+       "w": "era",
+       "m": "a long period of time in history"
+      },
+      {
+       "w": "emperor",
+       "m": "a ruler, like a king"
+      }
+     ],
+     "ask": "If you invented a calendar, what would year one be?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-01/new-year-alternative-calendars-thailand-2570-ethiopia-2019/107548276",
+      "date": "2027-01-01"
+     },
+     "also": {
+      "name": "SBS Amharic",
+      "url": "https://www.sbs.com.au/language/amharic/en/article/unravelling-ethiopias-enigmatic-calendar-the-mystery-of-the-seven-year-age-difference/b7pgy3ml6",
+      "date": "2023-09-11"
+     },
+     "audio": "audio/2027-01-02-4-d2d462b3.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Older people today have sharper memories than their parents did at the same age.",
+     "place": "Europe and the United States",
+     "body": [
+      "Scientists looked at memory tests from about 219,000 people, going back as far as 30 years. People born later reached old age with better memories, and their memories then faded more slowly. The lead scientist says ageing has been pushed back by about ten years.",
+      "Nobody is certain why. Likely reasons are more years at school, better food, cleaner air and better health care.",
+      "The study did not include Australia, so we don't know if it is the same here. Doctors say moving, learning and seeing friends all help the brain."
+     ],
+     "why": "Things that are good for children, such as school and healthy food, can help for a whole lifetime.",
+     "words": [
+      {
+       "w": "ageing",
+       "m": "growing older"
+      },
+      {
+       "w": "memory",
+       "m": "the power to remember things"
+      }
+     ],
+     "ask": "What could you ask an older person to remember for you?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/health/2026-12-31/aging-retirement-memory-brain-better-than-previous-generations/107501056",
+      "date": "2026-12-31"
+     },
+     "also": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/are-young-people-smarter-than-older-adults-my-research-shows-cognitive-differences-between-generations-are-diminishing-229132",
+      "date": "2024-05-01"
+     },
+     "audio": "audio/2027-01-02-5-0bf96ca3.mp3"
+    }
+   ]
+  },
+  {
    "date": "2027-01-01",
    "stories": [
     {
