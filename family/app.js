@@ -10,14 +10,14 @@ const nice = (d, o = { weekday: 'long', day: 'numeric', month: 'long' }) => d.to
 // Name, then header colour and text colour. A section with a page of its own has its address and the colour behind it instead.
 const TABS = {
   today: ['Today', '#ffd34d', '#1f2347'], week: ['Week', 'week/index.html?v=20', '#2b2f77'], meals: ['Meals', '#b8321f', '#fff'],
-  learn: ['News', '../magpie/', '#ff8a66'], bible: ['Bible', '#2f5fa8', '#fff'], log: ['Learning log', '#9fdcc0', '#12352a'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'],
+  learn: ['News', '../magpie/', '#ff8a66'], bible: ['Bible', '#2f5fa8', '#fff'], log: ['Learning log', '#9fdcc0', '#12352a'], journal: ['Journal', '#ffb199', '#1d1927'], ideas: ['Ideas', '#c9b6f2', '#231a45'], shopping: ['Shopping', '#f0a868', '#2b1a0c'], clothes: ['Clothes', '../wardrobe/', '#54204a'], laundry: ['Laundry', '#86d0f2', '#17264a'],
   health: ['Health', '#1b6a63', '#fff'], rules: ['Rules', '#3c7d3f', '#fff'], info: ['Info', '#8fd0ea', '#12253a'],
 };
 const OWNER = ['week', 'info'], PARENTS = ['meals', 'clothes', 'health'], mayOpen = t => !!TABS[t] && (!OWNER.includes(t) || !!F.me?.owner) && !(PARENTS.includes(t) && F.me?.kid), framed = t => TABS[t][1].includes('/');
-const GROUPS = ['Groceries', 'Clothes and shoes', 'School', 'Home', 'Other'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
+const GROUPS = ['Groceries', 'Toiletries', 'Home', 'Clothes and shoes', 'School', 'Electronics', 'Appliances', 'Other'], MENU = { b: 'Breakfast', l: 'Lunch', s: 'Snacks', d: 'Dinner' }, OFTEN = { 2: 'every 2nd week', 4: 'monthly' };
 const SUBJECTS = ['Maths', 'English', 'Science', 'History', 'Geography', 'Religion', 'PDHPE and sport', 'Technology', 'Music', 'Art', 'Drama', 'Language', 'Other'], IDEAS = ['To do', 'Make or build', 'Place to go', 'To learn'];
 
-let V = { tab: 'today', who: null, on: null, form: { n: '', g: 'Groceries', f: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, rule: { n: '' }, day: null, bible: {}, access: null, link: null }, pending = false;
+let V = { tab: 'today', who: null, on: null, term: null, sub: '', stock: { n: '', g: 'Groceries', need: '' }, form: { n: '', g: 'Groceries', f: '' }, learnt: { s: 'Maths', t: '' }, idea: { n: '', k: 'To do' }, rule: { n: '' }, day: null, bible: {}, access: null, link: null }, pending = false;
 const parentMe = () => !F.me.kid, kids = () => F.people.filter(p => p.kid), color = id => `c${Math.max(0, F.people.findIndex(p => p.id === id)) % 4}`;
 const tick = (on, act, label, off) => `<button class="tick" role="checkbox" aria-checked="${!!on}" aria-label="${esc(label)}" id="${esc(act.replace(/\W/g, '-'))}" data-do="${esc(act)}"${off ? ' disabled' : ''}></button>`;
 const chips = (list, on) => `<div class="row chips">${list.map(p => `<button id="who-${p.id}" data-do="who:${p.id}" aria-pressed="${p.id === on}">${p.id === F.me.id ? 'Me' : esc(p.name)}</button>`).join('')}</div>`;
@@ -96,17 +96,83 @@ function ideas() {
     ${l.length ? `<ul class="list">${l.map(x => { const own = x.p.id === F.me.id; return `<li>${own ? tick(x.d, 'idea:' + x.id, `Done: ${x.n}`) : ''}<div><span class="${x.d ? 'done' : ''}">${esc(x.n)}</span><div class="soft">${esc(x.k)}${x.d ? ', done' : ''}</div></div>${all ? `<span class="tag ${color(x.p.id)}">${esc(x.p.name)}</span>` : ''}${own ? `<button id="xi-${esc(x.id)}" data-do="delidea:${esc(x.id)}" aria-label="Delete ${esc(x.n)}">Delete</button>` : ''}</li>`; }).join('')}</ul>` : '<p class="note">No ideas here yet. Add the first one.</p>'}` };
 }
 
-/* ---------- Shopping: one list for everything ---------- */
+/* ---------- Shopping: what to buy now, and what we keep at home with a target for each thing ---------- */
+// Everyone has the one list (shop). Parents also keep targets: how many we want, how many we have, and how often it is checked.
+// What is short then joins Buy now on the parents' devices by itself. Things live in "stock", clothes in "wardrobe" (the Clothes
+// pages), and what the meals need comes from the menu. In stock: items, dishes (what each needs), cl (how often a piece of
+// clothing is checked) and reviewed (when the targets were last looked at).
+const OFTENS = { w: ['Weekly', 7], f: ['Fortnightly', 14], m: ['Monthly', 30], q: ['Quarterly', 91], h: ['Half-yearly', 182], y: ['Yearly', 365] };
 const kinds = (id, on) => `<select id="${id}" name="g" aria-label="Kind">${GROUPS.map(g => `<option${g === on ? ' selected' : ''}>${g}</option>`).join('')}</select>`;
-const groupOf = x => GROUPS.includes(x.g) ? x.g : 'Other';
-function shopping() {
-  const all = F.get('shop')?.items || [], f = V.form, left = all.filter(x => !x.d).length;
-  const row = x => `<li>${tick(x.d, 'shop:' + x.id, x.n)}<div class="${x.d ? 'done' : ''}">${esc(x.n)}</div>${F.person(x.f) ? `<span class="tag ${color(x.f)}">${esc(F.person(x.f).name)}</span>` : ''}</li>`;
-  return { t: 'Shopping', s: `${left || 'Nothing'}${left ? left === 1 ? ' thing' : ' things' : ''} to buy.`, b: `<form data-form="shop" class="add"><div class="wide"><input id="f-n" name="n" maxlength="80" autocomplete="off" placeholder="Add something" aria-label="Add to the shopping list" value="${esc(f.n)}"><button class="go">Add</button></div>
-    ${kinds('f-g', f.g)}<select id="f-f" name="f" aria-label="Who it is for"><option value="">For everyone</option>${F.people.map(p => `<option value="${p.id}"${p.id === f.f ? ' selected' : ''}>For ${esc(p.name)}</option>`).join('')}</select></form>
-    ${GROUPS.map(g => { const l = all.filter(x => groupOf(x) === g).sort((a, b) => !!a.d - !!b.d || b.at - a.at); return l.length ? `<h3>${g}</h3><ul class="list">${l.map(row).join('')}</ul>` : ''; }).join('') || '<p class="note">The list is empty.</p>'}
-    <div class="row" style="margin-top:14px">${all.some(x => x.d) ? '<button data-do="clear">Clear what is bought</button>' : ''}${left ? '<button data-do="sendlist">Send the list</button>' : ''}</div>` };
+const groupOf = x => GROUPS.includes(x.g) ? x.g : 'Other', lower = t => t.trim().toLowerCase(), EMPTY = () => ({ items: [], dishes: [], cl: {} });
+const things = t => (t || '').split(/[,\n]/).map(oneLine).filter(Boolean).map(x => x[0].toUpperCase() + x.slice(1)), past = (k, n) => !k || key(add(parse(k), n)) <= key(new Date());
+function weekDishes() {
+  const out = new Map();
+  for (const d of D) for (const k in MENU) for (const x of ['', '2']) { const n = oneLine(F.get('days/' + d)?.menu?.[k + x] || ''); if (n) { const o = out.get(lower(n)) || { n, when: [] }; o.when.push(`${dayName(d).slice(0, 3)} ${MENU[k].toLowerCase()}`); out.set(lower(n), o); } }
+  return [...out.values()];
 }
+// Everything with a target. buy: how many are missing. due: time to check it again. b: how many we had before it was ticked as bought.
+function stock() {
+  if (!F.can('stock')) return [];
+  const doc = { ...EMPTY(), ...F.get('stock') }, clothes = F.get('wardrobe'), need = new Map(), out = [];
+  for (const d of weekDishes()) for (const n of things(doc.dishes.find(x => x.id === lower(d.n))?.g)) { const o = need.get(lower(n)) || { n, why: [] }; o.why.push(d.n); need.set(lower(n), o); }
+  for (const x of doc.items) { const m = need.get(lower(x.n)); if (m) need.delete(lower(x.n)); if (m || !x.m) out.push({ ...x, why: m?.why }); }
+  for (const [k, m] of need) out.push({ id: 'm.' + k, n: m.n, g: 'Groceries', f: 'w', need: 1, why: m.why, m: 1 });
+  for (const x of clothes?.items || []) if (!x.x) { const c = doc.cl[x.id] || {}; out.push({ id: x.id, n: x.n, g: x.g === 'School' ? 'School' : x.p === 'home' ? 'Home' : 'Clothes and shoes', f: c.f || 'h', need: x.need, have: x.have, at: [c.at, x.have != null && x.t > 1e12 ? key(new Date(x.t)) : ''].filter(Boolean).sort().pop(), b: c.b, o: x.o, note: [x.size && `size ${x.size}`, x.shop].filter(Boolean).join(', '), p: x.p, who: F.people.find(p => p.wear === x.p)?.id, wear: 1 }); }
+  return out.map(x => ({ ...x, f: OFTENS[x.f] ? x.f : 'm', due: past(x.at, OFTENS[x.f]?.[1] || 30), buy: x.b == null && x.have != null && !x.o ? Math.max(0, x.need - x.have) : 0 }));
+}
+// Change one thing. have goes to the clothes list for clothes, and the rest beside it.
+function keep(rows, patch) {
+  const at = key(new Date()), set = (o, p) => { for (const k in p) if (p[k] == null) delete o[k]; else o[k] = p[k]; };
+  const wear = rows.filter(x => x.wear), all = rows.map(x => [x, { at, ...patch(x) }]);
+  if (wear.length) F.edit('wardrobe', { people: [], items: [] }, d => { for (const [x, p] of all) { const i = d.items.find(i => i.id === x.id); if (i && x.wear) { for (const k of ['have', 'need']) if (p[k] != null) i[k] = p[k]; i.t = Date.now(); } } }, changed);
+  F.edit('stock', EMPTY(), d => { d.cl ||= {}; for (const [x, p] of all) { if (x.wear) { const { have, need, ...rest } = p; set(d.cl[x.id] ||= {}, rest); continue; } let i = d.items.find(i => i.id === x.id); if (!i) d.items.push(i = { id: x.id, n: x.n, g: x.g, f: x.f, need: x.need, m: 1 }); set(i, p); } }, changed);
+}
+const rowOf = id => stock().find(x => x.id === id);
+const times = x => `${x.buy > 1 || x.need > 1 ? `${x.b != null ? x.need - x.b : x.buy} × ` : ''}${x.n}`;
+const shopTabs = rows => !F.can('stock') ? '' : `<div class="row chips tabs"><button id="sub-" data-do="sub:" aria-pressed="${!V.sub}">Buy now</button>${Object.entries(OFTENS).map(([k, [t]]) => { const n = rows.filter(x => x.f === k && x.due).length; return `<button id="sub-${k}" data-do="sub:${k}" aria-pressed="${V.sub === k}" aria-label="${t}${n ? `, ${n} to check` : ''}">${t}${n ? ` <i>${n}</i>` : ''}</button>`; }).join('')}</div>`;
+function shopping() {
+  const rows = stock(); if (V.sub && F.can('stock')) return stockPage(V.sub, rows);
+  const list = F.get('shop')?.items || [], f = V.form, names = list.filter(x => !x.d).map(x => lower(x.n)), more = rows.filter(x => (x.buy || x.b != null) && !names.includes(lower(x.n)));
+  const all = [...list.map(x => ({ act: 'shop:' + x.id, n: x.n, g: groupOf(x), who: x.f, d: x.d, at: x.at })), ...more.map(x => ({ act: 'bought:' + x.id, n: times(x), g: groupOf(x), who: x.who, d: x.b != null, at: 0, why: x.why?.join(', ') }))], left = all.filter(x => !x.d).length;
+  const row = x => `<li>${tick(x.d, x.act, x.n)}<div><span class="${x.d ? 'done' : ''}">${esc(x.n)}</span>${x.why ? `<div class="soft">For ${esc(x.why)}</div>` : ''}</div>${F.person(x.who) ? `<span class="tag ${color(x.who)}">${esc(F.person(x.who).name)}</span>` : ''}</li>`;
+  const due = Object.entries(OFTENS).map(([k, [t]]) => [k, t, rows.filter(x => x.f === k && x.due).length]).filter(x => x[2]), review = F.can('stock') && rows.some(x => !x.m) && past(F.get('stock')?.reviewed, 365);
+  return { t: 'Shopping', s: `${left || 'Nothing'}${left ? left === 1 ? ' thing' : ' things' : ''} to buy.`, b: `${shopTabs(rows)}${F.me.owner && !F.can('stock') ? `<p class="note" style="margin:0 0 14px">${esc(later(''))}</p>` : ''}
+    ${due.length || review ? `<div class="note duelist"><b>Time to check</b> ${due.map(([k, t, n]) => `<button data-do="sub:${k}">${t}: ${n}</button>`).join('')}${review ? '<button data-do="sub:y">Yearly target review</button>' : ''}</div>` : ''}
+    <form data-form="shop" class="add"><div class="wide"><input id="f-n" name="n" maxlength="80" autocomplete="off" placeholder="Add something" aria-label="Add to the shopping list" value="${esc(f.n)}"><button class="go">Add</button></div>
+    ${kinds('f-g', f.g)}<select id="f-f" name="f" aria-label="Who it is for"><option value="">For everyone</option>${F.people.map(p => `<option value="${p.id}"${p.id === f.f ? ' selected' : ''}>For ${esc(p.name)}</option>`).join('')}</select></form>
+    ${GROUPS.map(g => { const l = all.filter(x => x.g === g).sort((a, b) => !!a.d - !!b.d || b.at - a.at); return l.length ? `<h3>${g}</h3><ul class="list">${l.map(row).join('')}</ul>` : ''; }).join('') || '<p class="note">The list is empty.</p>'}
+    <div class="row" style="margin-top:14px">${all.some(x => x.d) ? '<button data-do="clear">Clear what is bought</button>' : ''}${left ? '<button data-do="sendlist">Send the list</button>' : ''}</div>`, all };
+}
+// One of Weekly to Yearly: count what we have against the target.
+function stockPage(f, rows) {
+  const [title] = OFTENS[f], l = rows.filter(x => x.f === f), plain = l.filter(x => !x.wear), due = l.filter(x => x.due).length, rest = plain.filter(x => x.due).length, buy = l.filter(x => x.buy).length, doc = { ...EMPTY(), ...F.get('stock') }, v = V.stock;
+  const row = x => `<li class="st${x.due ? ' due' : ''}"><div><button class="name" id="st-${esc(x.id)}" data-do="target:${esc(x.id)}">${esc(x.n)}</button><div class="soft">${esc([x.o ? 'Ordered' : x.buy ? `Buy ${x.buy}` : x.b != null ? 'Bought' : x.have == null ? 'Not counted' : x.due ? 'Time to check' : 'Enough', x.why && `for ${x.why.join(', ')}`, x.note].filter(Boolean).join(', '))}</div></div><span class="step"><button id="ls-${esc(x.id)}" data-do="less:${esc(x.id)}" aria-label="One less ${esc(x.n)}">−</button><span aria-live="polite"><b>${x.have ?? '?'}</b> of ${x.need}</span><button id="mo-${esc(x.id)}" data-do="more:${esc(x.id)}" aria-label="One more ${esc(x.n)}">+</button></span></li>`;
+  const dishes = weekDishes(), wear = (F.get('wardrobe')?.people || []).map(p => [p, l.filter(x => x.wear && x.p === p.id)]).filter(x => x[1].length);
+  const orders = f === 'w' ? D.flatMap(d => (F.get('days/' + d)?.cards || []).filter(c => /grocer/i.test(c.t) && !F.waits(c, key(new Date()))).map(c => `${dayName(d)} ${hr(c.h, c.a)}${c.a == null ? '' : c.h < 12 ? ' am' : ' pm'}`)) : [];
+  const meals = f !== 'w' ? '' : dishes.length ? `<details id="dishes" class="dishes"><summary>What this week's meals need (${dishes.length} dishes)</summary><p class="soft">Write what to buy for each, with commas. It joins this page, and is kept for next time.</p>${dishes.map((x, i) => `<label for="di-${i}">${esc(x.n)} <span class="soft">${esc(x.when.join(', '))}</span></label><textarea id="di-${i}" data-dish="${esc(x.n)}" rows="1" maxlength="600" placeholder="Rice, onions, tomatoes">${esc(doc.dishes.find(y => y.id === lower(x.n))?.g || '')}</textarea>`).join('')}</details>`
+    : `<p class="note">The Meals page is empty, so no groceries come from it yet.${F.me.owner ? ' <button data-do="tab:meals" style="margin-left:6px">Fill in Meals</button>' : ''}</p>`;
+  return { t: 'Shopping', s: `${title}: ${l.length} ${l.length === 1 ? 'thing' : 'things'}${due ? `, ${due} to check` : ''}${buy ? `, ${buy} to buy` : ''}.${orders.length ? ` Grocery order: ${orders.join(' and ')}.` : ''}`, b: `${shopTabs(rows)}
+    ${f === 'y' ? `<p class="note" style="margin:0 0 14px">${doc.reviewed ? `Targets last reviewed ${esc(nice(parse(doc.reviewed), { day: 'numeric', month: 'long', year: 'numeric' }))}. Next review a year later.` : 'The targets have not been reviewed yet.'} <button data-do="reviewed" style="margin-left:6px">Reviewed today</button></p>` : ''}
+    ${meals}${l.length ? '<p class="soft" style="margin-top:12px">Set how many we have. What is short goes to Buy now. Tap a name to change its target.</p>' : ''}
+    ${GROUPS.map(g => { const m = plain.filter(x => groupOf(x) === g); return m.length ? `<h3>${g}</h3><ul class="list">${m.map(row).join('')}</ul>` : ''; }).join('')}
+    ${rest ? `<div class="row" style="margin-top:12px"><button class="go" data-do="enough:${f}">${rest === plain.length ? 'We have enough of everything' : `The other ${rest} are enough`}</button></div>` : ''}
+    ${wear.length ? `<h2>Clothes</h2>${wear.map(([p, m]) => { const n = m.filter(x => x.due).length; return `<details id="wear-${esc(p.id)}"><summary>${esc(p.name)}: ${m.length} ${m.length === 1 ? 'thing' : 'things'}${n ? `, ${n} to count` : ''}</summary><ul class="list">${m.map(row).join('')}</ul></details>`; }).join('')}<div class="row" style="margin-top:8px"><button data-do="tab:clothes">Open Clothes, with pictures and sizes</button></div>` : ''}
+    ${doc.items.some(x => !x.m) ? '' : '<p class="note">New here? Start from a suggested list of about 40 everyday things, then change the targets or delete what you do not need. <button data-do="starter" style="margin-top:8px">Add the suggested list</button></p>'}
+    <h2>Add to ${title.toLowerCase()}</h2><form data-form="stock" class="add"><div class="wide"><input id="sk-n" name="n" maxlength="60" autocomplete="off" required placeholder="What we keep at home" aria-label="Name" value="${esc(v.n)}"><button class="go">Add</button></div><select id="sk-g" name="g" aria-label="Kind">${GROUPS.map(g => `<option${g === v.g ? ' selected' : ''}>${g}</option>`).join('')}</select><input id="sk-t" name="need" type="number" inputmode="numeric" min="1" max="99" required aria-label="Target" placeholder="Target" value="${esc(v.need)}"></form>` };
+}
+function targetForm(id) {
+  const x = rowOf(id); if (!x) return;
+  dialog(`<form data-form="target" data-id="${esc(id)}"><h2>${esc(x.n)}</h2>${x.wear ? '' : `<label>Name<input name="n" required maxlength="60" value="${esc(x.n)}"></label><label>Kind${kinds('tg-g', x.g)}</label>`}<label>Target: how many we want<input name="need" type="number" inputmode="numeric" min="0" max="99" required value="${x.need}"></label><label>How often to check<select name="f">${Object.entries(OFTENS).map(([k, [t]]) => `<option value="${k}"${k === x.f ? ' selected' : ''}>${t}</option>`).join('')}</select></label><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${x.wear || x.m ? '' : `<button type="button" class="bad" data-do="delstock:${esc(id)}">Delete</button>`}</div></form>`);
+}
+// Name, kind and target. A starting point only: the family changes it.
+const STARTER = {
+  w: 'Milk, 2 litres:Groceries:2;Bread:Groceries:2;Eggs, dozen:Groceries:1;Yoghurt:Groceries:1;Fruit for the week:Groceries:1;Vegetables for the week:Groceries:1;Lunchbox snacks:Groceries:1',
+  f: 'Rice, bag:Groceries:1;Cooking oil:Groceries:1;Flour:Groceries:1;Breakfast cereal:Groceries:2;Tea and coffee:Groceries:1;Onions and potatoes:Groceries:1',
+  m: 'Toilet paper, pack:Toiletries:1;Tissues, box:Toiletries:2;Toothpaste:Toiletries:2;Hand soap:Toiletries:2;Shampoo:Toiletries:1;Body wash:Toiletries:1;Dishwasher tablets, pack:Home:1;Laundry detergent:Home:1;Paper towel, pack:Home:1;Bin bags, roll:Home:1;Cleaning spray:Home:1',
+  q: 'Toothbrushes:Toiletries:4;Sunscreen:Toiletries:1;Deodorant:Toiletries:2;Sponges and cloths:Home:4;AA batteries:Electronics:8;Exercise books and pens:School:4',
+  h: 'Light bulbs:Home:2;First aid supplies:Home:1;Tea towels:Home:4;Phone chargers and cables:Electronics:2',
+  y: 'Smoke alarm batteries:Home:2;Pillows:Home:4;Kettle:Appliances:1;Toaster:Appliances:1;Iron:Appliances:1;Vacuum cleaner:Appliances:1;Headphones:Electronics:2',
+};
 // Until version 13 Shopping also had a Later list. The owner's device moves whatever a phone put there to the shopping list.
 function moveLater() {
   const old = F.me?.owner && F.get('later')?.items || [];
@@ -122,11 +188,13 @@ function meals() {
   // Two cells for each meal: b is the main and b2 the side, and so on.
   const cell = (d, m, k, t) => ['', '2'].map((x, i) => { const v = m[k + x] || '', part = i ? 'Side' : 'Main'; return own ? `<textarea id="mn-${d}-${k + x}" data-menu="${d}.${k + x}" rows="1" maxlength="60" placeholder="${part}" aria-label="${dayName(d)} ${t}, ${part}" enterkeyhint="next">${esc(v)}</textarea>` : `<div class="${i ? 'side' : 'main'}">${esc(v)}</div>`; }).join('');
   const row = d => { const m = F.get('days/' + d)?.menu || {}; return `<div role="row" class="mrow${d === now ? ' today' : ''}"><div role="rowheader">${dayName(d)}</div>${Object.entries(MENU).map(([k, t]) => `<div role="cell">${cell(d, m, k, t)}</div>`).join('')}</div>`; };
-  return { t: 'Meals', s: tonight ? `Tonight: ${tonight}.` : 'Tonight is not chosen yet.', b: `<div role="table" aria-label="Our menu each week" class="mtable${own ? ' edit' : ''}"><div role="row" class="mrow mhead"><div role="columnheader"><span>Day</span></div>${Object.values(MENU).map(t => `<div role="columnheader">${t}</div>`).join('')}</div>${D.map(row).join('')}</div>${own ? '<p class="soft" style="margin-top:12px">It saves as you write and stays the same each week until you change it.</p>' : ''}` };
+  return { t: 'Meals', s: tonight ? `Tonight: ${tonight}.` : 'Tonight is not chosen yet.', b: `<div role="table" aria-label="Our menu each week" class="mtable${own ? ' edit' : ''}"><div role="row" class="mrow mhead"><div role="columnheader"><span>Day</span></div>${Object.values(MENU).map(t => `<div role="columnheader">${t}</div>`).join('')}</div>${D.map(row).join('')}</div>${own ? '<p class="soft" style="margin-top:12px">It saves as you write and stays the same each week until you change it.</p>' : ''}<div class="row" style="margin-top:12px"><button data-do="sub:w">Groceries for these meals</button></div>` };
 }
+// Clothes opens from Shopping. With a store that cannot keep targets it has its own tab, as before.
+const inShopping = k => k === 'clothes' && F.can('stock');
 // A cell grows with its words, so nothing is cut off.
 const grow = t => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 3 + 'px'; };
-const growAll = () => document.querySelectorAll('.mtable textarea,.rules textarea').forEach(grow);
+const growAll = () => document.querySelectorAll('.mtable textarea,.rules textarea,.dishes textarea').forEach(grow);
 addEventListener('resize', growAll);
 document.fonts?.ready.then(growAll);
 
@@ -180,6 +248,31 @@ const OPEN = 'Until the store script is updated, nobody receives anyone else\'s 
 function sectionForm(id) {
   const s = F.get('info')?.sections.find(x => x.id === id) || { title: '', text: '' };
   dialog(`<form data-form="section" data-id="${esc(id)}"><h2>${id ? 'Change this note' : 'New note'}</h2><label>Title<input name="title" required maxlength="60" value="${esc(s.title)}"></label><label>What it says<textarea name="text" maxlength="4000" rows="8">${esc(s.text)}</textarea></label><p class="soft">Only you see this. Write "Name: detail" on each line for a neat list.</p><div class="row"><button class="go">Save</button><button type="button" data-do="close">Cancel</button>${id ? `<button type="button" class="bad" data-do="delsection:${esc(id)}">Delete</button>` : ''}</div></form>`);
+}
+
+/* ---------- Laundry: what each person wears through the day, where it goes, and the day's laundry jobs ---------- */
+// d is the days of an entry. c is a word from a task's name: the entry takes the time of that person's nearest such task within
+// three hours of at (e: when it ends), so it moves when the plan does. Without one it stays at at.
+// s is 1 for school weeks and 0 for holidays. Without it the entry is for both.
+let art = 0; // the Clothes page's drawings, fetched when first needed
+function picture(k) {
+  if (!art) { art = 1; const s = document.createElement('script'); s.src = '../wardrobe/drawings.js'; s.onload = () => { art = 2; if (V.tab === 'laundry') draw(); }; s.onerror = () => { art = 0; s.remove(); }; document.head.append(s); }
+  const l = k?.split('+') || []; return art === 2 && l.every(x => DRAWINGS[x]) ? `<img src="${drawing(k)}" alt="">` : '<i></i>';
+}
+const later = d => F.store >= 6 ? d : F.me.owner ? 'This page needs the newer store script. Update it in Apps Script, as last time.' : 'This page opens once the family store is updated.';
+function laundry() {
+  const doc = F.get('laundry'), now = key(new Date()), on = V.on > now ? V.on : now, date = parse(on), d = dayOf(date), all = F.all;
+  const school = on >= (doc?.school || '') && !(doc?.breaks || []).some(([a, b]) => on >= a && on <= b), s = V.term ?? +school;
+  const cards = (F.get('days/' + d)?.cards || []).map(c => F.turn(c, on)), at = x => { const [h, a] = x.at.split(':').map(Number), m = h * 60 + a, l = x.c ? cards.filter(c => c.a != null && lower(c.t).includes(x.c) && [...x.w].every(w => c.w.includes(w))).map(c => c.h * 60 + c.a + (x.e ? c.m || 0 : 0)) : []; return l.filter(t => Math.abs(t - m) <= 180).sort((p, q) => Math.abs(p - m) - Math.abs(q - m))[0] ?? m; };
+  const clock = m => `${hr(Math.floor(m / 60), m % 60)} ${m < 720 ? 'am' : 'pm'}`, pick = (l, id) => (l || []).filter(x => x.d.includes(d) && (x.s ?? s) === s && (!id || x.w.includes(id))).map(x => ({ ...x, m: at(x) })).sort((a, b) => a.m - b.m);
+  const who = all ? V.who : F.me.id, people = F.people.filter(p => !who || p.id === who), one = people.length === 1, title = `Laundry${on === now ? '' : `, ${nice(date, { weekday: 'long' })}`}`;
+  if (!doc) return { t: 'Laundry', s: 'What we wear, and where it goes.', b: `<p class="note">${esc(later('Nothing here yet.'))}</p>` };
+  const wear = p => `<section class="wear">${one ? '<h2>What to wear</h2>' : `<h2><span class="tag ${color(p.id)}">${esc(p.name)}</span></h2>`}<ul class="list">${pick(doc.wear, p.id).map(x => `<li>${picture(x.pic)}<div><b>${x.u ? 'Until ' : ''}${clock(x.m)}</b> ${esc(x.t)}<div class="soft">${esc(x.to)}</div></div></li>`).join('') || '<li>Nothing for this day.</li>'}</ul>${doc.bags?.[p.id] ? `<p class="soft">Socks and underwear: own ${esc(doc.bags[p.id])} bag, at every change.</p>` : ''}</section>`;
+  const jobs = `<section><h2>Laundry jobs</h2><ul class="list jobs">${pick(doc.jobs, who).map(x => `<li><div><b>${clock(x.m)}</b> ${esc(x.n)}${one ? '' : ` ${[...x.w].map(F.person).filter(Boolean).map(p => `<span class="tag ${color(p.id)}">${esc(p.name)}</span>`).join(' ')}`}<div class="soft">${esc(x.t)}</div></div></li>`).join('') || '<li>None on this day.</li>'}</ul></section>`;
+  const care = (doc.care || []).filter(x => !who || x.w.includes(who));
+  return { t: title, s: `${nice(date)}. ${s ? 'School' : 'Holidays'}.`, b: `${all ? whoChips(F.people) : ''}${strip(now, on)}<div class="row chips"><button id="term-1" data-do="term:1" aria-pressed="${s === 1}">School weeks</button><button id="term-0" data-do="term:0" aria-pressed="${s === 0}">Holidays</button></div>
+    ${one ? `<div class="cols">${wear(people[0])}${jobs}</div>` : `${jobs}<div class="cols even">${people.map(wear).join('')}</div>`}
+    ${care.length ? `<details id="care"><summary>Where each thing goes</summary>${care.map(x => `<h3>${esc(x.n)}</h3><dl class="facts">${[['Taken off', x.off], ['Washed', x.wash], ['Dried', x.dry], ['Ironed', x.iron], ['Put away', x.put]].filter(r => r[1]).map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl>`).join('')}</details>` : ''}` };
 }
 
 /* ---------- Health: height, weight and BMI. The store keeps it as growth/ ---------- */
@@ -254,7 +347,7 @@ async function join(l) {
 }
 
 /* ---------- drawing ---------- */
-const VIEWS = { today, shopping, meals, info, rules, bible, health, journal, ideas, log };
+const VIEWS = { today, shopping, meals, info, rules, bible, health, journal, ideas, log, laundry };
 const top_ = (o, [, h, hi]) => { $('#top').style.cssText = `--h:${h};--hi:${hi}`; $('#top').innerHTML = `<div class="in"><div class="words"><h1>${esc(o.t)}</h1><p>${esc(o.s)}</p></div>${o.x || ''}</div>`; };
 function notice() {
   const n = $('#notice'), s = F.status, t = s === 'ok' ? '' : s === 'unreachable' && !navigator.onLine ? `You are offline.${F.waiting ? ' Your changes will be sent when you are back.' : ''}` : SAY[s] || 'Not saved yet. Trying again.';
@@ -266,7 +359,7 @@ function draw() {
   if (!mayOpen(V.tab)) V.tab = 'today';
   const id = document.activeElement?.id, inPage = id && $('#page').contains(document.activeElement), sel = inPage && document.activeElement.selectionStart, tab = V.tab, frame = framed(tab), look = TABS[tab];
   $('#nav').hidden = $('#bar').hidden = false;
-  $('#nav').innerHTML = Object.entries(TABS).filter(([k]) => mayOpen(k)).map(([k, t]) => `<button id="nav-${k}" data-do="tab:${k}"${k === tab ? ' aria-current="page"' : ''}><i style="background:${framed(k) ? t[2] : t[1]}"></i>${t[0]}</button>`).join('');
+  $('#nav').innerHTML = Object.entries(TABS).filter(([k]) => mayOpen(k) && !inShopping(k)).map(([k, t]) => `<button id="nav-${k}" data-do="tab:${k}"${k === (inShopping(tab) ? 'shopping' : tab) ? ' aria-current="page"' : ''}><i style="background:${framed(k) ? t[2] : t[1]}"></i>${t[0]}</button>`).join('');
   $('#bar').style.cssText = frame ? `--h:${look[2]};--hi:${tab === 'learn' ? '#1d1927' : '#fff'}` : `--h:${look[1]};--hi:${look[2]}`; $('#bar b').textContent = look[0];
   if (id?.startsWith('nav-')) document.getElementById(id)?.focus({ preventScroll: true });
   $('#page').hidden = !!frame; $('#frames').hidden = !frame; notice();
@@ -310,17 +403,29 @@ matchMedia('(min-width:760px)').addEventListener('change', () => panel(false));
 
 const act = {
   panel: () => panel(true), shut: () => panel(false), on: d => { V.on = d || null; draw(); },
-  tab: t => { panel(false); V.day = V.on = null; V.bible = {}; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (t === 'info') { V.access = null; draw(); owner('access'); } },
-  who: id => { V.who = id; draw(); },
-  shop: id => F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
+  tab: t => { panel(false); V.day = V.on = V.term = null; V.sub = ''; V.bible = {}; V.tab = t; V.who = null; V.link = null; draw(); $('#page').scrollTop = 0; if (t === 'info') { V.access = null; draw(); owner('access'); } },
+  who: id => { V.who = id; draw(); }, term: s => { V.term = +s; draw(); },
+  sub: f => { V.tab = 'shopping'; V.sub = f; draw(); $('#page').scrollTop = 0; },
+  less: id => { const x = rowOf(id); if (x) keep([x], x => ({ have: Math.max(0, (x.have ?? x.need) - 1), b: null })); draw(); },
+  more: id => { const x = rowOf(id); if (x) keep([x], x => ({ have: x.have == null ? x.need : Math.min(99, x.have + 1), b: null })); draw(); },
+  enough: f => { const l = stock().filter(x => x.f === f && x.due && !x.wear); keep(l, x => ({ have: x.have ?? x.need })); draw(); toast(`${l.length} checked`); },
+  bought: id => { const x = rowOf(id); if (x) keep([x], x => x.b != null ? { have: x.b, b: null } : { have: x.need, b: x.have ?? 0 }); draw(); },
+  target: targetForm, delstock: id => { F.edit('stock', EMPTY(), d => { d.items = d.items.filter(x => x.id !== id); }); $('#dlg').close(); draw(); },
+  reviewed: () => { F.edit('stock', EMPTY(), d => { d.reviewed = key(new Date()); }); draw(); },
+  starter: () => { F.edit('stock', EMPTY(), d => { for (const f in STARTER) for (const t of STARTER[f].split(';')) { const [n, g, need] = t.split(':'); if (!d.items.some(x => lower(x.n) === lower(n))) d.items.push({ id: 's' + F.newId(), n, g, f, need: +need }); } d.reviewed ||= key(new Date()); }); draw(); toast('Added. Check each tab and change what does not suit you.'); },
+  shop: id => {
+    F.edit('shop', { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); });
+    const x = F.get('shop').items.find(x => x.id === id), y = x?.d && stock().find(y => y.buy && lower(y.n) === lower(x.n)); // the same thing was also short at home
+    if (y) keep([y], y => ({ have: y.need }));
+  },
   idea: id => F.edit('ideas/' + F.me.id, { items: [] }, s => { const x = s.items.find(x => x.id === id); if (x) x.d = x.d ? 0 : Date.now(); }),
   delidea: id => F.edit('ideas/' + F.me.id, { items: [] }, s => { s.items = s.items.filter(x => x.id !== id); }),
   dellearnt: id => F.edit('learnt/' + F.me.id, { items: [] }, s => { s.items = s.items.filter(x => x.id !== id); }),
   practised: x => { const [p, id] = x.split('.'); F.edit('practice/' + p, {}, d => { if (d[id]) delete d[id]; else d[id] = Date.now(); }); },
   sendpractice: () => share(kids().filter(k => !V.who || k.id === V.who).map(k => { const l = toPractise(k); return l.length ? `${k.name} to practise\n${l.map(x => `- ${x.s}: ${x.t}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')),
   day: d => { V.day = d || null; draw(); $('#myday').scrollIntoView(); },
-  clear: () => F.edit('shop', { items: [] }, s => { s.items = s.items.filter(x => !x.d); }),
-  sendlist: () => { const l = F.get('shop').items.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => groupOf(x) === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.f) ? ` (${F.person(x.f).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
+  clear: () => { F.edit('shop', { items: [] }, s => { s.items = s.items.filter(x => !x.d); }); const l = stock().filter(x => x.b != null); if (l.length) keep(l, x => ({ at: x.at, b: null })); draw(); },
+  sendlist: () => { const l = shopping().all.filter(x => !x.d); share(GROUPS.map(g => { const m = l.filter(x => x.g === g); return m.length ? `${g}\n${m.map(x => `- ${x.n}${F.person(x.who) ? ` (${F.person(x.who).name})` : ''}`).join('\n')}` : ''; }).filter(Boolean).join('\n\n')); },
   another: () => { const n = texts.verses.length, now = V.bible.v ?? dayNo() % n; V.bible.v = (now + 1 + Math.floor(Math.random() * (n - 1))) % n; draw(); }, todays: () => { V.bible.v = null; draw(); },
   read: x => { const [b, c] = x.split('.'); openBible(b, +c); }, again: () => { for (const k in texts) if (texts[k] === false) delete texts[k]; draw(); },
   section: sectionForm, measure: measureForm, close: () => $('#dlg').close(),
@@ -338,10 +443,11 @@ async function share(text) {
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; const s = b.dataset.do, i = s.indexOf(':'); act[i < 0 ? s : s.slice(0, i)](i < 0 ? undefined : s.slice(i + 1)); if (pending) draw(); });
 document.addEventListener('input', e => {
-  const t = e.target, keep = { shop: V.form, learnt: V.learnt, idea: V.idea, rule: V.rule }[t.form?.dataset.form];
+  const t = e.target, keep = { shop: V.form, learnt: V.learnt, idea: V.idea, rule: V.rule, stock: V.stock }[t.form?.dataset.form];
   if (keep) keep[t.name] = t.value;
   if (t.dataset.rule) grow(t);
   if (t.dataset.menu) { const [day, k] = t.dataset.menu.split('.'); F.edit('days/' + day, { cards: [], menu: {} }, d => { d.menu = { ...d.menu, [k]: t.value.replace(/\s+/g, ' ').trim() }; }, changed); grow(t); }
+  if (t.dataset.dish) { const n = t.dataset.dish; F.edit('stock', EMPTY(), d => { const x = (d.dishes ||= []).find(x => x.id === lower(n)); if (x) x.g = t.value; else d.dishes.push({ id: lower(n), n, g: t.value }); }, changed); grow(t); pending = true; }
   if (t.id === 'day-t') { // no redraw: the words are already on the page
     const k = t.dataset.date;
     F.edit('diary/' + F.me.id, { days: {} }, d => {
@@ -357,6 +463,8 @@ const forms = {
   idea: () => { const f = V.idea, n = f.n.trim(); if (!n) return; f.n = ''; F.edit('ideas/' + F.me.id, { items: [] }, s => s.items.push({ id: 'i' + F.newId(), n, k: f.k, at: Date.now(), d: 0 })); },
   learnt: (f, v) => { if (!v.t) return; V.learnt = { s: v.s, t: '' }; F.edit('learnt/' + F.me.id, { items: [] }, s => s.items.push({ id: 'l' + F.newId(), day: v.day, s: v.s, t: v.t })); toast('Added'); },
   shop: () => { const f = V.form, n = f.n.trim(); if (!n) return; f.n = ''; F.addShop({ n, g: f.g, f: f.f, d: 0 }); },
+  stock: (f, v) => { const n = oneLine(v.n); if (!n) return; if (stock().some(x => !x.wear && !x.m && lower(x.n) === lower(n))) return toast(`${n} is already there.`); V.stock = { ...V.stock, n: '', need: '' }; F.edit('stock', EMPTY(), d => { d.items = d.items.filter(x => !(x.m && lower(x.n) === lower(n))); d.items.push({ id: 's' + F.newId(), n, g: v.g, f: V.sub, need: +v.need }); d.reviewed ||= key(new Date()); }); },
+  target: (f, v) => { const x = rowOf(f.dataset.id); $('#dlg').close(); if (x) keep([x], () => ({ ...v, need: +v.need, at: x.at, ...(x.wear ? {} : { m: null }) })); draw(); },
   section: (f, v) => { F.edit('info', { sections: [] }, s => { const x = s.sections.find(x => x.id === f.dataset.id); if (x) Object.assign(x, v); else s.sections.push({ id: 'i' + Date.now().toString(36), ...v }); }); $('#dlg').close(); },
   measure: (f, v) => { if (!v.h && !v.w) return toast('Type a height, a weight or both.'); F.edit('growth/' + f.dataset.id, { dob: '', sex: '', rows: [] }, g => { const date = v.date + '-01', r = g.rows.find(r => r.date === date) || (g.rows.push({ date }), g.rows.at(-1)); for (const k of ['h', 'w']) if (v[k]) r[k] = Number(v[k]); }); $('#dlg').close(); },
   join: (f, v) => { const l = readLink(v.link); if (l) join(l); else welcome('That is not a full link. Copy all of it, up to the last letter.'); },

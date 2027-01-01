@@ -24,6 +24,15 @@ ok('a parent who sees only their own cannot remove or change anyone else\'s task
 });
 ok('the list of people and keys never leaves the store', () => { for (const id of 'TGEM') { const t = JSON.stringify(call(key[id], 'sync')); assert(!/devices|"h":"h/.test(t)); } });
 ok('children receive no measurements and no clothes; parents receive the clothes', () => { for (const id of 'EM') assert(!Object.keys(see(id)).some(k => /^(growth|wardrobe)/.test(k))); for (const id of 'TG') assert.deepEqual(see(id).wardrobe.data, st.docs.wardrobe.data); });
+ok('laundry: own and shared only, the owner sees all and is the only one to change it', () => {
+  const was = st.docs.laundry.data; assert.deepEqual(see('T').laundry.data, was);
+  for (const id of 'GEM') { const d = see(id).laundry.data; for (const l of ['wear', 'jobs', 'care']) { assert(d[l].length); assert.deepEqual(d[l], was[l].filter(x => x.w.includes(id))); } assert.deepEqual(put(id, 'laundry', was).refused, ['laundry']); }
+  assert(put('T', 'laundry', was).saved.laundry); for (const d of [{}, { ...was, wear: [{ id: 'a' }] }, { ...was, jobs: 5 }]) assert.deepEqual(put('T', 'laundry', d).refused, ['laundry']);
+});
+ok('targets in Shopping: parents read and change them, children neither', () => {
+  const was = st.docs.stock.data; for (const id of 'TG') { assert.deepEqual(see(id).stock.data, was); assert(put(id, 'stock', was).saved.stock); } for (const id of 'EM') { assert(!see(id).stock); assert.deepEqual(put(id, 'stock', was).refused, ['stock']); }
+  for (const d of [{}, { ...was, items: [{ id: 'a', n: 'x', g: 'y' }] }, { ...was, cl: [] }, { ...was, dishes: 4 }]) assert.deepEqual(put('G', 'stock', d).refused, ['stock']);
+});
 ok('parents see children and self, not each other', () => { assert.deepEqual(Object.keys(see('T')).filter(k => k.startsWith('growth')).sort(), ['growth/E', 'growth/M', 'growth/T']); assert(!see('G')['growth/T']); });
 ok('words are private', () => { put('E', 'words/E', { days: {}, tricky: {} }); assert(see('E')['words/E']); assert(!see('T')['words/E'] && !see('M')['words/E']); });
 ok('children cannot change the plan, clothes, info or growth, or tick for others', () => { for (const doc of ['days/mon', 'start/mon', 'wardrobe', 'info', 'growth/E', 'ticks/M', 'words/M', 'people', 'cal', 'junk']) { const was = JSON.stringify(st.docs[doc]); assert.deepEqual(put('E', doc, st.docs[doc]?.data || { a: {} }).refused, [doc]); assert.equal(JSON.stringify(st.docs[doc]), was); } });

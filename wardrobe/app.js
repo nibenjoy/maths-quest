@@ -43,7 +43,7 @@ function merge(a, b) {
   };
   return { people: join(a.people, b.people), items: join(a.items, b.items) };
 }
-const slim = d => ({ people: d.people, items: d.items.map(i => Object.fromEntries(Object.entries(i).filter(([k, v]) => v !== '' && v !== false && v !== 0 && v !== null || k === 'need'))) });
+const slim = d => ({ people: d.people, items: d.items.map(i => Object.fromEntries(Object.entries(i).filter(([k, v]) => v !== '' && v !== false && v !== 0 && v !== null || k === 'need' || k === 'have' && v === 0))) });
 const toCode = d => packCode(slim(d));
 
 try { S = clean(HOST ? HOST.get('wardrobe') : JSON.parse(localStorage.getItem(KEY))); } catch { S = null; }
@@ -82,7 +82,7 @@ function changed(names) {
   if (!$('dlg').open && !document.activeElement?.matches('input,textarea,select')) render();
 }
 const listed = i => HOST.get('shop')?.items.some(x => x.from === i.id && !x.d);
-const toShop = i => !HOST || !short(i) || i.o || PRIVATE.test(`${i.id} ${i.n}`) ? '' : `<button class="toshop" id="shop-${i.id}" data-do="toshop" data-v="${i.id}"${listed(i) ? ' disabled' : ''}>${listed(i) ? 'On the shopping list' : 'Add to the shopping list'}</button>`;
+const toShop = i => !HOST || !short(i) || i.o ? '' : HOST.can('stock') ? '<p class="soft">In Shopping, Buy now</p>' : PRIVATE.test(`${i.id} ${i.n}`) ? '' : `<button class="toshop" id="shop-${i.id}" data-do="toshop" data-v="${i.id}"${listed(i) ? ' disabled' : ''}>${listed(i) ? 'On the shopping list' : 'Add to the shopping list'}</button>`;
 
 function render() {
   const focus = document.activeElement?.id;
