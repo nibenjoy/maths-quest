@@ -57,7 +57,7 @@ const Family = (() => {
     const r = await call('sync', { put: sent, have }), changed = [];
     // What this person may see has changed, or the store has new rules: fetch those pages again, and drop what is no longer theirs to see.
     if (D.me?.id === r.me.id && (D.me.all !== r.me.all || D.store !== (r.store || 1))) {
-      const part = n => /^(days|start|ticks|learnt|practice|ideas|growth|diary)\/|^(info|wardrobe)$/.test(n);
+      const part = n => /^(days|start|ticks|learnt|practice|ideas|growth|diary)\/|^(info|wardrobe|laundry|stock)$/.test(n);
       Object.assign(r.docs, (await call('sync', { put: [], have: Object.fromEntries(Object.entries(have).filter(([n]) => !part(n))) })).docs);
       for (const n of Object.keys(D.docs)) if (part(n) && !r.docs[n] && !D.docs[n].dirty) { delete D.docs[n]; changed.push(n); }
     }
@@ -119,7 +119,8 @@ const Family = (() => {
       const [kind, id] = name.split('/');
       if (F.old && NEW.includes(kind)) return false;
       if (kind === 'shop' || kind === 'later') return true;
-      if (['days', 'start', 'info'].includes(kind)) return !!D.me.owner; // the plan, the menu, the rules and notes
+      if (kind === 'stock') return !D.me.kid && D.store >= 6; // an older store cannot keep them
+      if (['days', 'start', 'info', 'laundry'].includes(kind)) return !!D.me.owner; // the plan, the menu, the rules and notes
       if (['ticks', 'words', 'diary', 'ideas'].includes(kind)) return id === D.me.id;
       return kind === 'learnt' ? id === D.me.id && D.me.kid : !D.me.kid;
     },

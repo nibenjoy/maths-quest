@@ -4,14 +4,14 @@
  * There is no family data in this file. See README.md.
  * @OnlyCurrentDoc
  */
-var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 5; // STORE: the app checks it, so an older store never gets pages it cannot keep
+var DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], MAX_DOC = 400000, STORE = 6; // STORE: the app checks it, so an older store never gets pages it cannot keep
 
 /* ---------- the rules: plain code, so the tests and the demo run exactly this ---------- */
 
 function parse(name) {
   var m = /^(days|start|ticks|words|growth|learnt|practice|diary|ideas)\/([A-Za-z0-9]{1,8})$/.exec(name);
   if (m) return (m[1] === 'days' || m[1] === 'start') && DAYS.indexOf(m[2]) < 0 ? null : { kind: m[1], id: m[2] };
-  return name === 'shop' || name === 'later' || name === 'wardrobe' || name === 'info' ? { kind: name, id: '' } : null;
+  return name === 'shop' || name === 'later' || name === 'wardrobe' || name === 'info' || name === 'laundry' || name === 'stock' ? { kind: name, id: '' } : null;
 }
 function isKid(all, id) { return all.some(function (p) { return p.id === id && p.kid; }); }
 
@@ -34,7 +34,7 @@ function mayWrite(me, name, all) {
   if (n.kind === 'shop' || n.kind === 'later') return true;
   if (n.kind === 'ticks' || n.kind === 'words' || n.kind === 'diary' || n.kind === 'ideas') return n.id === me.id;
   if (n.kind === 'learnt') return n.id === me.id && !!me.kid; // each child writes their own
-  if (n.kind === 'info') return !!me.owner;
+  if (n.kind === 'info' || n.kind === 'laundry') return !!me.owner;
   if (me.kid) return false;
   if (n.kind === 'practice') return isKid(all, n.id); // parents tick what has been practised
   return n.kind !== 'growth' || n.id === me.id || isKid(all, n.id);
@@ -55,11 +55,17 @@ function view(me, name, data, all) {
   // The owner receives everyone's ticks and ideas. Others receive their own. Parents also receive the children's school notes.
   if (n.kind === 'ticks' || n.kind === 'ideas') return seesAll(me) || n.id === me.id ? data : null;
   if (n.kind === 'learnt' || n.kind === 'practice') return !me.kid || n.id === me.id ? data : null;
-  if (me.kid && (n.kind === 'growth' || n.kind === 'wardrobe')) return null; // the children's apps have no Health or Clothes page
+  if (me.kid && (n.kind === 'growth' || n.kind === 'wardrobe' || n.kind === 'stock')) return null; // the children's apps have no Health, Clothes or targets
   if ((n.kind === 'days' || n.kind === 'start') && !seesAll(me)) {
     var mine = {}; for (var f in data) mine[f] = data[f];
     mine.cards = ownCards(me, data.cards);
     return mine;
+  }
+  // Laundry: what each person wears, their jobs and where their things go. Own only, as with the routine.
+  if (n.kind === 'laundry' && !seesAll(me)) {
+    var part = {}; for (var g in data) part[g] = data[g];
+    ['wear', 'jobs', 'care'].forEach(function (l) { part[l] = ownCards(me, data[l] || []); });
+    return part;
   }
   // Of the notes, everyone else receives only the house rules.
   if (n.kind === 'info' && !me.owner) return { sections: data.sections.filter(function (x) { return x.id === 'rules'; }) };
@@ -76,6 +82,10 @@ function wellFormed(name, d) {
   if (kind === 'learnt') return list(d.items, 'id') && d.items.every(function (x) { return typeof x.t === 'string' && typeof x.s === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.day); });
   if (kind === 'practice') return Object.keys(d).every(function (k) { return typeof d[k] === 'number'; });
   if (kind === 'diary') return !!d.days && typeof d.days === 'object' && (d.open === undefined || !!d.open && typeof d.open === 'object') && Object.keys(d.days).every(function (k) { return typeof d.days[k] === 'string'; });
+  if (kind === 'laundry') return ['wear', 'jobs', 'care'].every(function (l) { return list(d[l], 'id') && d[l].every(function (x) { return typeof x.w === 'string'; }); });
+  if (kind === 'stock') {
+    return ['items', 'dishes'].every(function (l) { return list(d[l], 'id') && d[l].every(function (x) { return typeof x.n === 'string' && typeof x.g === 'string'; }); }) && d.items.every(function (x) { return typeof x.need === 'number'; }) && !!d.cl && typeof d.cl === 'object' && !Array.isArray(d.cl);
+  }
   if (kind === 'wardrobe') return list(d.items, 'id') && list(d.people, 'id');
   if (kind === 'info') return list(d.sections, 'id');
   if (kind === 'growth') return list(d.rows, 'date');

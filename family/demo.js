@@ -26,9 +26,25 @@ const DEMO = (() => {
   };
   const shop = [['Milk', 'Groceries'], ['Bananas', 'Groceries'], ['Exercise books', 'School', 'E'], ['Light bulbs', 'Home']].map(([n, g, f = ''], i) => ({ id: 's' + i, n, g, f, by: 'G', at: 1, d: 0 }));
  const learnt = l => ({ items: l.map(([n, s, t], i) => ({ id: 'l' + i, day: day(n), s, t })) }), ideas = l => ({ items: l.map(([n, k], i) => ({ id: 'i' + i, n, k, at: i, d: 0 })) });
+  // Laundry for the made-up family. c is a word from the plan's task that the time follows.
+  const wear = [], jobs = [], put = (l, d, x) => l.push({ id: `${l === wear ? 'w' : 'j'}${l.length}`, d: [d], ...x });
+  DAYS.forEach((d, n) => {
+    for (const [w, night, home, out, ex] of [['T', 'pjbed', 'bluepolo+bluejeans', 'shirtstack+greytrousers', 'striptank+gymshorts'], ['G', 'pjnavy', 'kurti+greyjeans', 'navytop+blacktrousers', 'runjacket+leggings'], ['E', 'pjpink', 'pinktee+starskirt', 'blueblouse+pleatskirt', 'limetop+leggings'], ['M', 'pjair', 'greytee+redshorts', 'blueshirt+greyshorts', 'limetop+blueshorts']]) {
+      const kid = 'EM'.includes(w);
+      put(wear, d, { w, at: '06:30', u: 1, pic: night, t: 'Nightwear', to: 'Hook, wear again tonight' });
+      if (n < 5) put(wear, d, { w, at: '07:30', pic: out, t: kid ? 'School uniform' : 'Work', to: 'Ironing basket', ...(kid ? { s: 1 } : {}) });
+      if (n > 4 || kid) put(wear, d, { w, at: '07:30', pic: home, t: 'Casual', to: 'Everyday basket', ...(n < 5 ? { s: 0 } : {}) });
+      put(wear, d, { w, at: '17:00', c: 'exercise', pic: ex, t: 'Exercise', to: 'Everyday basket' });
+      put(wear, d, { w, at: '18:20', pic: night, t: 'Nightwear', to: 'Same set' });
+    }
+    put(jobs, d, { w: 'G', at: '07:45', n: 'Fold', t: 'Fold into four piles.' }); put(jobs, d, { w: 'EM', at: '16:00', n: 'Put away', t: 'Put your own pile in the wardrobe.' }); put(jobs, d, { w: 'T', at: '20:30', n: 'Wash', t: 'Everyday load, 40 degrees.' });
+  });
+  const laundry = { school: day(-30), wear, jobs, bags: { T: 'navy', G: 'pink', E: 'purple', M: 'green' }, care: [{ id: 'c1', w: 'TGEM', n: 'Nightwear', off: 'Hook, or the everyday basket', wash: 'Any clothes night', dry: 'Dryer', put: 'Folded' }, { id: 'c2', w: 'EM', n: 'School clothes', off: 'Ironing basket', wash: 'Tuesday and Friday', dry: 'Hanger', iron: 'Wednesday and Saturday', put: 'Hung' }, { id: 'c3', w: 'TG', n: 'Work clothes', off: 'Ironing basket', wash: 'Tuesday and Friday', dry: 'Hanger', iron: 'Wednesday and Saturday', put: 'Hung' }] };
+  const ago = day(-9), stock = { reviewed: day(-40), cl: {}, dishes: [{ id: 'chicken rice', n: 'Chicken rice', g: 'Chicken thighs, rice, onions' }, { id: 'fish curry', n: 'Fish curry', g: 'Fish, coconut milk, onions, Rice' }],
+    items: [['Bread', 'Groceries', 'w', 2, 2, ago], ['Yoghurt', 'Groceries', 'w', 3, 1, day()], ['Rice', 'Groceries', 'f', 2, 2, day()], ['Toilet paper, pack', 'Toiletries', 'm', 2, 0, day(-2)], ['AA batteries', 'Electronics', 'q', 8], ['Light bulbs', 'Home', 'h', 2, 1, day(-5)], ['Kettle', 'Appliances', 'y', 1, 1, day(-5)]].map(([n, g, f, need, have, at], i) => ({ id: 'k' + i, n, g, f, need, ...(at ? { have, at } : {}) })) };
   const FAMILY = {
     people: [{ id: 'T', name: 'Tom', owner: true, wear: 'p1' }, { id: 'G', name: 'Grace', wear: 'p2' }, { id: 'E', name: 'Ella', kid: true, wear: 'p3' }, { id: 'M', name: 'Max', kid: true, wear: 'p4' }],
-    docs: { ...Object.fromEntries(DAYS.flatMap(d => [['days/' + d, days[d]], ['start/' + d, days[d]]])), shop: { items: shop }, wardrobe,
+    docs: { ...Object.fromEntries(DAYS.flatMap(d => [['days/' + d, days[d]], ['start/' + d, days[d]]])), shop: { items: shop }, wardrobe, laundry, stock,
       info: { sections: [{ id: 'call', title: 'Who to call', text: 'Emergency: 000\nTom: 0491 570 006\nGrace: 0491 570 156' }, { id: 'bus', title: 'School bus', text: 'Morning: 7:52 from the corner stop\nAfternoon: 3:20 from the school gate' }, { id: 'rules', title: 'House rules', text: 'Screens stop at 6 pm.\nPhones charge in the kitchen.' }] },
       'learnt/E': learnt([[-1, 'Maths', 'Adding fractions with different denominators'], [-1, 'Science', 'How a food web works'], [-3, 'English', 'Using commas in lists']]), 'learnt/M': learnt([[-1, 'Maths', 'Long division with remainders']]), 'practice/E': { l2: Date.now() },
       'ideas/E': ideas([['Build a bird feeder', 'Make or build'], ['See the snow', 'Place to go']]), 'ideas/T': ideas([['Fix the old bike', 'Make or build']]), 'diary/M': { days: { [day(-1)]: 'Private to Max.' } },
