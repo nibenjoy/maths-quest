@@ -1,6 +1,215 @@
 {
  "editions": [
   {
+   "date": "2027-01-03",
+   "stories": [
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "Rangers and scientists are learning which animals pass by from drops of seawater.",
+     "place": "The ocean off Sydney, New South Wales",
+     "body": [
+      "Gamay Rangers, who care for the sea around Botany Bay, have been heading far offshore with university scientists. On one trip they saw humpback whales, dolphins, albatrosses and a sunfish.",
+      "They also collect seawater. Animals leave tiny traces of DNA behind, and tests can find them for up to 48 hours after an animal has swum past.",
+      "Traditional knowledge guides the work too. When the golden wattle flowers, it is a sign that the whales are on the move. The rangers also help free whales caught in ropes and nets."
+     ],
+     "why": "Old knowledge and new science can each notice things that the other might miss.",
+     "words": [
+      {
+       "w": "offshore",
+       "m": "out at sea, away from land"
+      },
+      {
+       "w": "dna",
+       "m": "the instructions for life inside every living thing"
+      }
+     ],
+     "ask": "What signs in nature tell you that a season is changing?",
+     "source": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/indigenous-rangers-and-scientists-have-joined-forces-to-care-for-a-vast-patch-of-sea-country-296923",
+      "date": "2026-12-27"
+     },
+     "also": {
+      "name": "SBS NITV",
+      "url": "https://www.sbs.com.au/nitv/article/looking-after-sea-country-la-perouse-land-council/cb14j5hee",
+      "date": "2025-04-24"
+     },
+     "audio": "audio/2027-01-03-0-1ace3acd.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "interesting",
+     "title": "Bellbirds sound beautiful, but too many of them can harm gum trees.",
+     "place": "Forests in south-eastern Australia",
+     "body": [
+      "Bellbirds love lerp, a sugary cover made by tiny insects that suck sap from gum leaves. The birds chase away others that would eat the insects. So the insects multiply, and the trees can slowly die.",
+      "Some landowners on the south coast of New South Wales worry that it is spreading. The state's forestry body says it knows of no evidence of that across the region.",
+      "Scientists say the birds are not really to blame. Logging and a weed called lantana create the thick bushes that bellbirds like. Clearing weeds may help other birds return."
+     ],
+     "why": "In nature, one small change can set off a chain of others.",
+     "words": [
+      {
+       "w": "sap",
+       "m": "the liquid that carries food and water through a plant"
+      },
+      {
+       "w": "multiply",
+       "m": "to grow quickly in number"
+      }
+     ],
+     "ask": "Can you think of another chain where one change leads to the next?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2026-12-28/songbird-blamed-for-killing-eucalypt-trees/107070986",
+      "date": "2026-12-28"
+     },
+     "also": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/can-a-bellbird-really-kill-a-gum-tree-amazingly-the-answer-is-yes-with-some-help-291463",
+      "date": "2026-12-29"
+     },
+     "audio": "audio/2027-01-03-1-3d1aea45.mp3"
+    },
+    {
+     "section": "Australia",
+     "tone": "good",
+     "title": "An instrument developed in Australia has helped find the purest galaxy ever seen.",
+     "place": "Seen from Chile, by a team including Melbourne astronomers",
+     "body": [
+      "Just after the universe began, it was almost all hydrogen and helium. Stars made the other ingredients later, including the carbon in your body.",
+      "Now astronomers have found a galaxy with hardly any carbon at all. Its light set out more than 12 billion years ago. They used an instrument called GHOST, developed in Australia, on a big telescope in Chile. They found the galaxy by chance while looking at something brighter behind it.",
+      "Astronomers from the same Melbourne university helped find an ancient gas cloud in a similar way in 2018."
+     ],
+     "why": "It gives us a glimpse of what the very first stars may have been like.",
+     "words": [
+      {
+       "w": "galaxy",
+       "m": "a huge group of stars, gas and dust"
+      },
+      {
+       "w": "astronomers",
+       "m": "scientists who study space"
+      }
+     ],
+     "ask": "What would you most like to find out about space?",
+     "source": {
+      "name": "The Conversation",
+      "url": "https://theconversation.com/we-found-a-galaxy-so-primitive-it-shows-what-the-universes-very-first-stars-were-like-298254",
+      "date": "2026-12-16"
+     },
+     "also": {
+      "name": "SBS News",
+      "url": "https://www.sbs.com.au/news/article/vic-astronomers-rare-fossil-universe-find/ues08dh56",
+      "date": "2018-12-18"
+     },
+     "audio": "audio/2027-01-03-2-360eb4cd.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "hard",
+     "title": "The United States and Israel have started bombing Iran again, and Iran has hit back.",
+     "place": "Iran and nearby countries in the Middle East",
+     "body": [
+      "Yesterday we reported that countries hoped to hold talks in Iran. Since then, the United States and Israel have launched new attacks on many Iranian cities. Iran fired missiles and drones at Israel and at other countries nearby. People have been killed.",
+      "The United States and Israel say they want to stop Iran's nuclear and military work. Iran says it is defending itself and will keep responding. Some reports about its leaders are not confirmed.",
+      "Saudi Arabia has asked for a return to talks. Australia's prime minister called the strikes deeply concerning. This is far from Australia, and news may change quickly."
+     ],
+     "why": "War hurts ordinary people, so many leaders are asking both sides to talk.",
+     "words": [
+      {
+       "w": "nuclear",
+       "m": "using the energy inside atoms, for power or weapons"
+      },
+      {
+       "w": "confirmed",
+       "m": "shown to be true"
+      }
+     ],
+     "ask": "Who can you talk to if news like this worries you?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-02/us-israel-attack-on-iran-targets-supreme-leader/107551406",
+      "date": "2027-01-02"
+     },
+     "also": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2027/1/2/us-and-israel-attack-iran-again-what-we-know-so-far",
+      "date": "2027-01-02"
+     },
+     "audio": "audio/2027-01-03-3-8e436ebd.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "interesting",
+     "title": "Some companies want to put the computers that run AI into space.",
+     "place": "In orbit around Earth",
+     "body": [
+      "AI needs huge buildings full of computers, called data centres. They use a lot of electricity, and some people don't want them nearby. So companies are looking up.",
+      "Google launched a test satellite about the size of a fridge in October. The United States has approved plans by SpaceX for up to one million satellites, and by a smaller company, Starcloud, for up to 88,000. In orbit, the Sun can give much more power.",
+      "Scientists have worries. More satellites could crash, spoil the view of the night sky and harm the air high above us."
+     ],
+     "why": "Space belongs to everyone, so it matters who decides what goes up there.",
+     "words": [
+      {
+       "w": "orbit",
+       "m": "the path of something going around a planet"
+      },
+      {
+       "w": "satellite",
+       "m": "a machine that travels around Earth"
+      }
+     ],
+     "ask": "Is space a good place for computers? What would you check first?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-02/space-orbital-satellite-data-centres-google-spacex/107400488",
+      "date": "2027-01-02"
+     },
+     "also": {
+      "name": "Al Jazeera",
+      "url": "https://www.aljazeera.com/economy/2026/12/31/fcc-approves-second-us-data-centre-project-in-space",
+      "date": "2026-12-31"
+     },
+     "audio": "audio/2027-01-03-4-8e443029.mp3"
+    },
+    {
+     "section": "World",
+     "tone": "good",
+     "title": "Britain has begun a plan for a generation that never starts smoking.",
+     "place": "The United Kingdom",
+     "body": [
+      "A new law began in Britain at New Year. Shops can never sell tobacco to anyone born after 2008, even when they are grown up. Shops that break the law can be fined, but smokers will not be punished.",
+      "Smoking causes about 80,000 deaths a year there, a health group says. The government hopes to stop a whole generation from getting addicted.",
+      "Not everyone is happy. Some shops are upset, and some experts want more help for the six million adults who already smoke. The Maldives was the first country to make a law like this."
+     ],
+     "why": "Stopping an illness before it starts is often easier than curing it.",
+     "words": [
+      {
+       "w": "generation",
+       "m": "people born around the same time"
+      },
+      {
+       "w": "addicted",
+       "m": "finding it very hard to stop doing something"
+      }
+     ],
+     "ask": "Is a law the best way to help people stay healthy? What else could work?",
+     "source": {
+      "name": "ABC News",
+      "url": "https://www.abc.net.au/news/2027-01-02/uk-generational-tobacco-cigarette-smoking-ban-explained/107551084",
+      "date": "2027-01-02"
+     },
+     "also": {
+      "name": "Al Jazeera",
+      "url": "https://aljazeera.com/features/2026/4/22/uk-bans-a-generation-of-children-from-smoking-how-it-works",
+      "date": "2026-04-22"
+     },
+     "audio": "audio/2027-01-03-5-baab3e26.mp3"
+    }
+   ]
+  },
+  {
    "date": "2027-01-02",
    "stories": [
     {
